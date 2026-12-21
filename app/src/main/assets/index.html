@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RobiWiFi Manager v1.1</title>
+  <title>RobiWiFi Manager v1.2</title>
   <style>
     :root {
       --bg: #0B1120;
@@ -25,13 +25,13 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 78px;
+      padding-bottom: 80px;
     }
     .topbar {
       position: sticky; top: 0; z-index: 50;
       background: #0B1120;
       border-bottom: 1px solid var(--border);
-      padding: 13px 16px;
+      padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -50,7 +50,7 @@
     }
     .card-title {
       font-size: 13px; font-weight: 700; color: var(--muted);
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -77,35 +77,50 @@
     .sig-bars i:nth-child(5) { height: 22px; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .badge {
-      font-size: 11px; padding: 4px 9px; border-radius: 8px;
+      font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
       background: var(--card2); border: 1px solid var(--border); color: var(--muted);
     }
     .badge.on { border-color: rgba(34,197,94,0.45); color: #86EFAC; background: rgba(34,197,94,0.12); }
-    .badge.off { border-color: rgba(239,68,68,0.45); color: #FCA5A5; background: rgba(239,68,68,0.1); }
+    .badge.off { border-color: rgba(239,68,68,0.45); color: #FCA5A5; background: rgba(239,68,68,0.12); }
     .badge.b5g { border-color: rgba(168,85,247,0.5); color: #D8B4FE; background: rgba(168,85,247,0.14); }
     .badge.b24g { border-color: rgba(56,189,248,0.5); color: #7DD3FC; background: rgba(56,189,248,0.14); }
-    input[type="text"], input[type="password"] {
-      width: 100%; padding: 12px; border-radius: 12px;
+    .badge.lim { border-color: rgba(245,158,11,0.5); color: #FDE68A; background: rgba(245,158,11,0.14); }
+    input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%; padding: 11px 12px; border-radius: 11px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
       font-size: 14px; margin-bottom: 10px; outline: none;
     }
     input:focus { border-color: var(--accent2); }
+    .field-lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: block; }
+    .pwd-wrap { position: relative; }
+    .pwd-wrap input { padding-right: 64px; }
+    .pwd-eye {
+      position: absolute; right: 8px; top: 7px;
+      background: var(--card2); border: 1px solid var(--border); color: var(--accent2);
+      font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 8px; cursor: pointer;
+    }
     .btn {
-      width: 100%; padding: 12px 14px; border: none; border-radius: 12px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
+      width: 100%; padding: 11px 13px; border: none; border-radius: 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
       background: #E11D48; color: #fff;
     }
     .btn:active { opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; }
     .btn.sec { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
     .btn.blue { background: #0284C7; }
+    .btn.green { background: #16A34A; }
+    .btn.warn { background: #D97706; color: #fff; }
     .btn.danger { background: #DC2626; }
-    .btn.sm { width: auto; padding: 6px 11px; font-size: 11px; border-radius: 8px; }
+    .btn.sm { width: auto; padding: 6px 10px; font-size: 11px; border-radius: 8px; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .actions .btn.sm { flex: 1; text-align: center; min-width: 78px; }
     .dev-item {
       background: var(--card2); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px; margin-bottom: 9px;
     }
-    .dev-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dev-item.blocked { border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.06); }
+    .dev-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .dev-meta { font-size: 11px; color: var(--muted); font-family: monospace; margin-bottom: 7px; }
     .dev-speed {
       display: flex; align-items: center; justify-content: space-between;
@@ -121,29 +136,50 @@
     .sms-body { font-size: 13px; color: #E2E8F0; line-height: 1.5; word-break: break-word; }
     .bar-bg { width: 100%; height: 7px; background: #0B1120; border-radius: 99px; overflow: hidden; margin-top: 6px; }
     .bar-fill { height: 100%; background: var(--accent2); border-radius: 99px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card2); padding: 9px 11px; border-radius: 11px; margin-bottom: 9px;
+      font-size: 13px;
+    }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent2); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      background: var(--card2); border: 1px solid var(--border); color: var(--accent2);
+      font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 420px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    }
     pre.json-box {
       background: #060A14; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; font-size: 11px; color: #7DD3FC; max-height: 300px;
+      padding: 10px; font-size: 11px; color: #7DD3FC; max-height: 260px;
       overflow: auto; white-space: pre-wrap; word-break: break-all; margin-top: 8px;
     }
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: #131C31;
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px 10px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px 10px;
     }
     .nav button {
       background: none; border: none; color: var(--muted);
-      font-size: 11px; font-weight: 600; padding: 6px 2px;
+      font-size: 10px; font-weight: 600; padding: 5px 2px;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
-    .nav button .ico { font-size: 18px; }
+    .nav button .ico { font-size: 17px; }
     .nav button.active { color: var(--accent2); }
     .hidden { display: none !important; }
-    .msg { font-size: 12px; padding: 9px 11px; border-radius: 10px; margin-bottom: 10px; }
+    .msg { font-size: 12px; padding: 9px 11px; border-radius: 10px; margin-bottom: 10px; line-height: 1.4; }
     .msg.err { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5; }
     .msg.ok { background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); color: #86EFAC; }
+    .msg.warn { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.4); color: #FDE68A; }
     label.chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
   </style>
 </head>
@@ -163,7 +199,7 @@
   <!-- LOGIN VIEW -->
   <div id="loginView" class="wrap">
     <div class="card">
-      <div class="card-title"><span>রাউটার লগইন</span><span class="info">v1.1</span></div>
+      <div class="card-title"><span>রাউটার লগইন</span><span class="info">v1.2</span></div>
       <div id="loginMsg" class="msg err hidden"></div>
       <input id="inpIp" type="text" placeholder="Router IP (যেমন: 192.168.0.1)" value="192.168.0.1" />
       <input id="inpUser" type="text" placeholder="Username" value="admin" />
@@ -202,12 +238,12 @@
         <div class="grid2" style="margin-bottom:10px;">
           <div class="stat">
             <div class="lbl">↓ লাইভ ডাউনলোড</div>
-            <div id="vDlSpeed" class="val big good">0 Kb/s</div>
+            <div id="vDlSpeed" class="val big good">0 KB/s</div>
             <div id="vBand" class="sub">Band: -</div>
           </div>
           <div class="stat">
             <div class="lbl">↑ লাইভ আপলোড</div>
-            <div id="vUlSpeed" class="val big info">0 Kb/s</div>
+            <div id="vUlSpeed" class="val big info">0 KB/s</div>
             <div id="vUsersMini" class="sub">ইউজার: - জন</div>
           </div>
         </div>
@@ -220,7 +256,7 @@
           <div class="stat">
             <div class="lbl">আপটাইম ও ব্যাটারি</div>
             <div id="uptimeVal" class="val" style="font-size:14px;">-</div>
-            <div id="batNote" class="sub">ব্যাটারি সেন্সর: নেই</div>
+            <div id="batNote" class="sub">ব্যাটারি: হার্ডওয়্যার ডেটা নেই</div>
           </div>
         </div>
         <div class="badges">
@@ -265,18 +301,80 @@
       </div>
     </section>
 
-    <!-- TAB 2: DEVICES (LIVE SPEED PER USER) -->
+    <!-- TAB 2: USERS (LIVE SPEED + BLOCK + SPEED LIMIT) -->
     <section id="tabDevices" class="hidden">
+      <div id="macPolicyWarn" class="msg warn hidden">
+        সতর্কতা: আপনার MAC Filter ডিফল্ট মোড "Reject All (Whitelist)" চালু আছে। সাধারণ ব্লকিং কাজ করার জন্য টুলস ট্যাব থেকে "Accept All (Blacklist)" চালু করুন।
+      </div>
       <div class="card">
         <div class="card-title">
-          <span>কানেক্টেড ইউজার ও লাইভ স্পিড (<span id="devCount">0</span>)</span>
-          <button id="btnDevRefresh" class="btn sec sm" type="button">রিফ্রেশ</button>
+          <span>কানেক্টেড ইউজার (<span id="devCount">0</span>)</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btnLimitAll" class="btn warn sm" type="button">সবাইকে লিমিট</button>
+            <button id="btnDevRefresh" class="btn sec sm" type="button">রিফ্রেশ</button>
+          </div>
         </div>
         <div id="devList"><div class="stat">লোড হচ্ছে...</div></div>
       </div>
     </section>
 
-    <!-- TAB 3: SMS & CONTROLS -->
+    <!-- TAB 3: WIFI (2.4G & 5G SETTINGS) -->
+    <section id="tabWifi" class="hidden">
+      <div class="msg warn">
+        টিপ: Wi-Fi নাম বা পাসওয়ার্ড সেভ করলে রাউটারের Wi-Fi কয়েক সেকেন্ডের জন্য রিস্টার্ট হবে এবং ফোনে নতুন পাসওয়ার্ড দিয়ে পুনরায় কানেক্ট করতে হবে।
+      </div>
+
+      <!-- 2.4G CARD -->
+      <div class="card">
+        <div class="card-title">
+          <span>2.4GHz Wi-Fi সেটিংস</span>
+          <button id="btnReload24" class="btn sec sm" type="button">রিলোড</button>
+        </div>
+        <div class="toggle-row">
+          <span>2.4G Wi-Fi চালু রাখুন</span>
+          <input id="w24Open" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <span>SSID ব্রডকাস্ট (দৃশ্যমান)</span>
+          <input id="w24Broad" type="checkbox" />
+        </div>
+        <label class="field-lbl">Wi-Fi নাম (SSID)</label>
+        <input id="w24Ssid" type="text" placeholder="2.4G Wi-Fi নাম" />
+        <label class="field-lbl">পাসওয়ার্ড (৮–৬৩ অক্ষর)</label>
+        <div class="pwd-wrap">
+          <input id="w24Key" type="password" placeholder="2.4G পাসওয়ার্ড" />
+          <button id="eye24" class="pwd-eye" type="button">দেখুন</button>
+        </div>
+        <button id="btnSave24" class="btn blue" type="button">2.4G সেটিংস সেভ করুন</button>
+      </div>
+
+      <!-- 5G CARD -->
+      <div class="card">
+        <div class="card-title">
+          <span>5GHz Wi-Fi সেটিংস</span>
+          <button id="btnReload5" class="btn sec sm" type="button">রিলোড</button>
+        </div>
+        <div id="w5Status" class="msg err hidden"></div>
+        <div class="toggle-row">
+          <span>5G Wi-Fi চালু রাখুন</span>
+          <input id="w5Open" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <span>SSID ব্রডকাস্ট (দৃশ্যমান)</span>
+          <input id="w5Broad" type="checkbox" />
+        </div>
+        <label class="field-lbl">Wi-Fi নাম (SSID)</label>
+        <input id="w5Ssid" type="text" placeholder="5G Wi-Fi নাম" />
+        <label class="field-lbl">পাসওয়ার্ড (৮–৬৩ অক্ষর)</label>
+        <div class="pwd-wrap">
+          <input id="w5Key" type="password" placeholder="5G পাসওয়ার্ড" />
+          <button id="eye5" class="pwd-eye" type="button">দেখুন</button>
+        </div>
+        <button id="btnSave5" class="btn" type="button">5G সেটিংস সেভ করুন</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: SMS & QUICK CONTROLS -->
     <section id="tabControls" class="hidden">
       <div class="card">
         <div class="card-title"><span>কুইক কন্ট্রোল</span></div>
@@ -295,36 +393,83 @@
       </div>
     </section>
 
-    <!-- TAB 4: MAC FILTER & SCANNER -->
-    <section id="tabScanner" class="hidden">
+    <!-- TAB 5: TOOLS (MAC FILTER + SPEED RULES + SCANNER) -->
+    <section id="tabTools" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>MAC ফিল্টার তালিকা (cmd: 23)</span>
+          <span>ব্লক লিস্ট / MAC ফিল্টার (<span id="macCount">0</span>)</span>
           <button id="btnMacRefresh" class="btn sec sm" type="button">রিফ্রেশ</button>
+        </div>
+        <div id="macPolicyBox" class="stat" style="margin-bottom:9px;">
+          <div class="row">
+            <div>
+              <div class="lbl">ডিফল্ট MAC পলিসি</div>
+              <div id="macPolicyText" class="val" style="font-size:13px;">চেক হচ্ছে...</div>
+            </div>
+            <button id="btnFixBlacklist" class="btn green sm hidden" type="button">Blacklist চালু</button>
+          </div>
         </div>
         <div id="macList"><div class="stat">লোড হচ্ছে...</div></div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>API স্ক্যানার ও ডিবাগ</span></div>
+        <div class="card-title">
+          <span>স্পিড লিমিট রুলস (<span id="spdCount">0</span>)</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btnSpdClear" class="btn danger sm" type="button">সব মুছুন</button>
+            <button id="btnSpdRefresh" class="btn sec sm" type="button">রিফ্রেশ</button>
+          </div>
+        </div>
+        <div id="spdList"><div class="stat">লোড হচ্ছে...</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>API স্ক্যানার (ডিবাগ)</span></div>
         <label class="chk">
-          <input id="chkMask" type="checkbox" checked /> কপি করার সময় IMEI / IMSI / SN / ICCID লুকিয়ে রাখুন
+          <input id="chkMask" type="checkbox" checked /> সংবেদনশীল তথ্য (IMEI/পাসওয়ার্ড) লুকিয়ে রাখুন
         </label>
         <div class="grid2">
-          <button id="btnScan" class="btn blue" type="button">সব API স্ক্যান করুন</button>
+          <button id="btnScan" class="btn blue" type="button">API স্ক্যান করুন</button>
           <button id="btnCopyScan" class="btn sec" type="button">JSON কপি করুন</button>
         </div>
-        <pre id="scanOut" class="json-box">দরকার হলে এখান থেকে সব API রেসপন্স চেক করতে পারবেন।</pre>
+        <pre id="scanOut" class="json-box">প্রয়োজনে Wi-Fi/Filter API চেক করতে স্ক্যান করুন।</pre>
       </div>
     </section>
+  </div>
+
+  <!-- SPEED LIMIT MODAL -->
+  <div id="speedModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="card-title">
+        <span id="smTitle">স্পিড লিমিট সেট করুন</span>
+        <button id="btnSmClose" class="btn sec sm" type="button">বন্ধ</button>
+      </div>
+      <div id="smTarget" class="dev-meta" style="margin-bottom:10px;">MAC: -</div>
+      <div class="chips" id="smChips">
+        <button class="chip" type="button" data-dl="128" data-ul="128">128 KB/s</button>
+        <button class="chip" type="button" data-dl="256" data-ul="256">256 KB/s</button>
+        <button class="chip" type="button" data-dl="512" data-ul="512">512 KB/s</button>
+        <button class="chip" type="button" data-dl="1024" data-ul="512">1 MB/s</button>
+        <button class="chip" type="button" data-dl="2048" data-ul="1024">2 MB/s</button>
+      </div>
+      <label class="field-lbl">ডাউনলোড লিমিট (KB/s • 1 থেকে 10000)</label>
+      <input id="inpSmDl" type="number" min="1" max="10000" placeholder="যেমন: 512" />
+      <label class="field-lbl">আপলোড লিমিট (KB/s • 1 থেকে 10000)</label>
+      <input id="inpSmUl" type="number" min="1" max="10000" placeholder="যেমন: 512" />
+      <div class="grid2">
+        <button id="btnSmSave" class="btn blue" type="button">লিমিট সেভ করুন</button>
+        <button id="btnSmRemove" class="btn danger" type="button">লিমিট সরান</button>
+      </div>
+    </div>
   </div>
 
   <!-- BOTTOM NAV -->
   <nav id="bottomNav" class="nav hidden">
     <button id="navHome" class="active" type="button"><span class="ico">📡</span><span>ড্যাশবোর্ড</span></button>
     <button id="navDevices" type="button"><span class="ico">📱</span><span>ইউজার</span></button>
-    <button id="navControls" type="button"><span class="ico">💬</span><span>SMS ও কন্ট্রোল</span></button>
-    <button id="navScanner" type="button"><span class="ico">🛠️</span><span>টুলস</span></button>
+    <button id="navWifi" type="button"><span class="ico">📶</span><span>Wi-Fi</span></button>
+    <button id="navControls" type="button"><span class="ico">💬</span><span>SMS</span></button>
+    <button id="navTools" type="button"><span class="ico">🛠️</span><span>টুলস</span></button>
   </nav>
 
   <script>
@@ -348,8 +493,17 @@
       loggedIn: false,
       activeTab: 'Home',
       pollTimer: null,
+      slowTimer: null,
       keepAliveTimer: null,
-      lastScanText: ''
+      lastScanText: '',
+      macRules: [],
+      macAcceptAllV4: true,
+      macAcceptAllV6: true,
+      speedRules: [],
+      wifi24Raw: null,
+      wifi5Raw: null,
+      modalMac: '',
+      modalName: ''
     };
 
     try {
@@ -418,6 +572,14 @@
       }
     }
 
+    function applyRouterFilter(onDone) {
+      apiCall({ cmd: 20, method: 'POST' }, function (res) {
+        if (onDone) onDone(!!(res && res.success));
+      }, function () {
+        if (onDone) onDone(false);
+      });
+    }
+
     function toast(msg) {
       if (window.AndroidBridge && window.AndroidBridge.showToast) {
         window.AndroidBridge.showToast(String(msg));
@@ -455,18 +617,57 @@
       return Math.round(n) + ' B';
     }
 
-    function formatClientRate(bytesPerSec) {
+    function formatBytesPerSec(bytesPerSec) {
       var n = Number(bytesPerSec);
       if (isNaN(n) || n <= 0) return '0 KB/s';
-      var mbps = (n * 8) / 1000000;
-      if (mbps >= 1) return mbps.toFixed(2) + ' Mb/s';
+      if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB/s';
       if (n >= 1024) return (n / 1024).toFixed(1) + ' KB/s';
       return Math.round(n) + ' B/s';
     }
 
-    function decodeBase64Utf8(b64) {
+    // Converts router bit-rate strings like "1.58Mb/s", "8.12Kb/s", "0b/s" to MB/s or KB/s
+    function routerSpeedToMBs(speedStr) {
+      if (!speedStr) return '0 KB/s';
+      var s = String(speedStr).trim();
+      var m = s.match(/^([0-9]+(?:\.[0-9]+)?)\s*([A-Za-z\/]+)$/);
+      if (!m) return s;
+      var num = parseFloat(m[1]);
+      if (isNaN(num)) return '0 KB/s';
+      var unit = m[2];
+      var bytesPerSec = 0;
+      if (/^GB/i.test(unit) && unit.indexOf('B') >= 0) {
+        bytesPerSec = num * 1073741824;
+      } else if (/^MB/i.test(unit) && unit.indexOf('B') >= 0) {
+        bytesPerSec = num * 1048576;
+      } else if (/^KB/i.test(unit) && unit.indexOf('B') >= 0) {
+        bytesPerSec = num * 1024;
+      } else if (/^Gb/i.test(unit)) {
+        bytesPerSec = (num * 1000000000) / 8;
+      } else if (/^Mb/i.test(unit)) {
+        bytesPerSec = (num * 1000000) / 8;
+      } else if (/^Kb/i.test(unit)) {
+        bytesPerSec = (num * 1000) / 8;
+      } else {
+        bytesPerSec = num / 8;
+      }
+      return formatBytesPerSec(bytesPerSec);
+    }
+
+    function encodeBase64Utf8(str) {
       try {
-        var bin = atob(b64.replace(/\s+/g, ''));
+        var utf8 = encodeURIComponent(String(str)).replace(/%([0-9A-F]{2})/g, function (match, p1) {
+          return String.fromCharCode(parseInt(p1, 16));
+        });
+        return btoa(utf8);
+      } catch (e) {
+        return btoa(String(str));
+      }
+    }
+
+    function decodeBase64Utf8(b64) {
+      if (!b64) return '';
+      try {
+        var bin = atob(String(b64).replace(/\s+/g, ''));
         var pct = '';
         for (var i = 0; i < bin.length; i++) {
           var hex = bin.charCodeAt(i).toString(16);
@@ -474,7 +675,7 @@
         }
         return decodeURIComponent(pct);
       } catch (e) {
-        try { return atob(b64); } catch (e2) { return ''; }
+        try { return atob(String(b64)); } catch (e2) { return String(b64); }
       }
     }
 
@@ -504,7 +705,7 @@
         logMsg('কানেক্ট ব্যর্থ: ' + err);
       });
       apiCall({ cmd: 133, sessionId: '' }, function (rtr) {
-        document.getElementById('pubDl').textContent = rtr.dlSpeed || '-';
+        document.getElementById('pubDl').textContent = rtr.dlSpeed ? routerSpeedToMBs(rtr.dlSpeed) : '-';
         document.getElementById('pubRsrp').textContent = rtr.RSRP ? (rtr.RSRP + ' dBm') : '-';
       }, null);
     }
@@ -585,16 +786,17 @@
 
     function startPolling() {
       stopPolling();
-      refreshDashboard();
-      loadDevices();
-      loadSms();
+      refreshFast();
+      refreshSlow();
       loadMacFilter();
-      state.pollTimer = setInterval(function () {
-        refreshDashboard();
-        if (state.activeTab === 'Devices') {
-          loadDevices();
-        }
-      }, 2500);
+      loadSpeedRules();
+      loadSms();
+
+      // Fast 1.75s refresh for live total speed & per-user Wi-Fi speed
+      state.pollTimer = setInterval(refreshFast, 1750);
+      // Slower 10s refresh for heavy CPU/RAM & DHCP lease table
+      state.slowTimer = setInterval(refreshSlow, 10000);
+      // Keep session alive every 45s
       state.keepAliveTimer = setInterval(function () {
         apiCall({ cmd: 233, method: 'GET' }, null, null);
       }, 45000);
@@ -602,12 +804,55 @@
 
     function stopPolling() {
       if (state.pollTimer) clearInterval(state.pollTimer);
+      if (state.slowTimer) clearInterval(state.slowTimer);
       if (state.keepAliveTimer) clearInterval(state.keepAliveTimer);
       state.pollTimer = null;
+      state.slowTimer = null;
       state.keepAliveTimer = null;
     }
 
     var cache = { sys: {}, rtr: {}, flow: {}, dev: {} };
+    var devState = { dhcp: [], w24: [], w5: [] };
+
+    function refreshFast() {
+      if (state.activeTab === 'Home') {
+        apiCall({ cmd: 133 }, function (rtr) {
+          if (rtr.message === 'NO_AUTH' || rtr.message === 'LOGIN_TIMEOUT') {
+            if (state.pass) doLogin(true);
+            return;
+          }
+          cache.rtr = rtr;
+          renderDashboard();
+        }, function () {
+          document.getElementById('statusDot').classList.remove('online');
+          document.getElementById('netPill').textContent = 'Reconnecting';
+        });
+        apiCall({ cmd: 18 }, function (fl) { cache.flow = fl; renderDashboard(); }, null);
+      } else if (state.activeTab === 'Devices') {
+        apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; renderDevices(); }, null);
+        apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; renderDevices(); }, null);
+      }
+    }
+
+    function refreshSlow() {
+      apiCall({ cmd: 113 }, function (sys) {
+        if (sys.message === 'NO_AUTH' || sys.message === 'LOGIN_TIMEOUT') {
+          if (state.pass) doLogin(true);
+          return;
+        }
+        cache.sys = sys;
+        renderDashboard();
+      }, null);
+      apiCall({ cmd: 207 }, function (dv) { cache.dev = dv; renderDashboard(); }, null);
+      apiCall({ cmd: 223 }, function (res) {
+        devState.dhcp = res.dhcp_list_info || [];
+        renderDevices();
+      }, null);
+      if (state.activeTab !== 'Devices') {
+        apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; renderDevices(); }, null);
+        apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; renderDevices(); }, null);
+      }
+    }
 
     function renderDashboard() {
       var sys = cache.sys || {};
@@ -625,8 +870,8 @@
         bars[i].classList.toggle('on', i < lvl);
       }
 
-      document.getElementById('vDlSpeed').textContent = rtr.dlSpeed || '0 Kb/s';
-      document.getElementById('vUlSpeed').textContent = rtr.ulSpeed || '0 Kb/s';
+      document.getElementById('vDlSpeed').textContent = routerSpeedToMBs(rtr.dlSpeed);
+      document.getElementById('vUlSpeed').textContent = routerSpeedToMBs(rtr.ulSpeed);
       document.getElementById('vBand').textContent = 'Band: ' + (rtr.currentband || '-');
 
       if (flow.rxBytes !== undefined) {
@@ -694,24 +939,28 @@
       setBadge('bData', 'Data: ' + (sys.data_switch == '1' ? 'ON' : 'OFF'), sys.data_switch == '1');
     }
 
-    function refreshDashboard() {
-      apiCall({ cmd: 113 }, function (sys) {
-        if (sys.message === 'NO_AUTH' || sys.message === 'LOGIN_TIMEOUT') {
-          if (state.pass) doLogin(true);
-          return;
-        }
-        cache.sys = sys;
-        renderDashboard();
-      }, function () {
-        document.getElementById('statusDot').classList.remove('online');
-        document.getElementById('netPill').textContent = 'Reconnecting';
-      });
-      apiCall({ cmd: 133 }, function (rtr) { cache.rtr = rtr; renderDashboard(); }, null);
-      apiCall({ cmd: 18 }, function (fl) { cache.flow = fl; renderDashboard(); }, null);
-      apiCall({ cmd: 207 }, function (dv) { cache.dev = dv; renderDashboard(); }, null);
+    function findMacRuleIndex(mac) {
+      var m = String(mac || '').toUpperCase();
+      for (var i = 0; i < state.macRules.length; i++) {
+        if (String(state.macRules[i].mac || '').toUpperCase() === m) return i;
+      }
+      return -1;
     }
 
-    var devState = { dhcp: [], w24: [], w5: [] };
+    function isMacBlocked(mac) {
+      var idx = findMacRuleIndex(mac);
+      if (idx < 0) return false;
+      var r = state.macRules[idx];
+      return !!(r.enableRule && !r.enableLink);
+    }
+
+    function findSpeedRule(mac) {
+      var m = String(mac || '').toUpperCase();
+      for (var i = 0; i < state.speedRules.length; i++) {
+        if (String(state.speedRules[i].mac || '').toUpperCase() === m) return state.speedRules[i];
+      }
+      return null;
+    }
 
     function renderDevices() {
       var map = {};
@@ -775,42 +1024,389 @@
       var html = '';
       for (i = 0; i < arr.length; i++) {
         var d = arr[i];
-        var dispName = d.name || ('Unknown Device (' + d.mac.slice(-5) + ')');
+        var dispName = d.name || ('Unknown (' + d.mac.slice(-5) + ')');
         var bandCls = d.band === '5G' ? 'b5g' : (d.band === '2.4G' ? 'b24g' : '');
         var rssiTxt = d.rssi ? (' • সিগন্যাল: ' + d.rssi) : '';
         var ssidTxt = d.ssid ? (' • ' + d.ssid) : '';
-        html += '<div class="dev-item">' +
-          '<div class="row" style="margin-bottom:4px;">' +
-            '<div class="dev-name">' + escapeHtml(dispName) +
-              ' <span class="badge ' + bandCls + '">' + escapeHtml(d.band) + '</span>' +
-            '</div>' +
-            '<button class="btn sec sm copy-mac-btn" type="button" data-mac="' + escapeHtml(d.mac) + '">MAC কপি</button>' +
+        var blocked = isMacBlocked(d.mac);
+        var lim = findSpeedRule(d.mac);
+        var limBadge = (lim && lim.enableRule)
+          ? (' <span class="badge lim">↓' + escapeHtml(lim.maxSpeed) + ' ↑' + escapeHtml(lim.ulMaxSpeed || lim.maxSpeed) + ' KB/s</span>')
+          : '';
+        var blkBadge = blocked ? ' <span class="badge off">ব্লকড</span>' : '';
+
+        html += '<div class="dev-item ' + (blocked ? 'blocked' : '') + '">' +
+          '<div class="dev-name">' + escapeHtml(dispName) +
+            ' <span class="badge ' + bandCls + '">' + escapeHtml(d.band) + '</span>' +
+            blkBadge + limBadge +
           '</div>' +
           '<div class="dev-meta">' + escapeHtml(d.ip) + ' • ' + escapeHtml(d.mac) + escapeHtml(ssidTxt + rssiTxt) + '</div>' +
           '<div class="dev-speed">' +
-            '<span class="good">↓ ' + formatClientRate(d.txrate) + '</span>' +
-            '<span class="info">↑ ' + formatClientRate(d.rxrate) + '</span>' +
+            '<span class="good">↓ ' + formatBytesPerSec(d.txrate) + '</span>' +
+            '<span class="info">↑ ' + formatBytesPerSec(d.rxrate) + '</span>' +
+          '</div>' +
+          '<div class="actions">' +
+            '<button class="btn sm ' + (blocked ? 'green' : 'danger') + ' act-block" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">' + (blocked ? 'আনব্লক' : 'ব্লক') + '</button>' +
+            '<button class="btn sm warn act-limit" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">স্পিড লিমিট</button>' +
+            '<button class="btn sm sec act-copy" type="button" data-mac="' + escapeHtml(d.mac) + '">MAC কপি</button>' +
           '</div>' +
         '</div>';
       }
       box.innerHTML = html;
     }
 
-    function loadDevices() {
-      apiCall({ cmd: 223 }, function (res) {
-        devState.dhcp = res.dhcp_list_info || [];
-        renderDevices();
-      }, null);
-      apiCall({ cmd: 224 }, function (res) {
-        devState.w24 = res.wlan24g_wifi_info || [];
-        renderDevices();
-      }, null);
-      apiCall({ cmd: 225 }, function (res) {
-        devState.w5 = res.wlan5g_wifi_info || [];
-        renderDevices();
-      }, null);
+    function loadDevicesFull() {
+      apiCall({ cmd: 223 }, function (res) { devState.dhcp = res.dhcp_list_info || []; renderDevices(); }, null);
+      apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; renderDevices(); }, null);
+      apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; renderDevices(); }, null);
     }
 
+    // ============ MAC FILTER (ONE-TAP BLOCK / UNBLOCK) ============
+    function loadMacFilter() {
+      apiCall({ cmd: 30, method: 'GET' }, function (pol) {
+        if (pol && pol.datas && pol.datas.length >= 2) {
+          state.macAcceptAllV4 = (String(pol.datas[0].acceptAll) === 'true');
+          state.macAcceptAllV6 = (String(pol.datas[1].acceptAll) === 'true');
+        }
+        renderMacPolicy();
+      }, null);
+
+      apiCall({ cmd: 23, method: 'GET', getfun: true }, function (res) {
+        state.macRules = (res && res.datas) ? res.datas : [];
+        renderMacList();
+        renderDevices();
+      }, function () {
+        document.getElementById('macList').innerHTML = '<div class="stat">MAC ফিল্টার লোড হয়নি।</div>';
+      });
+    }
+
+    function renderMacPolicy() {
+      var txtEl = document.getElementById('macPolicyText');
+      var btnFix = document.getElementById('btnFixBlacklist');
+      var warnEl = document.getElementById('macPolicyWarn');
+      if (state.macAcceptAllV4) {
+        txtEl.textContent = 'Blacklist মোড (নিরাপদ • ব্লকড MAC বাদে সবাই চলবে)';
+        txtEl.className = 'val good';
+        btnFix.classList.add('hidden');
+        warnEl.classList.add('hidden');
+      } else {
+        txtEl.textContent = 'Whitelist মোড (Reject All চালু আছে!)';
+        txtEl.className = 'val warn';
+        btnFix.classList.remove('hidden');
+        warnEl.classList.remove('hidden');
+      }
+    }
+
+    function setBlacklistPolicy() {
+      if (!confirm('MAC Filter ডিফল্ট পলিসি Accept All (Blacklist মোড)-এ সেট করবেন? এতে শুধু ব্লক করা ডিভাইসগুলোই আটকাবে।')) return;
+      apiCall({
+        cmd: 30,
+        method: 'POST',
+        success: true,
+        datas: [
+          { enableRule: true, acceptAll: 'true', ippro: 'IPV4' },
+          { enableRule: true, acceptAll: 'true', ippro: 'IPV6' }
+        ]
+      }, function () {
+        applyRouterFilter(function () {
+          toast('Blacklist মোড চালু হয়েছে!');
+          loadMacFilter();
+        });
+      }, function (err) {
+        toast('পলিসি সেভ ব্যর্থ: ' + err);
+      });
+    }
+
+    function saveMacRulesToRouter(rules, okMsg) {
+      apiCall({
+        cmd: 23,
+        method: 'POST',
+        success: true,
+        datas: rules
+      }, function (res) {
+        if (res && res.success) {
+          applyRouterFilter(function (applied) {
+            toast(applied ? okMsg : (okMsg + ' (Apply চেক করুন)'));
+            loadMacFilter();
+          });
+        } else {
+          toast('MAC রুল সেভ ব্যর্থ হয়েছে।');
+        }
+      }, function (err) {
+        toast('ত্রুটি: ' + err);
+      });
+    }
+
+    function toggleBlockDevice(mac, name) {
+      var m = String(mac || '').toUpperCase();
+      var blocked = isMacBlocked(m);
+      if (!blocked) {
+        if (!state.macAcceptAllV4) {
+          toast('আগে টুলস ট্যাব থেকে Blacklist মোড চালু করুন!');
+          return;
+        }
+        if (!confirm('"' + name + '" (' + m + ') কে ব্লক করতে চান? (নিজের ফোনের MAC হলে ব্লক করবেন না!)')) return;
+        var rules = state.macRules.slice();
+        var idx = findMacRuleIndex(m);
+        if (idx >= 0) {
+          rules[idx] = {
+            enableLink: false,
+            remark: rules[idx].remark || name,
+            ippro: rules[idx].ippro || 'IPV4',
+            mac: m,
+            enableRule: true
+          };
+        } else {
+          if (rules.length >= 32) { toast('সর্বোচ্চ ৩২টি MAC রুল পূর্ণ হয়ে গেছে!'); return; }
+          rules.push({
+            enableLink: false,
+            remark: String(name || m).slice(0, 24),
+            ippro: 'IPV4',
+            mac: m,
+            enableRule: true
+          });
+        }
+        saveMacRulesToRouter(rules, name + ' ব্লক করা হয়েছে!');
+      } else {
+        if (!confirm('"' + name + '" (' + m + ') কে আনব্লক করতে চান?')) return;
+        var rules2 = state.macRules.slice();
+        var idx2 = findMacRuleIndex(m);
+        if (idx2 >= 0) {
+          rules2[idx2] = {
+            enableLink: false,
+            remark: rules2[idx2].remark || name,
+            ippro: rules2[idx2].ippro || 'IPV4',
+            mac: m,
+            enableRule: false
+          };
+        }
+        saveMacRulesToRouter(rules2, name + ' আনব্লক করা হয়েছে!');
+      }
+    }
+
+    function renderMacList() {
+      document.getElementById('macCount').textContent = state.macRules.length;
+      var box = document.getElementById('macList');
+      if (!state.macRules.length) {
+        box.innerHTML = '<div class="stat">কোনো MAC ফিল্টার রুল নেই।</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < state.macRules.length; i++) {
+        var r = state.macRules[i];
+        var active = !!r.enableRule;
+        html += '<div class="dev-item ' + (active ? 'blocked' : '') + '">' +
+          '<div class="row">' +
+            '<div><div class="dev-name">' + escapeHtml(r.remark || ('Rule #' + (i + 1))) + '</div>' +
+            '<div class="dev-meta">' + escapeHtml(r.mac || '-') + ' • ' + (active ? 'ব্লক চালু' : 'বন্ধ') + '</div></div>' +
+            '<div style="display:flex;gap:5px;">' +
+              '<button class="btn sm ' + (active ? 'green' : 'danger') + ' mac-toggle" type="button" data-idx="' + i + '">' + (active ? 'আনব্লক' : 'ব্লক') + '</button>' +
+              '<button class="btn sm sec mac-del" type="button" data-idx="' + i + '">মুছুন</button>' +
+            '</div>' +
+          '</div></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    // ============ PARENTAL SPEED LIMIT (cmd: 382, BGD767 MAC + DL/UL KB/s) ============
+    function loadSpeedRules() {
+      apiCall({ cmd: 382, method: 'GET', getfun: true }, function (res) {
+        state.speedRules = (res && res.datas) ? res.datas : [];
+        renderSpeedRules();
+        renderDevices();
+      }, function () {
+        document.getElementById('spdList').innerHTML = '<div class="stat">স্পিড লিমিট লোড হয়নি।</div>';
+      });
+    }
+
+    function saveSpeedRulesToRouter(rules, okMsg) {
+      apiCall({
+        cmd: 382,
+        method: 'POST',
+        success: true,
+        datas: rules
+      }, function (res) {
+        if (res && res.success) {
+          applyRouterFilter(function (applied) {
+            toast(applied ? okMsg : (okMsg + ' (Apply চেক করুন)'));
+            loadSpeedRules();
+          });
+        } else {
+          toast('স্পিড লিমিট সেভ ব্যর্থ।');
+        }
+      }, function (err) {
+        toast('ত্রুটি: ' + err);
+      });
+    }
+
+    function openSpeedModal(mac, name) {
+      state.modalMac = String(mac || '').toUpperCase();
+      state.modalName = name || state.modalMac;
+      document.getElementById('smTitle').textContent = state.modalMac === 'ALL' ? 'সব ইউজারের স্পিড লিমিট' : ('স্পিড লিমিট: ' + state.modalName);
+      document.getElementById('smTarget').textContent = 'টার্গেট MAC: ' + state.modalMac;
+      var existing = findSpeedRule(state.modalMac);
+      document.getElementById('inpSmDl').value = existing ? (existing.maxSpeed || '') : '';
+      document.getElementById('inpSmUl').value = existing ? (existing.ulMaxSpeed || existing.maxSpeed || '') : '';
+      document.getElementById('btnSmRemove').classList.toggle('hidden', !existing);
+      document.getElementById('speedModal').classList.remove('hidden');
+    }
+
+    function closeSpeedModal() {
+      document.getElementById('speedModal').classList.add('hidden');
+    }
+
+    function submitSpeedModal() {
+      var dl = parseInt(document.getElementById('inpSmDl').value, 10);
+      var ul = parseInt(document.getElementById('inpSmUl').value, 10);
+      if (isNaN(dl) || dl < 1 || dl > 10000 || isNaN(ul) || ul < 1 || ul > 10000) {
+        toast('ডাউনলোড ও আপলোড ১ থেকে ১০০০০ KB/s এর মধ্যে দিন।');
+        return;
+      }
+      var rules = state.speedRules.slice();
+      var idx = -1;
+      for (var i = 0; i < rules.length; i++) {
+        if (String(rules[i].mac || '').toUpperCase() === state.modalMac) { idx = i; break; }
+      }
+      var ruleObj = {
+        enableRule: true,
+        mac: state.modalMac,
+        maxSpeed: String(dl),
+        ulMaxSpeed: String(ul),
+        ippro: 'IPV4'
+      };
+      if (idx >= 0) {
+        rules[idx] = ruleObj;
+      } else {
+        if (rules.length >= 32) { toast('সর্বোচ্চ ৩২টি রুল পূর্ণ!'); return; }
+        if (state.modalMac === 'ALL') rules.unshift(ruleObj);
+        else rules.push(ruleObj);
+      }
+      closeSpeedModal();
+      saveSpeedRulesToRouter(rules, 'স্পিড লিমিট (↓' + dl + ' ↑' + ul + ' KB/s) চালু হয়েছে!');
+    }
+
+    function removeSpeedModalRule() {
+      var rules = [];
+      for (var i = 0; i < state.speedRules.length; i++) {
+        if (String(state.speedRules[i].mac || '').toUpperCase() !== state.modalMac) {
+          rules.push(state.speedRules[i]);
+        }
+      }
+      closeSpeedModal();
+      saveSpeedRulesToRouter(rules, 'স্পিড লিমিট সরানো হয়েছে!');
+    }
+
+    function renderSpeedRules() {
+      document.getElementById('spdCount').textContent = state.speedRules.length;
+      var box = document.getElementById('spdList');
+      if (!state.speedRules.length) {
+        box.innerHTML = '<div class="stat">কোনো স্পিড লিমিট সেট করা নেই।</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < state.speedRules.length; i++) {
+        var r = state.speedRules[i];
+        var target = r.mac || r.ip || '-';
+        html += '<div class="dev-item">' +
+          '<div class="row">' +
+            '<div><div class="dev-name">' + escapeHtml(target) + '</div>' +
+            '<div class="dev-meta">↓ ' + escapeHtml(r.maxSpeed) + ' KB/s • ↑ ' + escapeHtml(r.ulMaxSpeed || r.maxSpeed) + ' KB/s</div></div>' +
+            '<button class="btn sm danger spd-del" type="button" data-idx="' + i + '">মুছুন</button>' +
+          '</div></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    // ============ WIFI 2.4G (cmd: 2) & 5G (cmd: 211) ============
+    function loadWifi24() {
+      apiCall({ cmd: 2, subcmd: 0, method: 'GET' }, function (data) {
+        state.wifi24Raw = data;
+        document.getElementById('w24Open').checked = (String(data.wifiOpen) === '1');
+        document.getElementById('w24Broad').checked = (String(data.broadcast) === '1');
+        document.getElementById('w24Ssid').value = decodeBase64Utf8(data.ssid || '');
+        document.getElementById('w24Key').value = data.key || '';
+      }, function (err) {
+        toast('2.4G লোড ব্যর্থ: ' + err);
+      });
+    }
+
+    function loadWifi5() {
+      var stEl = document.getElementById('w5Status');
+      stEl.classList.add('hidden');
+      apiCall({ cmd: 211, subcmd: 0, method: 'GET' }, function (data) {
+        if (!data || data.success === false || data.ssid === undefined) {
+          stEl.textContent = '5G ডেটা পাওয়া যায়নি (' + (data && data.message ? data.message : 'অজানা ফরম্যাট') + ')। টুলস > API স্ক্যানার দিয়ে চেক করুন।';
+          stEl.classList.remove('hidden');
+          return;
+        }
+        state.wifi5Raw = data;
+        document.getElementById('w5Open').checked = (String(data.wifiOpen) === '1');
+        document.getElementById('w5Broad').checked = (String(data.broadcast) === '1');
+        document.getElementById('w5Ssid').value = decodeBase64Utf8(data.ssid || '');
+        document.getElementById('w5Key').value = data.key || '';
+      }, function (err) {
+        stEl.textContent = '5G লোড ব্যর্থ: ' + err;
+        stEl.classList.remove('hidden');
+      });
+    }
+
+    function saveWifi(band) {
+      var is5 = (band === '5g');
+      var raw = is5 ? state.wifi5Raw : state.wifi24Raw;
+      if (!raw) { toast('আগে সেটিংস রিলোড করুন!'); return; }
+
+      var openVal = document.getElementById(is5 ? 'w5Open' : 'w24Open').checked ? '1' : '0';
+      var broadVal = document.getElementById(is5 ? 'w5Broad' : 'w24Broad').checked ? '1' : '0';
+      var ssid = document.getElementById(is5 ? 'w5Ssid' : 'w24Ssid').value.trim();
+      var key = document.getElementById(is5 ? 'w5Key' : 'w24Key').value;
+
+      if (!ssid || ssid.length > 32) {
+        toast('Wi-Fi নাম ১ থেকে ৩২ অক্ষরের মধ্যে দিন।');
+        return;
+      }
+      var auth = String(raw.authenticationType || '3');
+      if (auth !== '0' && (key.length < 8 || key.length > 63)) {
+        toast('পাসওয়ার্ড কমপক্ষে ৮ থেকে ৬৩ অক্ষরের হতে হবে।');
+        return;
+      }
+      var otherSsid = document.getElementById(is5 ? 'w24Ssid' : 'w5Ssid').value.trim();
+      if (otherSsid && ssid === otherSsid) {
+        toast('2.4G এবং 5G এর Wi-Fi নাম একই রাখা যাবে না!');
+        return;
+      }
+      if (!confirm((is5 ? '5GHz' : '2.4GHz') + ' Wi-Fi সেটিংস সেভ করবেন? Wi-Fi প্রায় ৮ সেকেন্ডের জন্য ডিসকানেক্ট হতে পারে।')) return;
+
+      var btn = document.getElementById(is5 ? 'btnSave5' : 'btnSave24');
+      btn.disabled = true;
+      btn.textContent = 'সেভ হচ্ছে...';
+
+      apiCall({
+        cmd: is5 ? 211 : 2,
+        subcmd: 0,
+        method: 'POST',
+        wifiOpen: openVal,
+        broadcast: broadVal,
+        ssid: encodeBase64Utf8(ssid),
+        cipherSuite: raw.cipherSuite || '1',
+        key: key,
+        authenticationType: auth
+      }, function (res) {
+        btn.disabled = false;
+        btn.textContent = is5 ? '5G সেটিংস সেভ করুন' : '2.4G সেটিংস সেভ করুন';
+        if (res && (res.message == '0' || res.success)) {
+          toast((is5 ? '5G' : '2.4G') + ' Wi-Fi আপডেট হয়েছে! প্রয়োজনে নতুন পাসওয়ার্ডে কানেক্ট করুন।');
+          setTimeout(is5 ? loadWifi5 : loadWifi24, 5000);
+        } else {
+          toast('সেভ ব্যর্থ: ' + (res && res.message ? res.message : 'Error'));
+        }
+      }, function (err) {
+        btn.disabled = false;
+        btn.textContent = is5 ? '5G সেটিংস সেভ করুন' : '2.4G সেটিংস সেভ করুন';
+        toast('Wi-Fi রিস্টার্ট হচ্ছে বা ত্রুটি: ' + err);
+      });
+    }
+
+    // ============ SMS ============
     function parseSmsEntries(rawStr) {
       if (!rawStr || typeof rawStr !== 'string') return [];
       var parts = rawStr.split(',');
@@ -822,13 +1418,7 @@
         if (!decoded) continue;
         var m = decoded.match(/^(\d+)\s+(\d+)\s+(\S+)\s+(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2}:\d{2})\s+([\s\S]*)$/);
         if (m) {
-          out.push({
-            id: m[1],
-            unread: m[2] === '0',
-            sender: m[3],
-            datetime: m[4] + ' ' + m[5],
-            content: m[6]
-          });
+          out.push({ id: m[1], unread: m[2] === '0', sender: m[3], datetime: m[4] + ' ' + m[5], content: m[6] });
         } else {
           out.push({ id: String(i), unread: false, sender: 'SMS', datetime: '', content: decoded });
         }
@@ -864,31 +1454,6 @@
       });
     }
 
-    function loadMacFilter() {
-      var box = document.getElementById('macList');
-      apiCall({ cmd: 23 }, function (res) {
-        var list = res.datas || [];
-        if (!list.length) {
-          box.innerHTML = '<div class="stat">কোনো MAC ফিল্টার রুল সেট করা নেই।</div>';
-          return;
-        }
-        var html = '';
-        for (var i = 0; i < list.length; i++) {
-          var r = list[i];
-          var st = r.enableRule ? 'চালু (Active)' : 'বন্ধ (Off)';
-          html += '<div class="dev-item">' +
-            '<div class="row">' +
-              '<div><div class="dev-name">' + escapeHtml(r.remark || 'Rule #' + (i + 1)) + '</div>' +
-              '<div class="dev-meta">' + escapeHtml(r.mac || '-') + ' • ' + escapeHtml(r.ippro || 'IPV4') + '</div></div>' +
-              '<span class="badge ' + (r.enableRule ? 'off' : 'on') + '">' + st + '</span>' +
-            '</div></div>';
-        }
-        box.innerHTML = html;
-      }, function () {
-        box.innerHTML = '<div class="stat">MAC ফিল্টার লোড হয়নি।</div>';
-      });
-    }
-
     function rebootRouter() {
       if (!confirm('আপনি কি নিশ্চিতভাবে রাউটার রিবুট করতে চান? প্রায় ২ মিনিট নেট বন্ধ থাকবে।')) return;
       apiCall({ cmd: 6, rebootType: 1, method: 'POST' }, function () {
@@ -912,12 +1477,11 @@
       var out = document.getElementById('scanOut');
       out.textContent = 'স্ক্যান চলছে...';
       var cmds = [
-        { name: 'WIFI_INFO_24G', payload: { cmd: 209 } },
-        { name: 'WIFI_INFO_5G', payload: { cmd: 210 } },
-        { name: 'MAC_FILTER', payload: { cmd: 23 } },
-        { name: 'GET_SYS_STATUS', payload: { cmd: 113 } },
-        { name: 'ROUTER_INFO', payload: { cmd: 133 } },
-        { name: 'DEVICE_INFO', payload: { cmd: 207 } }
+        { name: 'WIFI_24G', payload: { cmd: 2, subcmd: 0 } },
+        { name: 'WIFI_5G', payload: { cmd: 211, subcmd: 0 } },
+        { name: 'MAC_FILTER', payload: { cmd: 23, getfun: true } },
+        { name: 'MAC_DEFAULT', payload: { cmd: 30 } },
+        { name: 'SPEED_LIMIT', payload: { cmd: 382, getfun: true } }
       ];
       var report = {};
       var idx = 0;
@@ -951,57 +1515,129 @@
       if (state.lastScanText) document.getElementById('scanOut').textContent = getDisplayScanText();
     }
 
-    function copyScanJson() {
-      var txt = getDisplayScanText();
-      if (!txt) { toast('আগে স্ক্যান করুন!'); return; }
-      copySimple(txt);
-    }
-
     function copySimple(text) {
       if (window.AndroidBridge && window.AndroidBridge.copyText) {
         window.AndroidBridge.copyText(String(text));
       }
     }
 
+    function toggleEye(inputId, btnId) {
+      var inp = document.getElementById(inputId);
+      var btn = document.getElementById(btnId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'লুকান';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'দেখুন';
+      }
+    }
+
     function switchTab(name) {
       state.activeTab = name;
-      var tabs = ['Home', 'Devices', 'Controls', 'Scanner'];
+      var tabs = ['Home', 'Devices', 'Wifi', 'Controls', 'Tools'];
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
         document.getElementById('tab' + t).classList.toggle('hidden', t !== name);
         document.getElementById('nav' + t).classList.toggle('active', t === name);
       }
-      if (name === 'Devices') loadDevices();
+      if (name === 'Devices') { loadDevicesFull(); loadMacFilter(); loadSpeedRules(); }
+      if (name === 'Wifi') { loadWifi24(); loadWifi5(); }
       if (name === 'Controls') loadSms();
-      if (name === 'Scanner') loadMacFilter();
+      if (name === 'Tools') { loadMacFilter(); loadSpeedRules(); }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
       var hasBridge = !!(window.AndroidBridge && window.AndroidBridge.postRouter);
       document.getElementById('bridgeStat').textContent = hasBridge ? 'Bridge OK' : 'No Bridge';
-      logMsg('v1.1 চালু • Bridge: ' + (hasBridge ? 'OK' : 'MISSING'));
+      logMsg('v1.2 চালু • Bridge: ' + (hasBridge ? 'OK' : 'MISSING'));
 
       document.getElementById('btnLogin').addEventListener('click', function () { doLogin(false); });
       document.getElementById('btnPubRefresh').addEventListener('click', fetchPublicStatus);
-      document.getElementById('btnDevRefresh').addEventListener('click', loadDevices);
+      document.getElementById('btnDevRefresh').addEventListener('click', loadDevicesFull);
+      document.getElementById('btnLimitAll').addEventListener('click', function () { openSpeedModal('ALL', 'সব ডিভাইস'); });
       document.getElementById('btnSmsRefresh').addEventListener('click', loadSms);
       document.getElementById('btnMacRefresh').addEventListener('click', loadMacFilter);
+      document.getElementById('btnFixBlacklist').addEventListener('click', setBlacklistPolicy);
+      document.getElementById('btnSpdRefresh').addEventListener('click', loadSpeedRules);
+      document.getElementById('btnSpdClear').addEventListener('click', function () {
+        if (!state.speedRules.length) { toast('কোনো রুল নেই!'); return; }
+        if (!confirm('সব স্পিড লিমিট রুল মুছে ফেলবেন?')) return;
+        saveSpeedRulesToRouter([], 'সব স্পিড লিমিট মুছে ফেলা হয়েছে!');
+      });
+
+      document.getElementById('btnReload24').addEventListener('click', loadWifi24);
+      document.getElementById('btnReload5').addEventListener('click', loadWifi5);
+      document.getElementById('btnSave24').addEventListener('click', function () { saveWifi('24g'); });
+      document.getElementById('btnSave5').addEventListener('click', function () { saveWifi('5g'); });
+      document.getElementById('eye24').addEventListener('click', function () { toggleEye('w24Key', 'eye24'); });
+      document.getElementById('eye5').addEventListener('click', function () { toggleEye('w5Key', 'eye5'); });
+
       document.getElementById('btnReboot').addEventListener('click', rebootRouter);
       document.getElementById('btnLogout').addEventListener('click', doLogout);
       document.getElementById('btnScan').addEventListener('click', runApiScan);
-      document.getElementById('btnCopyScan').addEventListener('click', copyScanJson);
+      document.getElementById('btnCopyScan').addEventListener('click', function () {
+        var txt = getDisplayScanText();
+        if (!txt) { toast('আগে স্ক্যান করুন!'); return; }
+        copySimple(txt);
+      });
       document.getElementById('chkMask').addEventListener('change', refreshScanPreview);
+
+      document.getElementById('btnSmClose').addEventListener('click', closeSpeedModal);
+      document.getElementById('btnSmSave').addEventListener('click', submitSpeedModal);
+      document.getElementById('btnSmRemove').addEventListener('click', removeSpeedModalRule);
+      document.getElementById('smChips').addEventListener('click', function (e) {
+        var t = e.target;
+        if (t && t.classList && t.classList.contains('chip')) {
+          document.getElementById('inpSmDl').value = t.getAttribute('data-dl');
+          document.getElementById('inpSmUl').value = t.getAttribute('data-ul');
+        }
+      });
 
       document.getElementById('navHome').addEventListener('click', function () { switchTab('Home'); });
       document.getElementById('navDevices').addEventListener('click', function () { switchTab('Devices'); });
+      document.getElementById('navWifi').addEventListener('click', function () { switchTab('Wifi'); });
       document.getElementById('navControls').addEventListener('click', function () { switchTab('Controls'); });
-      document.getElementById('navScanner').addEventListener('click', function () { switchTab('Scanner'); });
+      document.getElementById('navTools').addEventListener('click', function () { switchTab('Tools'); });
 
+      // Event delegation for Users tab buttons
       document.getElementById('devList').addEventListener('click', function (e) {
         var btn = e.target;
-        if (btn && btn.classList && btn.classList.contains('copy-mac-btn')) {
-          copySimple(btn.getAttribute('data-mac') || '');
+        if (!btn || !btn.classList) return;
+        var mac = btn.getAttribute('data-mac') || '';
+        var name = btn.getAttribute('data-name') || mac;
+        if (btn.classList.contains('act-copy')) copySimple(mac);
+        else if (btn.classList.contains('act-block')) toggleBlockDevice(mac, name);
+        else if (btn.classList.contains('act-limit')) openSpeedModal(mac, name);
+      });
+
+      // Event delegation for MAC Filter list
+      document.getElementById('macList').addEventListener('click', function (e) {
+        var btn = e.target;
+        if (!btn || !btn.classList) return;
+        var idx = parseInt(btn.getAttribute('data-idx'), 10);
+        if (isNaN(idx) || idx < 0 || idx >= state.macRules.length) return;
+        if (btn.classList.contains('mac-toggle')) {
+          var r = state.macRules[idx];
+          toggleBlockDevice(r.mac, r.remark || r.mac);
+        } else if (btn.classList.contains('mac-del')) {
+          if (!confirm('এই MAC রুলটি তালিকা থেকে মুছে ফেলবেন?')) return;
+          var copy = state.macRules.slice();
+          copy.splice(idx, 1);
+          saveMacRulesToRouter(copy, 'MAC রুল মুছে ফেলা হয়েছে!');
         }
+      });
+
+      // Event delegation for Speed Limit list
+      document.getElementById('spdList').addEventListener('click', function (e) {
+        var btn = e.target;
+        if (!btn || !btn.classList || !btn.classList.contains('spd-del')) return;
+        var idx = parseInt(btn.getAttribute('data-idx'), 10);
+        if (isNaN(idx) || idx < 0 || idx >= state.speedRules.length) return;
+        if (!confirm('এই স্পিড লিমিট রুলটি মুছে ফেলবেন?')) return;
+        var copy = state.speedRules.slice();
+        copy.splice(idx, 1);
+        saveSpeedRulesToRouter(copy, 'স্পিড লিমিট মুছে ফেলা হয়েছে!');
       });
 
       document.getElementById('inpIp').value = state.ip;
