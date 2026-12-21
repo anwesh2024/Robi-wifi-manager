@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RobiWiFi Manager</title>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --card: #131C31;
+      --card2: #1A2642;
+      --border: #243354;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --accent: #E11D48;
+      --accent2: #38BDF8;
+      --green: #22C55E;
+      --yellow: #F59E0B;
+      --red: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 78px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 17, 32, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .brand h1 { font-size: 16px; font-weight: 700; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: var(--card2); border: 1px solid var(--border); color: var(--accent2);
+    }
+    .wrap { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 700; color: var(--muted);
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat {
+      background: var(--card2); border-radius: 12px; padding: 10px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .stat .lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .stat .val { font-size: 15px; font-weight: 700; word-break: break-word; }
+    .stat .sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .good { color: var(--green); }
+    .warn { color: var(--yellow); }
+    .bad { color: var(--red); }
+    .info { color: var(--accent2); }
+    .sig-bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+    .sig-bars i { width: 5px; background: #2D3B59; border-radius: 2px; display: block; }
+    .sig-bars i.on { background: var(--green); }
+    .sig-bars i:nth-child(1) { height: 6px; }
+    .sig-bars i:nth-child(2) { height: 10px; }
+    .sig-bars i:nth-child(3) { height: 14px; }
+    .sig-bars i:nth-child(4) { height: 18px; }
+    .sig-bars i:nth-child(5) { height: 22px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .badge {
+      font-size: 11px; padding: 4px 9px; border-radius: 8px;
+      background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .badge.on { border-color: rgba(34,197,94,0.45); color: #86EFAC; background: rgba(34,197,94,0.12); }
+    .badge.off { border-color: rgba(239,68,68,0.45); color: #FCA5A5; background: rgba(239,68,68,0.1); }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    input:focus { border-color: var(--accent2); }
+    .btn {
+      width: 100%; padding: 12px 14px; border: none; border-radius: 12px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      background: linear-gradient(135deg, #E11D48, #BE123C); color: #fff;
+    }
+    .btn:active { opacity: 0.85; transform: scale(0.99); }
+    .btn.sec { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
+    .btn.blue { background: linear-gradient(135deg, #0284C7, #0369A1); }
+    .btn.danger { background: linear-gradient(135deg, #DC2626, #991B1B); }
+    .btn.sm { width: auto; padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dev-item {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px; margin-bottom: 8px;
+    }
+    .dev-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .dev-meta { font-size: 12px; color: var(--muted); font-family: monospace; }
+    .sms-item {
+      background: var(--card2); border-radius: 12px; padding: 10px; margin-bottom: 8px;
+      border-left: 3px solid var(--accent2);
+    }
+    .sms-item.unread { border-left-color: var(--accent); }
+    .sms-head { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .sms-body { font-size: 13px; color: #CBD5E1; line-height: 1.4; word-break: break-word; }
+    pre.json-box {
+      background: #060A14; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; font-size: 11px; color: #7DD3FC; max-height: 340px;
+      overflow: auto; white-space: pre-wrap; word-break: break-all; margin-top: 10px;
+    }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(19, 28, 49, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px 10px;
+    }
+    .nav button {
+      background: none; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 600; padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav button .ico { font-size: 18px; }
+    .nav button.active { color: var(--accent2); }
+    .hidden { display: none !important; }
+    .msg { font-size: 12px; padding: 9px 11px; border-radius: 10px; margin-bottom: 10px; }
+    .msg.err { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5; }
+    .msg.ok { background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); color: #86EFAC; }
+    label.chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">
+      <div id="statusDot" class="dot"></div>
+      <div>
+        <h1>RobiWiFi Manager</h1>
+        <span id="subTitle">ZLT S50 UPS50A • 192.168.0.1</span>
+      </div>
+    </div>
+    <div id="netPill" class="pill">Offline</div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="wrap">
+    <div class="card">
+      <div class="card-title"><span>রাউটার লগইন</span><span class="info">v1.0</span></div>
+      <div id="loginMsg" class="msg err hidden"></div>
+      <input id="inpIp" type="text" placeholder="Router IP (যেমন: 192.168.0.1)" value="192.168.0.1" />
+      <input id="inpUser" type="text" placeholder="Username" value="admin" />
+      <input id="inpPass" type="password" placeholder="Password" value="admin" />
+      <label class="chk">
+        <input id="chkSave" type="checkbox" checked /> পাসওয়ার্ড সেভ রাখুন (অটো-লগইন)
+      </label>
+      <button id="btnLogin" class="btn" onclick="doLogin(false)">লগইন করুন</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>প্রি-লগইন লাইভ সিগন্যাল</span><button class="btn sec sm" onclick="fetchPublicStatus()">রিফ্রেশ</button></div>
+      <div class="grid3">
+        <div class="stat"><div class="lbl">নেটওয়ার্ক</div><div id="pubNet" class="val info">-</div></div>
+        <div class="stat"><div class="lbl">RSRP</div><div id="pubRsrp" class="val">-</div></div>
+        <div class="stat"><div class="lbl">SINR</div><div id="pubSinr" class="val">-</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEWS -->
+  <div id="appView" class="wrap hidden">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tabHome">
+      <div class="card">
+        <div class="card-title">
+          <span id="opName">টাওয়ার ও সিগন্যাল</span>
+          <div id="sigBars" class="sig-bars"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="grid2" style="margin-bottom:8px;">
+          <div class="stat">
+            <div class="lbl">ডাউনলোড / আপলোড স্পিড</div>
+            <div id="liveSpeed" class="val info">পরিমাপ হচ্ছে...</div>
+            <div id="speedSource" class="sub">API কাউন্টার চেক হচ্ছে</div>
+          </div>
+          <div class="stat">
+            <div class="lbl">মোট ডেটা খরচ</div>
+            <div id="usedData" class="val">-</div>
+            <div id="uptimeVal" class="sub">Uptime: -</div>
+          </div>
+        </div>
+        <div id="batteryBox" class="stat hidden" style="margin-bottom:8px;">
+          <div class="lbl">ব্যাটারি / UPS স্ট্যাটাস</div>
+          <div id="batteryVal" class="val good">-</div>
+        </div>
+        <div class="badges">
+          <span id="bSim" class="badge">SIM: -</span>
+          <span id="b24g" class="badge">2.4G: -</span>
+          <span id="b5g" class="badge">5G: -</span>
+          <span id="bData" class="badge">Data: -</span>
+          <span id="bSms" class="badge">SMS: 0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>লাইভ LTE সিগন্যাল মিটার</span><span id="sigQuality" class="pill">-</span></div>
+        <div class="grid3">
+          <div class="stat"><div class="lbl">RSRP</div><div id="vRsrp" class="val">-</div></div>
+          <div class="stat"><div class="lbl">RSRQ</div><div id="vRsrq" class="val">-</div></div>
+          <div class="stat"><div class="lbl">SINR</div><div id="vSinr" class="val">-</div></div>
+          <div class="stat"><div class="lbl">RSSI</div><div id="vRssi" class="val">-</div></div>
+          <div class="stat"><div class="lbl">PCI</div><div id="vPci" class="val">-</div></div>
+          <div class="stat"><div class="lbl">CELL ID</div><div id="vCell" class="val" style="font-size:13px;">-</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>WAN ও সিস্টেম তথ্য</span></div>
+        <div class="grid2">
+          <div class="stat"><div class="lbl">WAN IP</div><div id="vWanIp" class="val" style="font-size:13px;">-</div></div>
+          <div class="stat"><div class="lbl">FREQ / MCS</div><div id="vFreq" class="val" style="font-size:13px;">-</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEVICES -->
+    <section id="tabDevices" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>কানেক্টেড ডিভাইস (<span id="devCount">0</span>)</span>
+          <button class="btn sec sm" onclick="loadDevices()">রিফ্রেশ</button>
+        </div>
+        <div id="devList"><div class="stat">লোড হচ্ছে...</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SMS & CONTROLS -->
+    <section id="tabControls" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>কুইক কন্ট্রোল</span></div>
+        <div class="grid2">
+          <button class="btn danger" onclick="rebootRouter()">রাউটার রিবুট</button>
+          <button class="btn sec" onclick="doLogout()">লগআউট</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>SMS ইনবক্স (<span id="smsCount">0</span>)</span>
+          <button class="btn sec sm" onclick="loadSms()">রিফ্রেশ</button>
+        </div>
+        <div id="smsList"><div class="stat">লোড হচ্ছে...</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: API SCANNER -->
+    <section id="tabScanner" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>গোপন API স্ক্যানার (স্পিড, ব্যাটারি ও ব্লক)</span></div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;">
+          এক ক্লিকে রাউটারের স্পিড, ব্যাটারি ও ডিভাইস API চেক করে JSON বের করুন। কপি করে পাঠালে v1.1-এ ব্লকিং ও বাকি ফিচার একদম নিখুঁতভাবে যোগ করা যাবে।
+        </p>
+        <label class="chk">
+          <input id="chkMask" type="checkbox" checked onchange="refreshScanPreview()" /> কপি করার সময় IMEI / IMSI / SN লুকিয়ে রাখুন
+        </label>
+        <div class="grid2">
+          <button class="btn blue" onclick="runApiScan()">সব API স্ক্যান করুন</button>
+          <button class="btn sec" onclick="copyScanJson()">JSON কপি করুন</button>
+        </div>
+        <pre id="scanOut" class="json-box">স্ক্যান শুরু করতে "সব API স্ক্যান করুন" বাটনে ট্যাপ করুন...</pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottomNav" class="nav hidden">
+    <button id="navHome" class="active" onclick="switchTab('Home')"><span class="ico">📡</span><span>ড্যাশবোর্ড</span></button>
+    <button id="navDevices" onclick="switchTab('Devices')"><span class="ico">📱</span><span>ডিভাইস</span></button>
+    <button id="navControls" onclick="switchTab('Controls')"><span class="ico">⚙️</span><span>কন্ট্রোল</span></button>
+    <button id="navScanner" onclick="switchTab('Scanner')"><span class="ico">🔍</span><span>স্ক্যানার</span></button>
+  </nav>
+
+  <script>
+    var state = {
+      ip: localStorage.getItem('rw_ip') || '192.168.0.1',
+      user: localStorage.getItem('rw_user') || 'admin',
+      pass: localStorage.getItem('rw_pass') || '',
+      sessionId: '',
+      loggedIn: false,
+      pollTimer: null,
+      keepAliveTimer: null,
+      prevBytes: null,
+      prevTime: 0,
+      lastScanText: ''
+    };
+
+    var pendingCallbacks = {};
+    var cbSeq = 1;
+
+    window.__onNativeResponse = function (cbId, rawJson) {
+      var fn = pendingCallbacks[cbId];
+      if (!fn) return;
+      delete pendingCallbacks[cbId];
+      try {
+        fn(JSON.parse(rawJson));
+      } catch (e) {
+        fn({ ok: false, error: 'Bridge JSON error' });
+      }
+    };
+
+    function firstVal(obj, keys) {
+      if (!obj || typeof obj !== 'object') return undefined;
+      for (var i = 0; i < keys.length; i++) {
+        var v = obj[keys[i]];
+        if (v !== undefined && v !== null && v !== '') return v;
+      }
+      return undefined;
+    }
+
+    function sha256Hex(str) {
+      if (window.AndroidBridge && AndroidBridge.sha256) {
+        return AndroidBridge.sha256(String(str));
+      }
+      return '';
+    }
+
+    function parseRouterJson(text) {
+      if (!text) return {};
+      var idx = text.indexOf('{');
+      if (idx < 0) return { raw: text };
+      return JSON.parse(text.substring(idx));
+    }
+
+    function apiCall(payload) {
+      return new Promise(function (resolve, reject) {
+        var req = Object.assign({
+          method: 'GET',
+          language: 'EN',
+          sessionId: state.sessionId || ''
+        }, payload);
+
+        var url = 'http://' + state.ip + '/cgi-bin/http.cgi';
+        var body = JSON.stringify(req);
+
+        if (window.AndroidBridge && AndroidBridge.postRouter) {
+          var id = 'cb_' + (cbSeq++);
+          pendingCallbacks[id] = function (res) {
+            if (!res.ok) {
+              reject(new Error(res.error || ('HTTP ' + res.status)));
+              return;
+            }
+            try {
+              resolve(parseRouterJson(res.body));
+            } catch (e) {
+              reject(new Error('JSON parse failed'));
+            }
+          };
+          AndroidBridge.postRouter(url, body, id);
+        } else {
+          fetch(url, { method: 'POST', body: body })
+            .then(function (r) { return r.text(); })
+            .then(function (t) { resolve(parseRouterJson(t)); })
+            .catch(reject);
+        }
+      });
+    }
+
+    function toast(msg) {
+      if (window.AndroidBridge && AndroidBridge.showToast) AndroidBridge.showToast(msg);
+      else alert(msg);
+    }
+
+    function showLoginMsg(text, isOk) {
+      var el = document.getElementById('loginMsg');
+      el.textContent = text;
+      el.className = 'msg ' + (isOk ? 'ok' : 'err');
+      el.classList.remove('hidden');
+    }
+
+    function formatUptime(sec) {
+      var s = parseInt(sec, 10);
+      if (isNaN(s) || s < 0) return '-';
+      var d = Math.floor(s / 86400);
+      var h = Math.floor((s % 86400) / 3600);
+      var m = Math.floor((s % 3600) / 60);
+      return (d > 0 ? d + 'd ' : '') + h + 'h ' + m + 'm';
+    }
+
+    function formatSpeed(bytesPerSec) {
+      if (bytesPerSec < 0 || !isFinite(bytesPerSec)) return '0 KB/s';
+      var mbps = (bytesPerSec * 8) / 1000000;
+      if (mbps >= 1) return mbps.toFixed(2) + ' Mbps';
+      return (bytesPerSec / 1024).toFixed(1) + ' KB/s';
+    }
+
+    async function fetchPublicStatus() {
+      state.ip = document.getElementById('inpIp').value.trim() || '192.168.0.1';
+      document.getElementById('subTitle').textContent = 'ZLT S50 UPS50A • ' + state.ip;
+      try {
+        var results = await Promise.all([
+          apiCall({ cmd: 113, sessionId: '' }),
+          apiCall({ cmd: 133, sessionId: '' })
+        ]);
+        var sys = results[0], rtr = results[1];
+        document.getElementById('statusDot').classList.add('online');
+        document.getElementById('netPill').textContent = sys.network_type_str || 'Online';
+        document.getElementById('pubNet').textContent = sys.network_type_str || '-';
+        document.getElementById('pubRsrp').textContent = rtr.RSRP ? (rtr.RSRP + ' dBm') : '-';
+        document.getElementById('pubSinr').textContent = rtr.SINR ? (rtr.SINR + ' dB') : '-';
+      } catch (e) {
+        document.getElementById('statusDot').classList.remove('online');
+        document.getElementById('netPill').textContent = 'Disconnected';
+      }
+    }
+
+    async function doLogin(silent) {
+      var ip = document.getElementById('inpIp').value.trim() || '192.168.0.1';
+      var user = document.getElementById('inpUser').value.trim();
+      var pass = document.getElementById('inpPass').value;
+      var save = document.getElementById('chkSave').checked;
+      state.ip = ip;
+      state.user = user;
+      state.pass = pass;
+
+      if (!user || !pass) {
+        if (!silent) showLoginMsg('ইউজারনেম এবং পাসওয়ার্ড দিন।');
+        return false;
+      }
+
+      var btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.textContent = 'লগইন হচ্ছে...';
+
+      try {
+        var tRes = await apiCall({ cmd: 232, method: 'GET', sessionId: '' });
+        var token = tRes.token || '';
+        var genSession = sha256Hex(Math.random() + ':' + Date.now() + ':' + Math.random());
+        var passHash = sha256Hex(token + pass);
+
+        var lRes = await apiCall({
+          cmd: 100,
+          method: 'POST',
+          sessionId: genSession,
+          username: user,
+          passwd: passHash,
+          isAutoUpgrade: '0',
+          subcmd: 0
+        });
+
+        if (lRes.login_fail === 'fail' || lRes.login_fail2 === 'fail') {
+          var msg = lRes.login_time
+            ? ('অ্যাকাউন্ট লক হয়েছে। অপেক্ষা করুন: ' + lRes.login_time + ' সেকেন্ড')
+            : ('ভুল পাসওয়ার্ড! চেষ্টা সংখ্যা: ' + (lRes.login_times || ''));
+          if (!silent) showLoginMsg(msg);
+          return false;
+        }
+
+        if (lRes.success || lRes.sessionId) {
+          state.sessionId = lRes.sessionId || genSession;
+          state.loggedIn = true;
+          localStorage.setItem('rw_ip', ip);
+          localStorage.setItem('rw_user', user);
+          if (save) localStorage.setItem('rw_pass', pass);
+          else localStorage.removeItem('rw_pass');
+
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('appView').classList.remove('hidden');
+          document.getElementById('bottomNav').classList.remove('hidden');
+          document.getElementById('subTitle').textContent = 'ZLT S50 UPS50A • ' + ip;
+          startPolling();
+          return true;
+        } else {
+          if (!silent) showLoginMsg(lRes.message || 'লগইন ব্যর্থ হয়েছে।');
+          return false;
+        }
+      } catch (e) {
+        if (!silent) showLoginMsg('রাউটারে কানেক্ট করা যায়নি (' + e.message + ')। ওয়াই-ফাই চেক করুন।');
+        return false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'লগইন করুন';
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      refreshDashboard();
+      loadDevices();
+      loadSms();
+      state.pollTimer = setInterval(refreshDashboard, 3000);
+      state.keepAliveTimer = setInterval(function () {
+        apiCall({ cmd: 233, method: 'GET' }).catch(function () {});
+      }, 45000);
+    }
+
+    function stopPolling() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      if (state.keepAliveTimer) clearInterval(state.keepAliveTimer);
+      state.pollTimer = null;
+      state.keepAliveTimer = null;
+    }
+
+    function detectBattery(objs) {
+      for (var i = 0; i < objs.length; i++) {
+        var obj = objs[i];
+        if (!obj || typeof obj !== 'object') continue;
+        var keys = Object.keys(obj);
+        for (var j = 0; j < keys.length; j++) {
+          var k = keys[j];
+          if (/bat|ups|power_lvl|charge_stat/i.test(k) && obj[k] !== '' && obj[k] !== 'NULL') {
+            return k + ': ' + obj[k];
+          }
+        }
+      }
+      return null;
+    }
+
+    function extractSpeed(flowInfo, globe, flowStat) {
+      var sources = [flowInfo, globe, flowStat];
+      for (var i = 0; i < sources.length; i++) {
+        var s = sources[i];
+        var rx = firstVal(s, ['realtime_rx_thrpt', 'rx_rate', 'dl_speed', 'down_speed', 'rx_speed']);
+        var tx = firstVal(s, ['realtime_tx_thrpt', 'tx_rate', 'ul_speed', 'up_speed', 'tx_speed']);
+        if (rx !== undefined || tx !== undefined) {
+          return { text: '↓ ' + (rx || 0) + '  ↑ ' + (tx || 0), src: 'Direct API' };
+        }
+      }
+      for (var j = 0; j < sources.length; j++) {
+        var s2 = sources[j];
+        var rxRaw = firstVal(s2, ['rx_bytes', 'total_rx_bytes', 'wan_rx_bytes', 'recv_bytes', 'rxBytes']);
+        var txRaw = firstVal(s2, ['tx_bytes', 'total_tx_bytes', 'wan_tx_bytes', 'send_bytes', 'txBytes']);
+        var rxB = Number(rxRaw);
+        var txB = Number(txRaw);
+        if (rxRaw !== undefined && !isNaN(rxB) && rxB > 0) {
+          var now = Date.now();
+          var out = { text: 'হিসাব হচ্ছে...', src: 'Byte Counter' };
+          if (state.prevBytes && state.prevTime && now > state.prevTime) {
+            var dt = (now - state.prevTime) / 1000;
+            var dRx = Math.max(0, rxB - state.prevBytes.rx) / dt;
+            var dTx = Math.max(0, (isNaN(txB) ? 0 : txB) - state.prevBytes.tx) / dt;
+            out = { text: '↓ ' + formatSpeed(dRx) + '  ↑ ' + formatSpeed(dTx), src: 'লাইভ কাউন্টার' };
+          }
+          state.prevBytes = { rx: rxB, tx: isNaN(txB) ? 0 : txB };
+          state.prevTime = now;
+          return out;
+        }
+      }
+      return null;
+    }
+
+    async function refreshDashboard() {
+      try {
+        var results = await Promise.all([
+          apiCall({ cmd: 113 }),
+          apiCall({ cmd: 133 }),
+          apiCall({ cmd: 355 }).catch(function () { return {}; }),
+          apiCall({ cmd: 18 }).catch(function () { return {}; }),
+          apiCall({ cmd: 1003 }).catch(function () { return {}; })
+        ]);
+        var sys = results[0], rtr = results[1], flowStat = results[2], flowInfo = results[3], globe = results[4];
+
+        if (sys.message === 'NO_AUTH' || sys.message === 'LOGIN_TIMEOUT' || flowStat.message === 'NO_AUTH') {
+          if (state.pass) await doLogin(true);
+          return;
+        }
+
+        document.getElementById('statusDot').classList.add('online');
+        document.getElementById('netPill').textContent = sys.network_type_str || '4G';
+        document.getElementById('opName').textContent = (sys.network_operator || 'RobiWiFi') + ' • ' + (sys.board_type || 'ZLT S50');
+
+        var lvl = parseInt(sys.signal_lvl, 10) || 0;
+        var bars = document.querySelectorAll('#sigBars i');
+        for (var i = 0; i < bars.length; i++) {
+          bars[i].classList.toggle('on', i < lvl);
+        }
+
+        var rsrp = parseInt(rtr.RSRP, 10);
+        var rsrpEl = document.getElementById('vRsrp');
+        rsrpEl.textContent = rtr.RSRP ? (rtr.RSRP + ' dBm') : '-';
+        var qText = '-';
+        if (!isNaN(rsrp)) {
+          if (rsrp >= -85) { qText = 'দারুণ'; rsrpEl.className = 'val good'; }
+          else if (rsrp >= -100) { qText = 'ভালো'; rsrpEl.className = 'val info'; }
+          else if (rsrp >= -110) { qText = 'মোটামুটি'; rsrpEl.className = 'val warn'; }
+          else { qText = 'দুর্বল'; rsrpEl.className = 'val bad'; }
+        }
+        document.getElementById('sigQuality').textContent = qText;
+        document.getElementById('vRsrq').textContent = rtr.RSRQ ? (rtr.RSRQ + ' dB') : '-';
+        document.getElementById('vSinr').textContent = rtr.SINR ? (rtr.SINR + ' dB') : '-';
+        document.getElementById('vRssi').textContent = rtr.RSSI ? (rtr.RSSI + ' dBm') : '-';
+        document.getElementById('vPci').textContent = rtr.PCI || '-';
+        document.getElementById('vCell').textContent = rtr.CELL_ID || '-';
+        document.getElementById('vWanIp').textContent = rtr.wan_ip || '-';
+        document.getElementById('vFreq').textContent = (rtr.FREQ || '-') + ' / ' + (rtr.dl_mcs || '-');
+        document.getElementById('uptimeVal').textContent = 'Uptime: ' + formatUptime(rtr.uptime);
+
+        if (flowStat.sys_used_flow !== undefined) {
+          var u = Number(flowStat.sys_used_flow);
+          document.getElementById('usedData').textContent = (isNaN(u) ? flowStat.sys_used_flow : u.toFixed(2)) + ' ' + (flowStat.usedFlowUnit || 'MB');
+        }
+
+        var sp = extractSpeed(flowInfo, globe, flowStat);
+        if (sp) {
+          document.getElementById('liveSpeed').textContent = sp.text;
+          document.getElementById('speedSource').textContent = sp.src;
+        } else {
+          document.getElementById('liveSpeed').textContent = 'স্ক্যানার চেক করুন';
+          document.getElementById('speedSource').textContent = 'কাস্টম ফিল্ড ম্যাপ প্রয়োজন';
+        }
+
+        var bat = detectBattery([sys, rtr, globe, flowInfo]);
+        var batBox = document.getElementById('batteryBox');
+        if (bat) {
+          batBox.classList.remove('hidden');
+          document.getElementById('batteryVal').textContent = bat;
+        } else {
+          batBox.classList.add('hidden');
+        }
+
+        setBadge('bSim', 'SIM: ' + (sys.sim_status == '1' ? 'OK' : 'নেই'), sys.sim_status == '1');
+        var w24 = (sys.wlan2g_switch == '1' && sys.wlan2g_switch_0 == '1');
+        var w5 = (sys.wlan5g_switch == '1' && sys.wlan5g_switch_0 == '1');
+        setBadge('b24g', '2.4G: ' + (w24 ? 'ON' : 'OFF'), w24);
+        setBadge('b5g', '5G: ' + (w5 ? 'ON' : 'OFF'), w5);
+        setBadge('bData', 'Data: ' + (sys.data_switch == '1' ? 'ON' : 'OFF'), sys.data_switch == '1');
+      } catch (e) {
+        document.getElementById('statusDot').classList.remove('online');
+        document.getElementById('netPill').textContent = 'Reconnecting';
+      }
+    }
+
+    function setBadge(id, text, isOn) {
+      var el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'badge ' + (isOn ? 'on' : 'off');
+    }
+
+    async function loadDevices() {
+      var box = document.getElementById('devList');
+      try {
+        var res = await apiCall({ cmd: 223, method: 'GET' });
+        var list = res.dhcp_list_info || [];
+        document.getElementById('devCount').textContent = list.length;
+        if (!list.length) {
+          box.innerHTML = '<div class="stat">কোনো ডিভাইস পাওয়া যায়নি।</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (d, idx) {
+          var name = firstVal(d, ['hostname', 'host', 'name', 'devName', 'client_name']) || ('Device #' + (idx + 1));
+          var ip = firstVal(d, ['ip', 'ipaddr', 'ip_addr', 'client_ip']) || '-';
+          var mac = String(firstVal(d, ['mac', 'macaddr', 'mac_addr', 'client_mac']) || '-').toUpperCase();
+          return '<div class="dev-item"><div class="row"><div>' +
+            '<div class="dev-name">' + escapeHtml(name) + '</div>' +
+            '<div class="dev-meta">IP: ' + escapeHtml(ip) + ' • MAC: ' + escapeHtml(mac) + '</div>' +
+            '</div><button class="btn sec sm" data-mac="' + escapeHtml(mac) + '" onclick="copySimple(this.getAttribute('data-mac'))">MAC কপি</button></div></div>';
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div class="msg err">ডিভাইস লোড হয়নি: ' + escapeHtml(e.message) + '</div>';
+      }
+    }
+
+    async function loadSms() {
+      var box = document.getElementById('smsList');
+      try {
+        var res = await apiCall({ cmd: 12, page_num: 1, subcmd: 0 });
+        var total = (+res.sms_total) || 0;
+        var unread = (+res.sms_unread) || 0;
+        document.getElementById('smsCount').textContent = total + ' (নতুন ' + unread + ')';
+        setBadge('bSms', 'SMS: ' + unread + ' নতুন', unread === 0);
+
+        var items = res.sms_list || res.datas || res.list || res.messages || [];
+        if (!items.length) {
+          box.innerHTML = '<div class="stat">ইনবক্সে কোনো মেসেজ নেই (অথবা স্ক্যানার ট্যাবে SMS ফরম্যাট দেখুন)।</div>';
+          return;
+        }
+        box.innerHTML = items.slice(0, 15).map(function (m) {
+          var sender = firstVal(m, ['phoneNo', 'sender', 'number']) || 'Unknown';
+          var dt = firstVal(m, ['datetime', 'date', 'time']) || '';
+          var txt = firstVal(m, ['content', 'text', 'msg']) || '';
+          return '<div class="sms-item ' + (m.status == 0 ? 'unread' : '') + '">' +
+            '<div class="sms-head"><span>' + escapeHtml(sender) + '</span>' +
+            '<span style="color:var(--muted);font-weight:400;">' + escapeHtml(dt) + '</span></div>' +
+            '<div class="sms-body">' + escapeHtml(txt) + '</div></div>';
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div class="msg err">SMS লোড হয়নি।</div>';
+      }
+    }
+
+    async function rebootRouter() {
+      if (!confirm('আপনি কি নিশ্চিতভাবে রাউটার রিবুট করতে চান? প্রায় ২ মিনিট নেট বন্ধ থাকবে।')) return;
+      try {
+        await apiCall({ cmd: 6, rebootType: 1, method: 'POST' });
+        toast('রাউটার রিবুট কমান্ড পাঠানো হয়েছে!');
+      } catch (e) {
+        toast('রিবুট ব্যর্থ: ' + e.message);
+      }
+    }
+
+    async function doLogout() {
+      stopPolling();
+      try { await apiCall({ cmd: 101, method: 'POST' }); } catch (e) {}
+      state.sessionId = '';
+      state.loggedIn = false;
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function runApiScan() {
+      var out = document.getElementById('scanOut');
+      out.textContent = 'রাউটারের API স্ক্যান চলছে... একটু অপেক্ষা করুন...';
+      var cmds = [
+        { name: 'SMS_INFO', payload: { cmd: 12, page_num: 1, subcmd: 0 } },
+        { name: 'FLOW_INFO', payload: { cmd: 18 } },
+        { name: 'MAC_FILTER', payload: { cmd: 23 } },
+        { name: 'SPEED_LIMIT', payload: { cmd: 25 } },
+        { name: 'GET_SYS_STATUS', payload: { cmd: 113 } },
+        { name: 'ROUTER_INFO', payload: { cmd: 133 } },
+        { name: 'FLOW_MONITORING', payload: { cmd: 203 } },
+        { name: 'WAN_INFO', payload: { cmd: 206 } },
+        { name: 'DEVICE_INFO', payload: { cmd: 207 } },
+        { name: 'DHCPCLIENT_INFO', payload: { cmd: 223 } },
+        { name: 'WIFI24G_LIST', payload: { cmd: 224 } },
+        { name: 'WIFI5G_LIST', payload: { cmd: 225 } },
+        { name: 'WIRELESS_MACFILTER', payload: { cmd: 278 } },
+        { name: 'FLOW_STATISTICS', payload: { cmd: 355 } },
+        { name: 'GETGLOBESTATUS', payload: { cmd: 1003 } }
+      ];
+      var report = {};
+      for (var i = 0; i < cmds.length; i++) {
+        var c = cmds[i];
+        try {
+          report[c.name + '_' + c.payload.cmd] = await apiCall(c.payload);
+        } catch (e) {
+          report[c.name + '_' + c.payload.cmd] = { error: e.message };
+        }
+      }
+      state.lastScanText = JSON.stringify(report, null, 2);
+      refreshScanPreview();
+      toast('স্ক্যান সম্পন্ন হয়েছে!');
+    }
+
+    function getDisplayScanText() {
+      if (!state.lastScanText) return '';
+      if (!document.getElementById('chkMask').checked) return state.lastScanText;
+      return state.lastScanText.replace(/("(?:IMSI|imsi|IMEI|imei|module_imei|device_sn|sn|iccid|wan_mac|sessionId|token)"\s*:\s*")([^"]+)(")/g, '$1***HIDDEN***$3');
+    }
+
+    function refreshScanPreview() {
+      if (state.lastScanText) {
+        document.getElementById('scanOut').textContent = getDisplayScanText();
+      }
+    }
+
+    function copyScanJson() {
+      var txt = getDisplayScanText();
+      if (!txt) { toast('আগে স্ক্যান করুন!'); return; }
+      copySimple(txt);
+    }
+
+    function copySimple(text) {
+      if (window.AndroidBridge && AndroidBridge.copyText) {
+        AndroidBridge.copyText(text);
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function () { toast('কপি হয়েছে!'); });
+      }
+    }
+
+    function switchTab(name) {
+      ['Home', 'Devices', 'Controls', 'Scanner'].forEach(function (t) {
+        document.getElementById('tab' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('nav' + t).classList.toggle('active', t === name);
+      });
+      if (name === 'Devices') loadDevices();
+      if (name === 'Controls') loadSms();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('inpIp').value = state.ip;
+      document.getElementById('inpUser').value = state.user;
+      if (state.pass) {
+        document.getElementById('inpPass').value = state.pass;
+        doLogin(true);
+      } else {
+        fetchPublicStatus();
+      }
+    });
+  </script>
+</body>
+</html>
