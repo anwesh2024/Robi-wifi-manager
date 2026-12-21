@@ -66,7 +66,12 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/index.html");
     }
 
-    private class RouterBridge {
+    public class RouterBridge {
+
+        @JavascriptInterface
+        public String ping() {
+            return "OK";
+        }
 
         @JavascriptInterface
         public void postRouter(final String urlStr, final String body, final String callbackId) {
@@ -79,8 +84,8 @@ public class MainActivity extends Activity {
                         URL url = new URL(urlStr);
                         conn = (HttpURLConnection) url.openConnection();
                         conn.setRequestMethod("POST");
-                        conn.setConnectTimeout(7000);
-                        conn.setReadTimeout(7000);
+                        conn.setConnectTimeout(8000);
+                        conn.setReadTimeout(8000);
                         conn.setDoOutput(true);
                         conn.setUseCaches(false);
                         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
