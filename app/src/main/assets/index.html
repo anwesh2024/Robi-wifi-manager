@@ -677,7 +677,12 @@
             <button id="btnDevRefresh" class="btn soft sm" type="button">রিফ্রেশ</button>
           </div>
         </div>
+        <div id="devChg" style="font-size:11px;color:var(--muted);margin:-2px 2px 10px;"></div>
         <div id="devList"><div class="empty">লোড হচ্ছে...</div></div>
+        <div style="margin-top:14px;">
+          <button id="btnDevRaw" class="btn soft sm" type="button" style="width:100%;">স্পিড ডেটা পরীক্ষা (ডায়াগনস্টিক)</button>
+          <pre id="devRaw" class="hidden" style="margin-top:8px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-size:10px;background:var(--subtle);border:1px solid var(--border);border-radius:10px;padding:8px;"></pre>
+        </div>
       </div>
 
       <!-- SUB-VIEW 2: MAC FILTERING -->
@@ -1549,6 +1554,54 @@
       if (useSlow) refreshSlow(next); else refreshFast(next);
     }
 
+    // রাউটার প্রতি-ইউজার স্পিডের মান কত সেকেন্ডে একবার বদলায় তা মাপে
+    function trackRateChange() {
+      var parts = [];
+      var lists = [devState.w24 || [], devState.w5 || []];
+      for (var a = 0; a < lists.length; a++) {
+        for (var b = 0; b < lists[a].length; b++) {
+          var w = lists[a][b];
+          parts.push(w.mac + ':' + w.txrate + ':' + w.rxrate);
+        }
+      }
+      var sig = parts.join('|');
+      var now = Date.now();
+      if (state.rateSig !== undefined && sig !== state.rateSig) {
+        if (state.rateChangeAt) {
+          state.rateIntervals = (state.rateIntervals || []).concat([(now - state.rateChangeAt) / 1000]).slice(-6);
+        }
+        state.rateChangeAt = now;
+      }
+      state.rateSig = sig;
+      var iv = state.rateIntervals || [];
+      var el = document.getElementById('devChg');
+      if (el && iv.length >= 2) {
+        var sum = 0;
+        for (var c = 0; c < iv.length; c++) sum += iv[c];
+        el.textContent = 'রাউটার স্পিডের মান বদলায় প্রায় ' + (sum / iv.length).toFixed(1) + ' সেকেন্ড পরপর';
+      }
+    }
+
+    function runDevDiag() {
+      var out = document.getElementById('devRaw');
+      out.classList.remove('hidden');
+      out.textContent = 'পরীক্ষা চলছে...';
+      var res = {};
+      var t1 = Date.now();
+      apiCall({ cmd: 224 }, function (r1) {
+        res.cmd224_ms = Date.now() - t1;
+        res.cmd224 = r1;
+        var t2 = Date.now();
+        apiCall({ cmd: 225 }, function (r2) {
+          res.cmd225_ms = Date.now() - t2;
+          res.cmd225 = r2;
+          var txt = JSON.stringify(res, null, 2).replace(/("(?:key|passwd|password|sessionId|token)"\s*:\s*")([^"]+)(")/g, '$1***HIDDEN***$3');
+          out.textContent = txt;
+          copySimple(txt);
+        }, function (e2) { out.textContent = 'cmd 225 ব্যর্থ: ' + e2; }, true);
+      }, function (e1) { out.textContent = 'cmd 224 ব্যর্থ: ' + e1; }, true);
+    }
+
     function updateLiveIndicator(ms) {
       var el = document.getElementById('devLat');
       if (!el) return;
@@ -1621,7 +1674,7 @@
         if (p5) bandCalls.push(function (cb) {
           apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; cb(); }, function () { cb(); }, true);
         });
-        runBatch(bandCalls, function () { renderDevices(); if (done) done(); });
+        runBatch(bandCalls, function () { trackRateChange(); renderDevices(); if (done) done(); });
       } else if (done) {
         done();
       }
@@ -2610,6 +2663,7 @@
       document.getElementById('segDevMac').addEventListener('click', function () { switchDevSub('Mac'); loadMacFilter(); });
       document.getElementById('segDevLimit').addEventListener('click', function () { switchDevSub('Limit'); loadParentControl(); loadSpeedRules(); });
       document.getElementById('btnDevRefresh').addEventListener('click', loadDevicesFull);
+      document.getElementById('btnDevRaw').addEventListener('click', runDevDiag);
       document.getElementById('btnLimitAll').addEventListener('click', function () { openSpeedModal('ALL', 'সব ডিভাইস'); });
       document.getElementById('chkPc').addEventListener('change', onToggleParentControl);
 
