@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RobiWiFi Manager v1.2</title>
+  <title>RobiWiFi Manager v1.3</title>
   <style>
     :root {
       --bg: #0B1120;
@@ -145,7 +145,7 @@
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip {
       background: var(--card2); border: 1px solid var(--border); color: var(--accent2);
-      font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+      font-size: 11px; font-weight: 700; padding: 6px 9px; border-radius: 8px; cursor: pointer;
     }
     .modal-bg {
       position: fixed; inset: 0; z-index: 100;
@@ -156,6 +156,13 @@
       width: 100%; max-width: 420px; background: var(--card);
       border: 1px solid var(--border); border-radius: 16px; padding: 16px;
     }
+    .pc-bar {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px 13px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .pc-bar.pc-on { border-color: rgba(34,197,94,0.5); }
+    .pc-bar.pc-off { border-color: rgba(245,158,11,0.5); }
     pre.json-box {
       background: #060A14; border: 1px solid var(--border); border-radius: 12px;
       padding: 10px; font-size: 11px; color: #7DD3FC; max-height: 260px;
@@ -199,7 +206,7 @@
   <!-- LOGIN VIEW -->
   <div id="loginView" class="wrap">
     <div class="card">
-      <div class="card-title"><span>রাউটার লগইন</span><span class="info">v1.2</span></div>
+      <div class="card-title"><span>রাউটার লগইন</span><span class="info">v1.3</span></div>
       <div id="loginMsg" class="msg err hidden"></div>
       <input id="inpIp" type="text" placeholder="Router IP (যেমন: 192.168.0.1)" value="192.168.0.1" />
       <input id="inpUser" type="text" placeholder="Username" value="admin" />
@@ -301,11 +308,20 @@
       </div>
     </section>
 
-    <!-- TAB 2: USERS (LIVE SPEED + BLOCK + SPEED LIMIT) -->
+    <!-- TAB 2: USERS (PARENTAL CONTROL + LIVE SPEED + BLOCK + SPEED LIMIT) -->
     <section id="tabDevices" class="hidden">
+      <div id="pcBarUsers" class="pc-bar">
+        <div>
+          <div style="font-size:13px;font-weight:700;">প্যারেন্টাল কন্ট্রোল (স্পিড লিমিট)</div>
+          <div id="pcStatusUsers" style="font-size:11px;color:var(--muted);margin-top:2px;">স্ট্যাটাস চেক হচ্ছে...</div>
+        </div>
+        <button id="btnPcToggleUsers" class="btn sm sec" type="button">লোড হচ্ছে</button>
+      </div>
+
       <div id="macPolicyWarn" class="msg warn hidden">
         সতর্কতা: আপনার MAC Filter ডিফল্ট মোড "Reject All (Whitelist)" চালু আছে। সাধারণ ব্লকিং কাজ করার জন্য টুলস ট্যাব থেকে "Accept All (Blacklist)" চালু করুন।
       </div>
+
       <div class="card">
         <div class="card-title">
           <span>কানেক্টেড ইউজার (<span id="devCount">0</span>)</span>
@@ -393,8 +409,25 @@
       </div>
     </section>
 
-    <!-- TAB 5: TOOLS (MAC FILTER + SPEED RULES + SCANNER) -->
+    <!-- TAB 5: TOOLS (PARENTAL CONTROL + MAC FILTER + SPEED RULES + SCANNER) -->
     <section id="tabTools" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>প্যারেন্টাল কন্ট্রোল মাস্টার সুইচ (cmd: 391)</span>
+          <button id="btnPcRefresh" class="btn sec sm" type="button">রিফ্রেশ</button>
+        </div>
+        <div class="stat">
+          <div class="row">
+            <div>
+              <div class="lbl">বর্তমান অবস্থা</div>
+              <div id="pcStatusTools" class="val" style="font-size:13px;">চেক হচ্ছে...</div>
+            </div>
+            <button id="btnPcToggleTools" class="btn sm blue" type="button">লোড হচ্ছে</button>
+          </div>
+          <div class="sub" style="margin-top:6px;">স্পিড লিমিট কাজ করার জন্য এই সুইচটি অবশ্যই চালু (ON) থাকতে হবে।</div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>ব্লক লিস্ট / MAC ফিল্টার (<span id="macCount">0</span>)</span>
@@ -432,30 +465,36 @@
           <button id="btnScan" class="btn blue" type="button">API স্ক্যান করুন</button>
           <button id="btnCopyScan" class="btn sec" type="button">JSON কপি করুন</button>
         </div>
-        <pre id="scanOut" class="json-box">প্রয়োজনে Wi-Fi/Filter API চেক করতে স্ক্যান করুন।</pre>
+        <pre id="scanOut" class="json-box">প্রয়োজনে Wi-Fi/Filter/Parental API চেক করতে স্ক্যান করুন।</pre>
       </div>
     </section>
   </div>
 
-  <!-- SPEED LIMIT MODAL -->
+  <!-- SPEED LIMIT MODAL (Mbps WITH LIVE KB/s & MB/s PREVIEW) -->
   <div id="speedModal" class="modal-bg hidden">
     <div class="modal-card">
       <div class="card-title">
         <span id="smTitle">স্পিড লিমিট সেট করুন</span>
         <button id="btnSmClose" class="btn sec sm" type="button">বন্ধ</button>
       </div>
-      <div id="smTarget" class="dev-meta" style="margin-bottom:10px;">MAC: -</div>
-      <div class="chips" id="smChips">
-        <button class="chip" type="button" data-dl="128" data-ul="128">128 KB/s</button>
-        <button class="chip" type="button" data-dl="256" data-ul="256">256 KB/s</button>
-        <button class="chip" type="button" data-dl="512" data-ul="512">512 KB/s</button>
-        <button class="chip" type="button" data-dl="1024" data-ul="512">1 MB/s</button>
-        <button class="chip" type="button" data-dl="2048" data-ul="1024">2 MB/s</button>
+      <div id="smTarget" class="dev-meta" style="margin-bottom:8px;">MAC: -</div>
+      <div class="msg ok" style="margin-bottom:10px;font-size:11px;">
+        নোট: আপনার রাউটারে স্পিড লিমিটের একক <b>Mbps</b> (পূর্ণসংখ্যা)। সর্বনিম্ন <b>1 Mbps = 125 KB/s</b>, এবং <b>8 Mbps = 1 MB/s</b>।
       </div>
-      <label class="field-lbl">ডাউনলোড লিমিট (KB/s • 1 থেকে 10000)</label>
-      <input id="inpSmDl" type="number" min="1" max="10000" placeholder="যেমন: 512" />
-      <label class="field-lbl">আপলোড লিমিট (KB/s • 1 থেকে 10000)</label>
-      <input id="inpSmUl" type="number" min="1" max="10000" placeholder="যেমন: 512" />
+      <div class="chips" id="smChips">
+        <button class="chip" type="button" data-dl="1" data-ul="1">1 Mbps (125 KB/s)</button>
+        <button class="chip" type="button" data-dl="2" data-ul="1">2 Mbps (250 KB/s)</button>
+        <button class="chip" type="button" data-dl="4" data-ul="2">4 Mbps (500 KB/s)</button>
+        <button class="chip" type="button" data-dl="8" data-ul="4">8 Mbps (1 MB/s)</button>
+        <button class="chip" type="button" data-dl="16" data-ul="8">16 Mbps (2 MB/s)</button>
+      </div>
+      <label class="field-lbl">ডাউনলোড লিমিট (Mbps • 1 থেকে 1000)</label>
+      <input id="inpSmDl" type="number" min="1" max="1000" placeholder="যেমন: 1 (মানে 125 KB/s)" />
+      <label class="field-lbl">আপলোড লিমিট (Mbps • 1 থেকে 1000)</label>
+      <input id="inpSmUl" type="number" min="1" max="1000" placeholder="যেমন: 1 (মানে 125 KB/s)" />
+      <div id="smPreview" class="stat" style="margin-bottom:10px;font-size:12px;color:var(--accent2);">
+        কার্যকরী স্পিড: -
+      </div>
       <div class="grid2">
         <button id="btnSmSave" class="btn blue" type="button">লিমিট সেভ করুন</button>
         <button id="btnSmRemove" class="btn danger" type="button">লিমিট সরান</button>
@@ -496,6 +535,7 @@
       slowTimer: null,
       keepAliveTimer: null,
       lastScanText: '',
+      parentControlOn: false,
       macRules: [],
       macAcceptAllV4: true,
       macAcceptAllV6: true,
@@ -625,7 +665,15 @@
       return Math.round(n) + ' B/s';
     }
 
-    // Converts router bit-rate strings like "1.58Mb/s", "8.12Kb/s", "0b/s" to MB/s or KB/s
+    // Format integer Mbps into human KB/s or MB/s (1 Mbps = 125 KB/s = 0.125 MB/s)
+    function mbpsToByteLabel(mbpsVal) {
+      var m = parseFloat(mbpsVal);
+      if (isNaN(m) || m <= 0) return '0 KB/s';
+      var kb = m * 125;
+      if (kb >= 1000) return (m / 8).toFixed(2) + ' MB/s';
+      return Math.round(kb) + ' KB/s';
+    }
+
     function routerSpeedToMBs(speedStr) {
       if (!speedStr) return '0 KB/s';
       var s = String(speedStr).trim();
@@ -788,15 +836,13 @@
       stopPolling();
       refreshFast();
       refreshSlow();
+      loadParentControl();
       loadMacFilter();
       loadSpeedRules();
       loadSms();
 
-      // Fast 1.75s refresh for live total speed & per-user Wi-Fi speed
       state.pollTimer = setInterval(refreshFast, 1750);
-      // Slower 10s refresh for heavy CPU/RAM & DHCP lease table
       state.slowTimer = setInterval(refreshSlow, 10000);
-      // Keep session alive every 45s
       state.keepAliveTimer = setInterval(function () {
         apiCall({ cmd: 233, method: 'GET' }, null, null);
       }, 45000);
@@ -939,6 +985,76 @@
       setBadge('bData', 'Data: ' + (sys.data_switch == '1' ? 'ON' : 'OFF'), sys.data_switch == '1');
     }
 
+    // ============ PARENTAL CONTROL MASTER SWITCH (cmd: 391) ============
+    function loadParentControl() {
+      apiCall({ cmd: 391, method: 'GET' }, function (res) {
+        state.parentControlOn = (String(res.enable) === '1');
+        renderParentControlUI();
+      }, function () {
+        document.getElementById('pcStatusUsers').textContent = 'স্ট্যাটাস লোড হয়নি';
+        document.getElementById('pcStatusTools').textContent = 'লোড হয়নি';
+      });
+    }
+
+    function renderParentControlUI() {
+      var on = state.parentControlOn;
+      var bar = document.getElementById('pcBarUsers');
+      bar.className = 'pc-bar ' + (on ? 'pc-on' : 'pc-off');
+
+      var stU = document.getElementById('pcStatusUsers');
+      stU.textContent = on ? 'চালু আছে (ON) • স্পিড লিমিট কার্যকর' : 'বন্ধ আছে (OFF) • চালু না করলে লিমিট কাজ করবে না';
+      stU.style.color = on ? '#86EFAC' : '#FDE68A';
+
+      var btnU = document.getElementById('btnPcToggleUsers');
+      btnU.textContent = on ? 'বন্ধ করুন' : 'চালু করুন';
+      btnU.className = 'btn sm ' + (on ? 'danger' : 'green');
+      btnU.disabled = false;
+
+      var stT = document.getElementById('pcStatusTools');
+      stT.textContent = on ? 'চালু (ON)' : 'বন্ধ (OFF)';
+      stT.className = 'val ' + (on ? 'good' : 'warn');
+
+      var btnT = document.getElementById('btnPcToggleTools');
+      btnT.textContent = on ? 'বন্ধ করুন' : 'চালু করুন';
+      btnT.className = 'btn sm ' + (on ? 'danger' : 'green');
+      btnT.disabled = false;
+    }
+
+    function toggleParentControl() {
+      var nextVal = !state.parentControlOn;
+      var msg = nextVal
+        ? 'প্যারেন্টাল কন্ট্রোল চালু (ON) করবেন? এতে স্পিড লিমিট রুলগুলো কার্যকর হবে।'
+        : 'প্যারেন্টাল কন্ট্রোল বন্ধ (OFF) করবেন? এতে সব স্পিড লিমিট অস্থায়ীভাবে নিষ্ক্রিয় হবে।';
+      if (!confirm(msg)) return;
+
+      var btnU = document.getElementById('btnPcToggleUsers');
+      var btnT = document.getElementById('btnPcToggleTools');
+      btnU.disabled = true;
+      btnT.disabled = true;
+
+      apiCall({
+        cmd: 391,
+        method: 'POST',
+        enable: nextVal ? '1' : '0'
+      }, function (res) {
+        if (res && res.success) {
+          state.parentControlOn = nextVal;
+          renderParentControlUI();
+          toast(nextVal ? 'প্যারেন্টাল কন্ট্রোল চালু হয়েছে!' : 'প্যারেন্টাল কন্ট্রোল বন্ধ হয়েছে!');
+          setTimeout(function () {
+            loadParentControl();
+            loadSpeedRules();
+          }, 1200);
+        } else {
+          renderParentControlUI();
+          toast('প্যারেন্টাল কন্ট্রোল পরিবর্তন ব্যর্থ!');
+        }
+      }, function (err) {
+        renderParentControlUI();
+        toast('ত্রুটি: ' + err);
+      });
+    }
+
     function findMacRuleIndex(mac) {
       var m = String(mac || '').toUpperCase();
       for (var i = 0; i < state.macRules.length; i++) {
@@ -1030,9 +1146,12 @@
         var ssidTxt = d.ssid ? (' • ' + d.ssid) : '';
         var blocked = isMacBlocked(d.mac);
         var lim = findSpeedRule(d.mac);
-        var limBadge = (lim && lim.enableRule)
-          ? (' <span class="badge lim">↓' + escapeHtml(lim.maxSpeed) + ' ↑' + escapeHtml(lim.ulMaxSpeed || lim.maxSpeed) + ' KB/s</span>')
-          : '';
+        var limBadge = '';
+        if (lim && lim.enableRule) {
+          var dlM = lim.maxSpeed;
+          var ulM = lim.ulMaxSpeed || lim.maxSpeed;
+          limBadge = ' <span class="badge lim">↓' + escapeHtml(dlM) + 'Mbps (' + mbpsToByteLabel(dlM) + ') • ↑' + escapeHtml(ulM) + 'Mbps</span>';
+        }
         var blkBadge = blocked ? ' <span class="badge off">ব্লকড</span>' : '';
 
         html += '<div class="dev-item ' + (blocked ? 'blocked' : '') + '">' +
@@ -1208,7 +1327,7 @@
       box.innerHTML = html;
     }
 
-    // ============ PARENTAL SPEED LIMIT (cmd: 382, BGD767 MAC + DL/UL KB/s) ============
+    // ============ PARENTAL SPEED LIMIT (cmd: 382, BGD767 MAC + DL/UL in Mbps) ============
     function loadSpeedRules() {
       apiCall({ cmd: 382, method: 'GET', getfun: true }, function (res) {
         state.speedRules = (res && res.datas) ? res.datas : [];
@@ -1239,15 +1358,29 @@
       });
     }
 
+    function updateSpeedModalPreview() {
+      var dl = parseInt(document.getElementById('inpSmDl').value, 10);
+      var ul = parseInt(document.getElementById('inpSmUl').value, 10);
+      var el = document.getElementById('smPreview');
+      if (isNaN(dl) && isNaN(ul)) {
+        el.textContent = 'কার্যকরী স্পিড: সংখ্যা দিন (যেমন: 1 = 125 KB/s)';
+        return;
+      }
+      var dlTxt = (!isNaN(dl) && dl > 0) ? (dl + ' Mbps (' + mbpsToByteLabel(dl) + ')') : '-';
+      var ulTxt = (!isNaN(ul) && ul > 0) ? (ul + ' Mbps (' + mbpsToByteLabel(ul) + ')') : '-';
+      el.textContent = 'কার্যকরী: ↓ ' + dlTxt + '  •  ↑ ' + ulTxt;
+    }
+
     function openSpeedModal(mac, name) {
       state.modalMac = String(mac || '').toUpperCase();
       state.modalName = name || state.modalMac;
       document.getElementById('smTitle').textContent = state.modalMac === 'ALL' ? 'সব ইউজারের স্পিড লিমিট' : ('স্পিড লিমিট: ' + state.modalName);
       document.getElementById('smTarget').textContent = 'টার্গেট MAC: ' + state.modalMac;
       var existing = findSpeedRule(state.modalMac);
-      document.getElementById('inpSmDl').value = existing ? (existing.maxSpeed || '') : '';
-      document.getElementById('inpSmUl').value = existing ? (existing.ulMaxSpeed || existing.maxSpeed || '') : '';
+      document.getElementById('inpSmDl').value = existing ? (existing.maxSpeed || '') : '1';
+      document.getElementById('inpSmUl').value = existing ? (existing.ulMaxSpeed || existing.maxSpeed || '') : '1';
       document.getElementById('btnSmRemove').classList.toggle('hidden', !existing);
+      updateSpeedModalPreview();
       document.getElementById('speedModal').classList.remove('hidden');
     }
 
@@ -1259,7 +1392,7 @@
       var dl = parseInt(document.getElementById('inpSmDl').value, 10);
       var ul = parseInt(document.getElementById('inpSmUl').value, 10);
       if (isNaN(dl) || dl < 1 || dl > 10000 || isNaN(ul) || ul < 1 || ul > 10000) {
-        toast('ডাউনলোড ও আপলোড ১ থেকে ১০০০০ KB/s এর মধ্যে দিন।');
+        toast('ডাউনলোড ও আপলোড ১ থেকে ১০০০০ Mbps এর মধ্যে পূর্ণসংখ্যা দিন।');
         return;
       }
       var rules = state.speedRules.slice();
@@ -1282,7 +1415,11 @@
         else rules.push(ruleObj);
       }
       closeSpeedModal();
-      saveSpeedRulesToRouter(rules, 'স্পিড লিমিট (↓' + dl + ' ↑' + ul + ' KB/s) চালু হয়েছে!');
+      var msg = 'লিমিট: ↓' + dl + 'Mbps (' + mbpsToByteLabel(dl) + ') ↑' + ul + 'Mbps চালু হয়েছে!';
+      if (!state.parentControlOn) {
+        msg += ' (প্যারেন্টাল কন্ট্রোল চালু করুন)';
+      }
+      saveSpeedRulesToRouter(rules, msg);
     }
 
     function removeSpeedModalRule() {
@@ -1307,10 +1444,12 @@
       for (var i = 0; i < state.speedRules.length; i++) {
         var r = state.speedRules[i];
         var target = r.mac || r.ip || '-';
+        var dlM = r.maxSpeed || '0';
+        var ulM = r.ulMaxSpeed || dlM;
         html += '<div class="dev-item">' +
           '<div class="row">' +
             '<div><div class="dev-name">' + escapeHtml(target) + '</div>' +
-            '<div class="dev-meta">↓ ' + escapeHtml(r.maxSpeed) + ' KB/s • ↑ ' + escapeHtml(r.ulMaxSpeed || r.maxSpeed) + ' KB/s</div></div>' +
+            '<div class="dev-meta">↓ ' + escapeHtml(dlM) + ' Mbps (' + mbpsToByteLabel(dlM) + ') • ↑ ' + escapeHtml(ulM) + ' Mbps (' + mbpsToByteLabel(ulM) + ')</div></div>' +
             '<button class="btn sm danger spd-del" type="button" data-idx="' + i + '">মুছুন</button>' +
           '</div></div>';
       }
@@ -1477,11 +1616,12 @@
       var out = document.getElementById('scanOut');
       out.textContent = 'স্ক্যান চলছে...';
       var cmds = [
-        { name: 'WIFI_24G', payload: { cmd: 2, subcmd: 0 } },
-        { name: 'WIFI_5G', payload: { cmd: 211, subcmd: 0 } },
+        { name: 'PARENT_MODEL', payload: { cmd: 391 } },
+        { name: 'SPEED_LIMIT', payload: { cmd: 382, getfun: true } },
         { name: 'MAC_FILTER', payload: { cmd: 23, getfun: true } },
         { name: 'MAC_DEFAULT', payload: { cmd: 30 } },
-        { name: 'SPEED_LIMIT', payload: { cmd: 382, getfun: true } }
+        { name: 'WIFI_24G', payload: { cmd: 2, subcmd: 0 } },
+        { name: 'WIFI_5G', payload: { cmd: 211, subcmd: 0 } }
       ];
       var report = {};
       var idx = 0;
@@ -1541,21 +1681,25 @@
         document.getElementById('tab' + t).classList.toggle('hidden', t !== name);
         document.getElementById('nav' + t).classList.toggle('active', t === name);
       }
-      if (name === 'Devices') { loadDevicesFull(); loadMacFilter(); loadSpeedRules(); }
+      if (name === 'Devices') { loadParentControl(); loadDevicesFull(); loadMacFilter(); loadSpeedRules(); }
       if (name === 'Wifi') { loadWifi24(); loadWifi5(); }
       if (name === 'Controls') loadSms();
-      if (name === 'Tools') { loadMacFilter(); loadSpeedRules(); }
+      if (name === 'Tools') { loadParentControl(); loadMacFilter(); loadSpeedRules(); }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
       var hasBridge = !!(window.AndroidBridge && window.AndroidBridge.postRouter);
       document.getElementById('bridgeStat').textContent = hasBridge ? 'Bridge OK' : 'No Bridge';
-      logMsg('v1.2 চালু • Bridge: ' + (hasBridge ? 'OK' : 'MISSING'));
+      logMsg('v1.3 চালু • Bridge: ' + (hasBridge ? 'OK' : 'MISSING'));
 
       document.getElementById('btnLogin').addEventListener('click', function () { doLogin(false); });
       document.getElementById('btnPubRefresh').addEventListener('click', fetchPublicStatus);
       document.getElementById('btnDevRefresh').addEventListener('click', loadDevicesFull);
       document.getElementById('btnLimitAll').addEventListener('click', function () { openSpeedModal('ALL', 'সব ডিভাইস'); });
+      document.getElementById('btnPcToggleUsers').addEventListener('click', toggleParentControl);
+      document.getElementById('btnPcToggleTools').addEventListener('click', toggleParentControl);
+      document.getElementById('btnPcRefresh').addEventListener('click', loadParentControl);
+
       document.getElementById('btnSmsRefresh').addEventListener('click', loadSms);
       document.getElementById('btnMacRefresh').addEventListener('click', loadMacFilter);
       document.getElementById('btnFixBlacklist').addEventListener('click', setBlacklistPolicy);
@@ -1586,11 +1730,14 @@
       document.getElementById('btnSmClose').addEventListener('click', closeSpeedModal);
       document.getElementById('btnSmSave').addEventListener('click', submitSpeedModal);
       document.getElementById('btnSmRemove').addEventListener('click', removeSpeedModalRule);
+      document.getElementById('inpSmDl').addEventListener('input', updateSpeedModalPreview);
+      document.getElementById('inpSmUl').addEventListener('input', updateSpeedModalPreview);
       document.getElementById('smChips').addEventListener('click', function (e) {
         var t = e.target;
         if (t && t.classList && t.classList.contains('chip')) {
           document.getElementById('inpSmDl').value = t.getAttribute('data-dl');
           document.getElementById('inpSmUl').value = t.getAttribute('data-ul');
+          updateSpeedModalPreview();
         }
       });
 
@@ -1600,7 +1747,6 @@
       document.getElementById('navControls').addEventListener('click', function () { switchTab('Controls'); });
       document.getElementById('navTools').addEventListener('click', function () { switchTab('Tools'); });
 
-      // Event delegation for Users tab buttons
       document.getElementById('devList').addEventListener('click', function (e) {
         var btn = e.target;
         if (!btn || !btn.classList) return;
@@ -1611,7 +1757,6 @@
         else if (btn.classList.contains('act-limit')) openSpeedModal(mac, name);
       });
 
-      // Event delegation for MAC Filter list
       document.getElementById('macList').addEventListener('click', function (e) {
         var btn = e.target;
         if (!btn || !btn.classList) return;
@@ -1628,7 +1773,6 @@
         }
       });
 
-      // Event delegation for Speed Limit list
       document.getElementById('spdList').addEventListener('click', function (e) {
         var btn = e.target;
         if (!btn || !btn.classList || !btn.classList.contains('spd-del')) return;
