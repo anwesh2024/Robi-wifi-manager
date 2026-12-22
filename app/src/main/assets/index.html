@@ -4320,7 +4320,7 @@
       document.getElementById('segDiagPing').classList.toggle('active', !isSpeed);
       document.getElementById('segDiagSpeed').classList.toggle('active', isSpeed);
       document.getElementById('paneDiagPing').classList.toggle('hidden', isSpeed);
-      document.getElementById('paneDiagSpeed').classList.toggle('hidden', isSpeed);
+      document.getElementById('paneDiagSpeed').classList.toggle('hidden', !isSpeed);
       if (isSpeed) stopPingMonitor();
     }
 
