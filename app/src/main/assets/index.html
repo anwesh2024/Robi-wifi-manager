@@ -1320,6 +1320,9 @@
               <circle id="dotUl" cx="-10" cy="-10" r="3.5" fill="#FDA4AF" stroke="#fff" stroke-width="1.5" />
               <circle id="dotDl" cx="-10" cy="-10" r="4.2" fill="#5EEAD4" stroke="#fff" stroke-width="1.8" />
             </svg>
+            <div id="spdRefreshDiag" style="font-size:10px;font-weight:600;color:rgba(255,255,255,0.86);text-align:center;padding:4px 6px 2px;font-variant-numeric:tabular-nums;border-top:1px solid rgba(255,255,255,0.12);margin-top:3px;">
+              স্পিড আপডেট মাপা হচ্ছে...
+            </div>
           </div>
 
           <div class="band-strip">
@@ -2709,6 +2712,47 @@
       }
     }
 
+    var spdDiag = {
+      rtr: { sig: '', lastAt: 0, intervals: [] },
+      flow: { sig: '', lastAt: 0, intervals: [] }
+    };
+
+    function recordSpdChange(bucket, sig) {
+      var now = Date.now();
+      if (!bucket.sig) {
+        bucket.sig = sig;
+        bucket.lastAt = now;
+        return;
+      }
+      if (sig !== bucket.sig) {
+        var gap = now - bucket.lastAt;
+        if (gap >= 250 && gap <= 30000) {
+          bucket.intervals.push(gap);
+          if (bucket.intervals.length > 12) bucket.intervals.shift();
+        }
+        bucket.sig = sig;
+        bucket.lastAt = now;
+      }
+    }
+
+    function fmtDiagPart(label, bucket) {
+      var now = Date.now();
+      var ago = bucket.lastAt ? Math.round((now - bucket.lastAt) / 1000) : null;
+      if (!bucket.intervals.length) {
+        return label + ': মাপছে' + (ago !== null ? (' (' + ago + 's)') : '');
+      }
+      var sum = 0;
+      for (var i = 0; i < bucket.intervals.length; i++) sum += bucket.intervals[i];
+      var avgSec = (sum / bucket.intervals.length) / 1000;
+      return label + ': ~' + avgSec.toFixed(1) + 's (' + (ago !== null ? ago : 0) + 's আগে)';
+    }
+
+    function renderSpdDiag() {
+      var el = document.getElementById('spdRefreshDiag');
+      if (!el) return;
+      el.textContent = fmtDiagPart('স্পিড (133)', spdDiag.rtr) + ' • ' + fmtDiagPart('বাইট (18)', spdDiag.flow);
+    }
+
     var fastInFlight = false;
     function refreshFast() {
       if (state.activeTab === 'Home') {
@@ -2721,15 +2765,24 @@
             return;
           }
           cache.rtr = rtr;
+          recordSpdChange(spdDiag.rtr, String(rtr.dlSpeed || '') + '|' + String(rtr.ulSpeed || ''));
           pushGraphSample(rtr);
           renderDashboard();
+          renderSpdDiag();
         }, function () {
           fastInFlight = false;
           document.getElementById('statusDot').classList.remove('online');
           document.getElementById('netPill').textContent = 'অফলাইন';
           document.getElementById('netPill').className = 'pill bad';
         });
-        apiCall({ cmd: 18 }, function (fl) { cache.flow = fl; renderDashboard(); }, null);
+        apiCall({ cmd: 18 }, function (fl) {
+          cache.flow = fl;
+          if (fl && fl.rxBytes !== undefined) {
+            recordSpdChange(spdDiag.flow, String(fl.rxBytes) + '|' + String(fl.txBytes || ''));
+          }
+          renderDashboard();
+          renderSpdDiag();
+        }, null);
       } else if (state.activeTab === 'Devices' && state.devSubTab === 'Active') {
         apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; renderDevices(); }, null);
         apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; renderDevices(); }, null);
