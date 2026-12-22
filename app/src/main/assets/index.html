@@ -2,18 +2,18 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RobiWiFi Manager v2.3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>RobiWiFi Manager v3.0</title>
   <style>
     :root {
-      --bg: #F1F5FB;
+      --bg: #EEF4FF;
       --surface: #FFFFFF;
       --subtle: #F4F7FC;
       --border: #E2E8F0;
       --text: #0F172A;
       --muted: #64748B;
-      --primary: #0EA5E9;
-      --primary-dark: #0284C7;
+      --primary: #2563EB;
+      --primary-dark: #1D4ED8;
       --primary-soft: #E0F2FE;
       --brand: #E11D48;
       --brand2: #F43F5E;
@@ -27,63 +27,128 @@
       --red-dark: #DC2626;
       --red-soft: #FEE2E2;
       --purple: #8B5CF6;
-      --purple-dark: #7C3AED;
+      --purple-dark: #6D28D9;
       --purple-soft: #EDE9FE;
       --indigo: #4F46E5;
-      --radius: 18px;
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+      --radius: 20px;
+      --radius-sm: 14px;
+      --shadow: 0 8px 24px rgba(37, 99, 235, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 3px 10px rgba(15, 23, 42, 0.05);
+      --hero-grad: linear-gradient(135deg, #2563EB 0%, #4F46E5 54%, #E11D48 100%);
+      --hero-shadow: 0 14px 30px rgba(79, 70, 229, 0.30), 0 6px 14px rgba(225, 29, 72, 0.16);
+      --skel-a: #E2E8F0;
+      --skel-b: #F1F5F9;
     }
+
+    html[data-theme="dark"] {
+      --bg: #0B1120;
+      --surface: #131C2F;
+      --subtle: #1B2740;
+      --border: #26334D;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+      --hero-shadow: 0 14px 32px rgba(37, 99, 235, 0.34), 0 6px 18px rgba(225, 29, 72, 0.22);
+      --skel-a: #1E293B;
+      --skel-b: #2A3A57;
+      color-scheme: dark;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
-      background: linear-gradient(180deg, #EEF4FF 0%, #F8FAFC 45%, #F1F5F9 100%);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 92% 4%, rgba(225, 29, 72, 0.10) 0%, transparent 38%),
+        linear-gradient(180deg, #EEF4FF 0%, #F4F7FC 48%, #EEF2F9 100%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 88px;
+      padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px));
       line-height: 1.4;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+    html[data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.20) 0%, transparent 45%),
+        radial-gradient(circle at 92% 4%, rgba(225, 29, 72, 0.16) 0%, transparent 40%),
+        linear-gradient(180deg, #0B1120 0%, #0F172A 52%, #0B1120 100%);
     }
 
-    /* TOP BAR */
-    .topbar {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(255, 255, 255, 0.96);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
-      padding: 11px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+      50% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); }
+    }
+    @keyframes pulseOnline {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+    }
+    .tab-pane { animation: fadeSlideUp 0.24s ease-out; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* TOP BAR — FROSTED FLOATING HEADER */
+    .topbar-wrap {
+      position: sticky; top: 0; z-index: 50;
+      padding: 10px 14px 4px;
+      max-width: 560px; margin: 0 auto;
+    }
+    .topbar {
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-icon {
-      width: 34px; height: 34px; border-radius: 11px;
-      background: linear-gradient(135deg, #E11D48 0%, #F43F5E 60%, #FB7185 100%);
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #E11D48 0%, #F43F5E 58%, #FB7185 100%);
       color: #fff; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 10px rgba(225, 29, 72, 0.28);
+      box-shadow: 0 6px 14px rgba(225, 29, 72, 0.34);
       position: relative; flex-shrink: 0;
     }
-    .brand-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .brand-icon svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
     .dot {
-      width: 10px; height: 10px; border-radius: 50%; background: var(--red);
+      width: 11px; height: 11px; border-radius: 50%; background: var(--red);
       border: 2px solid #fff; position: absolute; right: -2px; bottom: -2px;
     }
-    .dot.online { background: #10B981; }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; color: #0F172A; }
-    .brand span { font-size: 11px; color: var(--muted); display: block; font-weight: 500; }
+    .dot.online { background: #10B981; animation: pulseOnline 2s infinite; }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.3px; color: #0F172A; line-height: 1.15; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; font-weight: 600; margin-top: 1px; }
 
     .pill {
-      font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
-      background: linear-gradient(135deg, #0EA5E9, #2563EB); color: #fff;
-      box-shadow: 0 3px 8px rgba(14, 165, 233, 0.28);
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+      background: linear-gradient(135deg, #10B981, #059669); color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.30);
+      white-space: nowrap;
     }
-    .pill.good { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 3px 8px rgba(16, 185, 129, 0.28); }
-    .pill.warn { background: linear-gradient(135deg, #F59E0B, #EA580C); box-shadow: 0 3px 8px rgba(245, 158, 11, 0.28); }
-    .pill.bad { background: linear-gradient(135deg, #EF4444, #E11D48); box-shadow: 0 3px 8px rgba(239, 68, 68, 0.28); }
+    .topbar .pill::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: #fff; display: inline-block;
+      animation: pulseDot 1.8s infinite;
+    }
+    .pill.info { background: linear-gradient(135deg, #0EA5E9, #2563EB); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); }
+    .pill.good { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28); }
+    .pill.warn { background: linear-gradient(135deg, #F59E0B, #EA580C); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28); }
+    .pill.bad { background: linear-gradient(135deg, #EF4444, #E11D48); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28); }
+    .pill.soft-good { background: #DCFCE7; color: #047857; border: 1px solid #86EFAC; box-shadow: none; }
+    .pill.soft-info { background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; box-shadow: none; }
+    .pill.soft-warn { background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; box-shadow: none; }
+    .pill.soft-bad { background: #FFE4E6; color: #BE123C; border: 1px solid #FDA4AF; box-shadow: none; }
 
     /* LAYOUT & CARDS */
-    .wrap { padding: 14px; max-width: 560px; margin: 0 auto; }
+    .wrap { padding: 10px 14px 14px; max-width: 560px; margin: 0 auto; }
     .card {
       background: var(--surface);
-      border: 1px solid rgba(226, 232, 240, 0.95);
+      border: 1px solid rgba(226, 232, 240, 0.85);
       border-radius: var(--radius);
       padding: 15px;
       margin-bottom: 13px;
@@ -93,78 +158,203 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin-bottom: 12px;
     }
-    .card-title { font-size: 13px; font-weight: 800; color: #334155; letter-spacing: -0.1px; }
+    .card-title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .sec-ico {
+      width: 30px; height: 30px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.22);
+    }
+    .sec-ico svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .sec-ico.purple { background: linear-gradient(135deg, #6366F1, #8B5CF6); box-shadow: 0 4px 10px rgba(139, 92, 246, 0.28); }
+    .sec-ico.blue { background: linear-gradient(135deg, #0EA5E9, #2563EB); box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28); }
+    .sec-ico.emerald { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.28); }
+    .sec-ico.rose { background: linear-gradient(135deg, #E11D48, #F43F5E); box-shadow: 0 4px 10px rgba(225, 29, 72, 0.28); }
+    .sec-ico.amber { background: linear-gradient(135deg, #F59E0B, #EA580C); box-shadow: 0 4px 10px rgba(245, 158, 11, 0.28); }
+    .card-title { font-size: 14px; font-weight: 800; color: #0F172A; letter-spacing: -0.2px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    /* PUNCHY HERO SPEED TILES */
+    /* VIBRANT HERO DASHBOARD CARD */
+    .hero-card {
+      position: relative; overflow: hidden;
+      background: var(--hero-grad);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 13px;
+      color: #fff;
+      box-shadow: var(--hero-shadow);
+    }
+    .hero-card::before {
+      content: ""; position: absolute; right: -45px; top: -45px;
+      width: 150px; height: 150px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.20) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-card::after {
+      content: ""; position: absolute; left: -35px; bottom: -55px;
+      width: 140px; height: 140px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 13px;
+    }
+    .hero-op { font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; color: #fff; }
+    .hero-sig-wrap { display: flex; align-items: center; gap: 7px; }
+    .hero-tower-ico {
+      width: 18px; height: 18px; stroke: rgba(255, 255, 255, 0.9); fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* GLASS SPEED TILES INSIDE HERO */
     .speed-tile {
-      border-radius: 14px; padding: 12px; position: relative; overflow: hidden;
-      border: 1px solid transparent;
+      border-radius: 15px; padding: 11px 12px; position: relative; overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .speed-tile.dl {
-      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
-      border-color: #A7F3D0;
+    .speed-tile .lbl { font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, 0.86); margin-bottom: 2px; }
+    .speed-tile .val { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .speed-arrow {
+      width: 28px; height: 28px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.16);
     }
-    .speed-tile.ul {
-      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-      border-color: #BFDBFE;
+    .speed-arrow svg { width: 16px; height: 16px; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .speed-tile.dl .speed-arrow svg { stroke: #6EE7B7; }
+    .speed-tile.ul .speed-arrow svg { stroke: #7DD3FC; }
+
+    /* HERO GRAPH */
+    .hero-graph {
+      margin: 12px 0 11px;
+      padding: 6px 4px 2px;
+      background: rgba(15, 23, 42, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
     }
-    .speed-tile .lbl { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
-    .speed-tile.dl .lbl { color: #047857; }
-    .speed-tile.ul .lbl { color: #1D4ED8; }
-    .speed-tile .val { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; }
-    .speed-tile.dl .val { color: #059669; }
-    .speed-tile.ul .val { color: #2563EB; }
+    .hero-graph-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6px 4px; font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.88);
+    }
+    .hero-graph-legend { display: flex; align-items: center; gap: 10px; }
+    .hero-graph-meta {
+      background: rgba(255, 255, 255, 0.18); padding: 2px 8px; border-radius: 999px;
+      font-size: 10px; color: #fff; font-variant-numeric: tabular-nums;
+    }
+
+    /* BAND STRIP INSIDE HERO */
+    .band-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .band-strip .b-lbl { font-size: 10px; color: rgba(255, 255, 255, 0.78); font-weight: 600; }
+    .band-strip .b-val { font-size: 13px; font-weight: 800; color: #FFFFFF; margin-top: 1px; letter-spacing: -0.15px; }
+    .band-strip .b-btn {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #fff; font-size: 11.5px; font-weight: 800;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .band-strip .b-btn:active { background: rgba(255, 255, 255, 0.36); transform: scale(0.96); }
+
+    /* QUICK ACTIONS ROW */
+    .qa-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px;
+      margin-bottom: 13px;
+    }
+    .qa-tile {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 17px;
+      padding: 11px 6px 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+    .qa-tile:active { transform: scale(0.95); }
+    .qa-tile.rose { background: linear-gradient(180deg, #FFF1F3 0%, #FFE4E9 100%); border-color: #FECDD3; }
+    .qa-tile.blue { background: linear-gradient(180deg, #F0F7FF 0%, #E0EFFF 100%); border-color: #BFDBFE; }
+    .qa-tile.purple { background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%); border-color: #DDD6FE; }
+    .qa-tile.amber { background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%); border-color: #FDE68A; }
+    .qa-ico {
+      width: 40px; height: 40px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+    }
+    .qa-ico svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .qa-tile.rose .qa-ico { background: linear-gradient(135deg, #E11D48, #FB7185); box-shadow: 0 6px 14px rgba(225, 29, 72, 0.30); }
+    .qa-tile.blue .qa-ico { background: linear-gradient(135deg, #0EA5E9, #2563EB); box-shadow: 0 6px 14px rgba(37, 99, 235, 0.30); }
+    .qa-tile.purple .qa-ico { background: linear-gradient(135deg, #7C3AED, #A855F7); box-shadow: 0 6px 14px rgba(124, 58, 237, 0.30); }
+    .qa-tile.amber .qa-ico { background: linear-gradient(135deg, #F59E0B, #EA580C); box-shadow: 0 6px 14px rgba(245, 158, 11, 0.30); }
+    .qa-lbl { font-size: 11px; font-weight: 800; color: #1E293B; text-align: center; line-height: 1.2; }
+    .qa-cnt {
+      position: absolute; top: 6px; right: 6px;
+      min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 999px; font-size: 10px; font-weight: 800; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #2563EB; border: 2px solid #fff;
+      font-variant-numeric: tabular-nums;
+    }
 
     /* STAT TILES */
     .tile {
       background: var(--subtle);
-      border: 1px solid rgba(226, 232, 240, 0.7);
-      border-radius: 13px;
+      border: 1px solid rgba(226, 232, 240, 0.75);
+      border-radius: var(--radius-sm);
       padding: 11px;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
-    .tile .lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
-    .tile .val { font-size: 15px; font-weight: 800; color: var(--text); word-break: break-word; }
-    .tile .sub { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+    .tile.tint-good { background: linear-gradient(135deg, #F0FDF9 0%, #DCFCE7 100%); border-color: #A7F3D0; }
+    .tile.tint-info { background: linear-gradient(135deg, #F0F9FF 0%, #DBEAFE 100%); border-color: #BFDBFE; }
+    .tile.tint-warn { background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); border-color: #FDE68A; }
+    .tile.tint-bad { background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%); border-color: #FECDD3; }
+    .tile.tint-purp { background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%); border-color: #DDD6FE; }
+    .tile .lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-bottom: 3px; text-transform: none; }
+    .tile .val { font-size: 15px; font-weight: 800; color: var(--text); word-break: break-word; font-variant-numeric: tabular-nums; }
+    .tile .sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tile.metric-lg .val { font-size: 16.5px; letter-spacing: -0.3px; }
     .c-good { color: #059669 !important; }
     .c-info { color: #0284C7 !important; }
     .c-warn { color: #D97706 !important; }
     .c-bad { color: #E11D48 !important; }
     .c-purp { color: #7C3AED !important; }
 
+    /* COMPACT TECH CHIPS */
+    .tech-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px;
+    }
+    .tech-chip {
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 6px 8px; display: flex; flex-direction: column; gap: 1px;
+    }
+    .tech-chip .tl { font-size: 9.5px; font-weight: 700; color: #64748B; letter-spacing: 0.2px; }
+    .tech-chip .tv { font-size: 12px; font-weight: 800; color: #1E293B; font-variant-numeric: tabular-nums; }
+
     /* SIGNAL BARS */
-    .sig-bars { display: flex; align-items: flex-end; gap: 3px; height: 19px; }
-    .sig-bars i { width: 4.5px; background: #CBD5E1; border-radius: 3px; display: block; }
+    .sig-bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+    .sig-bars i { width: 4px; background: rgba(203, 213, 225, 0.9); border-radius: 3px; display: block; }
     .sig-bars i.on { background: linear-gradient(180deg, #34D399, #059669); }
+    .hero-card .sig-bars i { background: rgba(255, 255, 255, 0.28); }
+    .hero-card .sig-bars i.on { background: #FFFFFF; box-shadow: 0 0 6px rgba(255, 255, 255, 0.5); }
     .sig-bars i:nth-child(1) { height: 5px; }
     .sig-bars i:nth-child(2) { height: 8px; }
     .sig-bars i:nth-child(3) { height: 11px; }
-    .sig-bars i:nth-child(4) { height: 15px; }
-    .sig-bars i:nth-child(5) { height: 19px; }
-
-    /* VIVID BAND STRIP */
-    .band-strip {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: linear-gradient(135deg, #0284C7 0%, #2563EB 55%, #4F46E5 100%);
-      border-radius: 14px; padding: 11px 13px; margin: 11px 0;
-      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.24);
-    }
-    .band-strip .b-lbl { font-size: 10px; color: rgba(255, 255, 255, 0.85); font-weight: 600; }
-    .band-strip .b-val { font-size: 14px; font-weight: 800; color: #FFFFFF; margin-top: 1px; letter-spacing: -0.2px; }
-    .band-strip .b-btn {
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #fff; font-size: 12px; font-weight: 700;
-      padding: 7px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;
-    }
-    .band-strip .b-btn:active { background: rgba(255, 255, 255, 0.32); }
+    .sig-bars i:nth-child(4) { height: 14.5px; }
+    .sig-bars i:nth-child(5) { height: 18px; }
 
     /* LIVE COLORFUL GRAPHS */
     .graph-box {
       background: linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%);
       border: 1px solid #E2E8F0;
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 10px 10px 8px;
       margin-top: 10px;
     }
@@ -175,8 +365,8 @@
     .graph-legend { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; }
     .lg-item { display: inline-flex; align-items: center; gap: 5px; }
     .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .graph-meta { font-size: 10px; font-weight: 700; color: var(--muted); background: #F1F5F9; padding: 2px 7px; border-radius: 999px; }
-    .chart-svg { width: 100%; height: 108px; display: block; overflow: visible; }
+    .graph-meta { font-size: 10px; font-weight: 700; color: var(--muted); background: #F1F5F9; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+    .chart-svg { width: 100%; height: 92px; display: block; overflow: visible; }
     .chart-svg.sinr-svg { height: 104px; }
 
     /* NOISE FOOT */
@@ -187,38 +377,74 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .noise-foot .nh { font-size: 12px; font-weight: 800; }
-    .noise-foot .nb { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .noise-foot .nb { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
     /* BADGES */
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .badge {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
       background: var(--subtle); color: var(--muted);
+      border: 1px solid transparent;
     }
-    .badge.on { background: #D1FAE5; color: #047857; }
-    .badge.off { background: #FFE4E6; color: #BE123C; }
-    .badge.b5g { background: #EDE9FE; color: #6D28D9; }
-    .badge.b24g { background: #E0F2FE; color: #0369A1; }
-    .badge.lim { background: #FEF3C7; color: #B45309; }
+    .badge.click { cursor: pointer; transition: transform 0.12s ease; }
+    .badge.click:active { transform: scale(0.95); }
+    .badge.on { background: #DCFCE7; color: #047857; border-color: #BBF7D0; }
+    .badge.off { background: #FFE4E6; color: #BE123C; border-color: #FECDD3; }
+    .badge.b5g { background: #EDE9FE; color: #6D28D9; border-color: #DDD6FE; }
+    .badge.b24g { background: #E0F2FE; color: #0369A1; border-color: #BAE6FD; }
+    .badge.lim { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
 
-    /* PROGRESS BAR */
-    .bar-bg { width: 100%; height: 7px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 7px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #0EA5E9, #2563EB); border-radius: 99px; }
-    .bar-fill.ram { background: linear-gradient(90deg, #A855F7, #6366F1); }
+    /* ROUTER STATUS COMPACT PILLS & METERS */
+    .status-chip {
+      font-size: 10.5px; font-weight: 700; color: #334155;
+      background: #F1F5F9; border: 1px solid #E2E8F0;
+      padding: 4px 9px; border-radius: 999px;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .meter-row { margin-bottom: 11px; }
+    .meter-row:last-child { margin-bottom: 0; }
+    .meter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .meter-lbl { font-size: 12px; font-weight: 800; color: #334155; }
+    .meter-val { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .bar-bg { width: 100%; height: 9px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+    .bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #0EA5E9, #2563EB);
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+    .bar-fill.ram { background: linear-gradient(90deg, #6366F1, #8B5CF6); }
+    .bar-fill.load-low { background: linear-gradient(90deg, #10B981, #0EA5E9); }
+    .bar-fill.load-mid { background: linear-gradient(90deg, #F59E0B, #EA580C); }
+    .bar-fill.load-high { background: linear-gradient(90deg, #EF4444, #E11D48); }
+
+    .copy-row {
+      margin-top: 11px; padding: 9px 11px; border-radius: 12px;
+      background: #F8FAFC; border: 1px solid #E2E8F0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer;
+    }
+    .copy-row:active { background: #EFF6FF; }
+    .copy-ico {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: #E0F2FE; color: #0284C7;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .copy-ico svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
     /* SEGMENTED CONTROL */
     .seg {
-      display: flex; background: #E2E8F0; padding: 4px; border-radius: 13px;
+      display: flex; background: #E2E8F0; padding: 4px; border-radius: 14px;
       margin-bottom: 12px; gap: 4px;
     }
     .seg button {
       flex: 1; border: none; background: transparent; color: #475569;
       font-size: 12px; font-weight: 700; padding: 8px 6px; border-radius: 10px;
-      cursor: pointer;
+      cursor: pointer; transition: all 0.15s ease;
     }
     .seg button.active {
       background: var(--surface); color: #0F172A;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
     }
 
     /* MAC FILTER MODE CARDS */
@@ -233,7 +459,7 @@
     }
     .mode-card.active {
       background: linear-gradient(135deg, #E0F2FE, #EFF6FF);
-      border-color: #0EA5E9;
+      border-color: #2563EB;
     }
     .mode-card.active.wl {
       background: linear-gradient(135deg, #D1FAE5, #ECFDF5);
@@ -246,7 +472,7 @@
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 10px; font-weight: 800; color: transparent; flex-shrink: 0;
     }
-    .mode-card.active .chk-dot { background: #0284C7; border-color: #0284C7; color: #fff; }
+    .mode-card.active .chk-dot { background: #2563EB; border-color: #2563EB; color: #fff; }
     .mode-card.active.wl .chk-dot { background: #059669; border-color: #059669; color: #fff; }
 
     /* INPUTS & FORMS */
@@ -256,7 +482,7 @@
       border: 1.5px solid var(--border); background: var(--subtle); color: var(--text);
       font-size: 14px; margin-bottom: 11px; outline: none;
     }
-    input:focus { border-color: var(--primary); background: var(--surface); }
+    input:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
     .pwd-wrap { position: relative; }
     .pwd-wrap input { padding-right: 68px; }
     .pwd-eye {
@@ -299,76 +525,202 @@
       width: 100%; padding: 11px 14px; border: none; border-radius: 12px;
       font-size: 13px; font-weight: 700; cursor: pointer;
       background: linear-gradient(135deg, #0EA5E9, #2563EB); color: #fff;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn:active { opacity: 0.88; transform: scale(0.99); }
+    .btn:active { opacity: 0.9; transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; box-shadow: none; }
-    .btn.brand { background: linear-gradient(135deg, #E11D48, #F43F5E); box-shadow: 0 4px 10px rgba(225, 29, 72, 0.25); }
-    .btn.green { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25); }
-    .btn.warn { background: linear-gradient(135deg, #F59E0B, #EA580C); box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25); }
-    .btn.danger { background: linear-gradient(135deg, #EF4444, #DC2626); box-shadow: 0 4px 10px rgba(239, 68, 68, 0.24); }
+    .btn.brand { background: linear-gradient(135deg, #E11D48, #F43F5E); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28); }
+    .btn.purple { background: linear-gradient(135deg, #6366F1, #8B5CF6); box-shadow: 0 4px 12px rgba(124, 58, 237, 0.26); }
+    .btn.green { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.26); }
+    .btn.warn { background: linear-gradient(135deg, #F59E0B, #EA580C); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.26); }
+    .btn.danger { background: linear-gradient(135deg, #EF4444, #DC2626); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
     .btn.soft { background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0; box-shadow: none; }
     .btn.soft-blue { background: #E0F2FE; color: #0369A1; box-shadow: none; }
     .btn.soft-red { background: #FFE4E6; color: #BE123C; box-shadow: none; }
     .btn.soft-green { background: #D1FAE5; color: #047857; box-shadow: none; }
     .btn.soft-amber { background: #FEF3C7; color: #B45309; box-shadow: none; }
     .btn.sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 10px; box-shadow: none; }
+    .btn-ico {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; pointer-events: none; }
 
     /* DEVICE CARDS & ICONS */
     .dev-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 13px; margin-bottom: 10px;
+      position: relative; overflow: hidden;
+      background: var(--surface); border: 1px solid rgba(226, 232, 240, 0.9);
+      border-left: 4px solid #0EA5E9;
+      border-radius: 18px; padding: 13px 13px 12px 14px; margin-bottom: 11px;
       box-shadow: var(--shadow-sm);
     }
-    .dev-card.blocked { border-color: #FECDD3; background: #FFF5F6; }
-    .dev-card.allowed { border-color: #A7F3D0; }
+    .dev-card.band-5g { border-left-color: #8B5CF6; }
+    .dev-card.band-lan { border-left-color: #64748B; }
+    .dev-card.blocked { border-color: #FECDD3; border-left-color: #E11D48; background: linear-gradient(180deg, #FFF5F6 0%, #FFFFFF 100%); }
+    .dev-card.allowed { border-color: #A7F3D0; border-left-color: #10B981; }
     .dev-head { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
     .dev-ico {
-      width: 40px; height: 40px; border-radius: 12px;
+      width: 42px; height: 42px; border-radius: 13px;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; background: linear-gradient(135deg, #E0F2FE, #DBEAFE); color: #0284C7;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.14);
+      position: relative;
     }
-    .dev-ico.t-laptop { background: linear-gradient(135deg, #EDE9FE, #E0E7FF); color: #6D28D9; }
-    .dev-ico.t-tablet { background: linear-gradient(135deg, #FEF3C7, #FFEDD5); color: #D97706; }
-    .dev-ico.t-other { background: #F1F5F9; color: #64748B; }
+    .dev-ico.t-laptop { background: linear-gradient(135deg, #EDE9FE, #E0E7FF); color: #6D28D9; box-shadow: 0 3px 8px rgba(109, 40, 217, 0.14); }
+    .dev-ico.t-tablet { background: linear-gradient(135deg, #FEF3C7, #FFEDD5); color: #D97706; box-shadow: 0 3px 8px rgba(217, 119, 6, 0.14); }
+    .dev-ico.t-other { background: linear-gradient(135deg, #F1F5F9, #E2E8F0); color: #475569; box-shadow: none; }
     .dev-ico svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .dev-info { flex: 1; min-width: 0; }
     .dev-name { font-size: 14px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .dev-meta { font-size: 11px; color: var(--muted); font-family: monospace; margin-top: 2px; word-break: break-all; cursor: pointer; }
     .dev-spd {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--subtle); border-radius: 10px; padding: 8px 11px;
-      font-size: 12px; font-weight: 800; margin-bottom: 9px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+      margin-bottom: 10px; font-variant-numeric: tabular-nums;
     }
+    .spd-pill {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      border-radius: 10px; padding: 6px 8px;
+      font-size: 11.5px; font-weight: 800;
+    }
+    .spd-pill.dl { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .spd-pill.ul { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
     .dev-acts { display: flex; gap: 7px; }
-    .dev-acts .btn.sm { flex: 1; text-align: center; }
+    .dev-acts .btn.sm { flex: 1; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 6px; }
+
+    /* RULE / PARENTAL CONTROL HIGHLIGHT */
+    .pc-card {
+      transition: background 0.25s ease, border-color 0.25s ease;
+      padding: 13px 15px;
+    }
+    .pc-card.on {
+      background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF9 100%);
+      border-color: #6EE7B7;
+    }
+    .pc-card.off {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%);
+      border-color: #FDE68A;
+    }
+    .rule-ico {
+      width: 36px; height: 36px; border-radius: 11px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .rule-ico svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .rule-ico.amber { background: #FEF3C7; color: #D97706; }
+    .rule-ico.emerald { background: #DCFCE7; color: #059669; }
+    .rule-ico.blue { background: #E0F2FE; color: #0284C7; }
+    .rule-ico.purple { background: #EDE9FE; color: #7C3AED; }
+    .rule-ico.rose { background: #FFE4E6; color: #E11D48; }
+    .rule-ico.slate { background: #F1F5F9; color: #475569; }
 
     .row-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 9px;
       padding: 11px 0; border-bottom: 1px solid var(--border);
     }
     .row-item:last-child { border-bottom: none; padding-bottom: 0; }
     .row-item:first-child { padding-top: 0; }
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+
+    /* WIFI GRADIENT PREVIEW BANNERS */
+    .wifi-banner {
+      border-radius: 18px; padding: 14px 15px; margin-bottom: 14px; color: #fff;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .wifi-banner::after {
+      content: ""; position: absolute; right: -24px; top: -24px;
+      width: 96px; height: 96px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14); pointer-events: none;
+    }
+    .wifi-banner.b24 {
+      background: linear-gradient(135deg, #0284C7 0%, #2563EB 100%);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.26);
+    }
+    .wifi-banner.b5 {
+      background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 60%, #A855F7 100%);
+      box-shadow: 0 10px 22px rgba(124, 58, 237, 0.28);
+    }
+    .wifi-banner-info { position: relative; z-index: 1; min-width: 0; }
+    .wifi-banner-lbl { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.82); letter-spacing: 0.2px; }
+    .wifi-banner-ssid { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.3px; margin: 2px 0 5px; word-break: break-word; }
+    .wifi-banner-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .wb-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .wb-pill.off { background: rgba(225, 29, 72, 0.55); border-color: rgba(255, 255, 255, 0.3); }
+    .wb-copy {
+      position: relative; z-index: 1;
+      background: rgba(255, 255, 255, 0.20); border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #fff; border-radius: 12px; padding: 8px 10px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+      flex-shrink: 0; white-space: nowrap;
+    }
+    .wb-copy svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .wb-copy:active { background: rgba(255, 255, 255, 0.34); transform: scale(0.95); }
+
+    /* SETTINGS PULSE ACTION CARD */
+    .pulse-card {
+      width: 100%; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 56%, #E11D48 100%);
+      color: #fff; padding: 13px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 12px; text-align: left;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.26);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .pulse-card:active { transform: scale(0.98); opacity: 0.92; }
+    .pulse-ico {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .pulse-ico svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .pulse-title { font-size: 13.5px; font-weight: 800; color: #fff; }
+    .pulse-sub { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.85); margin-top: 2px; }
 
     /* TYPE PICKER CHIPS */
     .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .type-opt {
-      background: var(--subtle); border: 1.5px solid var(--border); border-radius: 10px;
-      padding: 8px 4px; font-size: 11px; font-weight: 700; color: var(--muted);
+      background: var(--subtle); border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 9px 4px; font-size: 11px; font-weight: 700; color: var(--muted);
       cursor: pointer; text-align: center;
     }
-    .type-opt.sel { background: #E0F2FE; border-color: #0284C7; color: #0369A1; }
+    .type-opt.sel { background: linear-gradient(135deg, #E0F2FE, #EFF6FF); border-color: #2563EB; color: #1D4ED8; }
 
-    /* SMS */
+    /* SMS WITH COLORFUL AVATARS */
     .sms-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 15px; padding: 13px; margin-bottom: 9px;
+      background: var(--surface); border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 17px; padding: 13px; margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
+      display: flex; gap: 11px; align-items: flex-start;
     }
-    .sms-card.unread { border-left: 4px solid var(--brand); }
-    .sms-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
-    .sms-sender { font-size: 13px; font-weight: 800; color: var(--text); }
-    .sms-time { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .sms-card.unread {
+      border-color: #FECDD3;
+      border-left: 4px solid #E11D48;
+      background: linear-gradient(180deg, #FFF5F7 0%, #FFFFFF 100%);
+    }
+    .sms-avatar {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: #fff; flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .sms-avatar.c-robi { background: linear-gradient(135deg, #E11D48, #F43F5E); box-shadow: 0 4px 10px rgba(225, 29, 72, 0.25); }
+    .sms-avatar.c-0 { background: linear-gradient(135deg, #0EA5E9, #2563EB); }
+    .sms-avatar.c-1 { background: linear-gradient(135deg, #6366F1, #8B5CF6); }
+    .sms-avatar.c-2 { background: linear-gradient(135deg, #10B981, #059669); }
+    .sms-avatar.c-3 { background: linear-gradient(135deg, #F59E0B, #EA580C); }
+    .sms-content { flex: 1; min-width: 0; }
+    .sms-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .sms-sender { font-size: 13.5px; font-weight: 800; color: var(--text); display: inline-flex; align-items: center; gap: 5px; }
+    .sms-new {
+      font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+      background: #E11D48; color: #fff;
+    }
+    .sms-time { font-size: 10.5px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
     .sms-body { font-size: 13px; color: #334155; line-height: 1.5; word-break: break-word; }
 
     /* CHIPS */
@@ -384,81 +736,284 @@
     .msg.ok { background: #D1FAE5; color: #065F46; }
     .msg.warn { background: #FEF3C7; color: #92400E; }
 
-    /* MODAL */
+    /* BOTTOM SHEET MODALS */
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
     .modal-bg {
       position: fixed; inset: 0; z-index: 100;
-      background: rgba(15, 23, 42, 0.5);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(15, 23, 42, 0.48);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center; padding: 0;
     }
     .modal-card {
-      width: 100%; max-width: 400px; background: var(--surface);
-      border-radius: 20px; padding: 18px;
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+      width: 100%; max-width: 560px; background: var(--surface);
+      border-radius: 26px 26px 0 0; padding: 10px 18px 22px;
+      box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.22);
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .sheet-handle {
+      width: 42px; height: 4.5px; border-radius: 999px;
+      background: #CBD5E1; margin: 0 auto 14px;
     }
 
-    /* LOGIN HERO */
-    .login-box { margin-top: 24px; }
+    /* LOGIN HERO WITH ICON INPUTS */
+    .login-box { margin-top: 20px; }
+    .login-card {
+      position: relative; overflow: hidden;
+      padding: 22px 18px 20px;
+    }
+    .login-card::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+      background: var(--hero-grad);
+    }
     .login-logo {
-      width: 54px; height: 54px; border-radius: 16px;
-      background: linear-gradient(135deg, #E11D48, #F43F5E, #FB7185); color: #fff;
+      width: 62px; height: 62px; border-radius: 20px;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 52%, #E11D48 100%); color: #fff;
       display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 12px;
-      box-shadow: 0 8px 18px rgba(225, 29, 72, 0.28);
+      margin: 4px auto 12px;
+      box-shadow: 0 12px 24px rgba(79, 70, 229, 0.30);
     }
     .login-head { text-align: center; margin-bottom: 18px; }
-    .login-head h2 { font-size: 20px; font-weight: 800; }
-    .login-head p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .login-head h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+    .login-head p { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+    .inp-ico-wrap { position: relative; }
+    .inp-ico-wrap .inp-ico {
+      position: absolute; left: 12px; top: 12px;
+      width: 18px; height: 18px; stroke: #64748B; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .inp-ico-wrap input { padding-left: 38px; }
+    .inp-ico-wrap.has-eye input { padding-right: 68px; }
 
-    /* BOTTOM NAV */
+    /* FLOATING FROSTED BOTTOM NAV */
     .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-      background: rgba(255, 255, 255, 0.97);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 6px 9px;
-      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.05);
+      position: fixed; bottom: 10px; left: 12px; right: 12px; z-index: 60;
+      max-width: 536px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.90);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+      padding: 6px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(37, 99, 235, 0.08);
     }
     .nav button {
+      position: relative;
       background: none; border: none; color: #64748B;
-      font-size: 10px; font-weight: 700; padding: 5px 2px; border-radius: 12px;
+      font-size: 10px; font-weight: 700; padding: 7px 2px 6px; border-radius: 16px;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      cursor: pointer;
+      cursor: pointer; transition: all 0.18s ease;
     }
     .nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .nav button.active { color: #0284C7; background: #E0F2FE; }
+    .nav button.active {
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.34);
+    }
+    .nav-badge {
+      position: absolute; top: 3px; right: calc(50% - 19px);
+      min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 999px; font-size: 9.5px; font-weight: 800; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #2563EB; border: 1.5px solid #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-badge.sms { background: #E11D48; }
+    .nav button.active .nav-badge { border-color: #4F46E5; }
 
     .empty { text-align: center; padding: 20px 10px; font-size: 13px; color: var(--muted); font-weight: 500; }
     .hidden { display: none !important; }
+    /* SAFE-AREA SUPPORT FOR BOTTOM NAV & MODALS */
+    .nav { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .modal-card { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+
+    /* WIFI BANNER ACTION BUTTONS (QR + COPY) */
+    .wb-acts { position: relative; z-index: 1; display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* SKELETON SHIMMER LOADING */
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel {
+      background: linear-gradient(90deg, var(--skel-a) 25%, var(--skel-b) 50%, var(--skel-a) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s ease-in-out infinite;
+      border-radius: 8px;
+    }
+    .skel-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 17px; padding: 13px; margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .skel-row { display: flex; align-items: center; gap: 10px; }
+    .skel-ico { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; }
+    .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+    .skel-line { height: 11px; border-radius: 6px; }
+    .skel-line.w40 { width: 40%; }
+    .skel-line.w65 { width: 65%; }
+    .skel-line.w85 { width: 85%; }
+    .skel-line.h16 { height: 16px; }
+
+    /* WIFI QR MODAL */
+    .qr-box {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 16px;
+      margin: 6px auto 12px;
+      display: flex; align-items: center; justify-content: center;
+      width: fit-content;
+      max-width: 100%;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      border: 1px solid #E2E8F0;
+    }
+    .qr-box svg { width: 220px; height: 220px; display: block; }
+    .qr-meta {
+      text-align: center; margin-bottom: 12px;
+    }
+    .qr-ssid { font-size: 16px; font-weight: 800; color: var(--text); word-break: break-word; }
+    .qr-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* DARK MODE COMPONENT POLISH */
+    html[data-theme="dark"] .topbar {
+      background: rgba(19, 28, 47, 0.88);
+      border-color: rgba(51, 65, 85, 0.65);
+    }
+    html[data-theme="dark"] .brand h1,
+    html[data-theme="dark"] .card-title,
+    html[data-theme="dark"] .sw-title,
+    html[data-theme="dark"] .dev-name,
+    html[data-theme="dark"] .sms-sender,
+    html[data-theme="dark"] .mode-card .mt { color: #F1F5F9; }
+    html[data-theme="dark"] .card { border-color: var(--border); }
+    html[data-theme="dark"] .nav {
+      background: rgba(19, 28, 47, 0.90);
+      border-color: rgba(51, 65, 85, 0.7);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    html[data-theme="dark"] .nav button { color: #94A3B8; }
+    html[data-theme="dark"] .nav button.active { color: #FFFFFF; }
+    html[data-theme="dark"] .qa-tile { border-color: rgba(51, 65, 85, 0.7); }
+    html[data-theme="dark"] .qa-tile.rose { background: linear-gradient(180deg, #2A1624 0%, #1F121D 100%); border-color: #4C1D35; }
+    html[data-theme="dark"] .qa-tile.blue { background: linear-gradient(180deg, #132542 0%, #101D33 100%); border-color: #1E3A5F; }
+    html[data-theme="dark"] .qa-tile.purple { background: linear-gradient(180deg, #221A3E 0%, #1A1430 100%); border-color: #3730A3; }
+    html[data-theme="dark"] .qa-tile.amber { background: linear-gradient(180deg, #2E2110 0%, #24190C 100%); border-color: #5B3E13; }
+    html[data-theme="dark"] .qa-lbl { color: #E2E8F0; }
+    html[data-theme="dark"] .qa-cnt { border-color: #131C2F; }
+    html[data-theme="dark"] .graph-box {
+      background: linear-gradient(180deg, #162238 0%, #131C2F 100%);
+      border-color: var(--border);
+    }
+    html[data-theme="dark"] .graph-box .lg-item { color: #E2E8F0 !important; }
+    html[data-theme="dark"] .graph-meta { background: #1E293B; color: #CBD5E1; }
+    html[data-theme="dark"] #svgSinr rect:nth-of-type(1) { fill: #064E3B; opacity: 0.38; }
+    html[data-theme="dark"] #svgSinr rect:nth-of-type(2) { fill: #78350F; opacity: 0.32; }
+    html[data-theme="dark"] #svgSinr rect:nth-of-type(3) { fill: #881337; opacity: 0.36; }
+    html[data-theme="dark"] .noise-foot,
+    html[data-theme="dark"] .copy-row,
+    html[data-theme="dark"] .tech-chip {
+      background: #1B2740; border-color: var(--border);
+    }
+    html[data-theme="dark"] .tech-chip .tv { color: #F1F5F9; }
+    html[data-theme="dark"] .tile.tint-good { background: linear-gradient(135deg, #0D2D26 0%, #0F352B 100%); border-color: #115E59; }
+    html[data-theme="dark"] .tile.tint-info { background: linear-gradient(135deg, #11243E 0%, #152D4D 100%); border-color: #1E40AF; }
+    html[data-theme="dark"] .tile.tint-warn { background: linear-gradient(135deg, #2D210E 0%, #3A2910 100%); border-color: #854D0E; }
+    html[data-theme="dark"] .tile.tint-bad { background: linear-gradient(135deg, #321320 0%, #3E1727 100%); border-color: #9F1239; }
+    html[data-theme="dark"] .tile.tint-purp { background: linear-gradient(135deg, #231942 0%, #2C1F52 100%); border-color: #5B21B6; }
+    html[data-theme="dark"] .seg { background: #1B2740; }
+    html[data-theme="dark"] .seg button { color: #94A3B8; }
+    html[data-theme="dark"] .seg button.active { background: #2A3A57; color: #F8FAFC; }
+    html[data-theme="dark"] .meter-lbl { color: #CBD5E1; }
+    html[data-theme="dark"] .bar-bg { background: #26334D; }
+    html[data-theme="dark"] .dev-card { border-color: var(--border); }
+    html[data-theme="dark"] .dev-card.blocked { background: linear-gradient(180deg, #2B1320 0%, #131C2F 100%); border-color: #881337; }
+    html[data-theme="dark"] .dev-card.allowed { border-color: #047857; }
+    html[data-theme="dark"] .spd-pill.dl { background: #0C2E25; color: #6EE7B7; border-color: #065F46; }
+    html[data-theme="dark"] .spd-pill.ul { background: #102542; color: #93C5FD; border-color: #1E40AF; }
+    html[data-theme="dark"] .pc-card.on { background: linear-gradient(135deg, #0D2D26 0%, #131C2F 100%); border-color: #059669; }
+    html[data-theme="dark"] .pc-card.off { background: linear-gradient(135deg, #2D210E 0%, #131C2F 100%); border-color: #92400E; }
+    html[data-theme="dark"] .sms-card { border-color: var(--border); }
+    html[data-theme="dark"] .sms-card.unread { background: linear-gradient(180deg, #2A1421 0%, #131C2F 100%); border-color: #881337; border-left-color: #F43F5E; }
+    html[data-theme="dark"] .sms-body { color: #CBD5E1; }
+    html[data-theme="dark"] .mode-card.active { background: linear-gradient(135deg, #13284A, #162238); border-color: #3B82F6; }
+    html[data-theme="dark"] .mode-card.active.wl { background: linear-gradient(135deg, #0D2F27, #162238); border-color: #10B981; }
+    html[data-theme="dark"] .btn.soft { background: #1E293B; color: #E2E8F0; border-color: #334155; }
+    html[data-theme="dark"] .btn.soft-blue { background: #102A43; color: #7DD3FC; }
+    html[data-theme="dark"] .btn.soft-red { background: #3B1522; color: #FDA4AF; }
+    html[data-theme="dark"] .btn.soft-green { background: #0C3227; color: #6EE7B7; }
+    html[data-theme="dark"] .btn.soft-amber { background: #3B280D; color: #FCD34D; }
+    html[data-theme="dark"] .badge.on { background: #0C3227; color: #6EE7B7; border-color: #065F46; }
+    html[data-theme="dark"] .badge.off { background: #3B1522; color: #FDA4AF; border-color: #881337; }
+    html[data-theme="dark"] .badge.b5g { background: #2A1E4D; color: #C4B5FD; border-color: #5B21B6; }
+    html[data-theme="dark"] .badge.b24g { background: #102A43; color: #7DD3FC; border-color: #0369A1; }
+    html[data-theme="dark"] .badge.lim { background: #3B280D; color: #FCD34D; border-color: #92400E; }
+    html[data-theme="dark"] .pill.soft-good { background: #0C3227; color: #6EE7B7; border-color: #059669; }
+    html[data-theme="dark"] .pill.soft-info { background: #102A43; color: #7DD3FC; border-color: #0284C7; }
+    html[data-theme="dark"] .pill.soft-warn { background: #3B280D; color: #FCD34D; border-color: #D97706; }
+    html[data-theme="dark"] .pill.soft-bad { background: #3B1522; color: #FDA4AF; border-color: #E11D48; }
+    html[data-theme="dark"] .rule-ico.amber { background: #3B280D; color: #FBBF24; }
+    html[data-theme="dark"] .rule-ico.emerald { background: #0C3227; color: #34D399; }
+    html[data-theme="dark"] .rule-ico.blue { background: #102A43; color: #38BDF8; }
+    html[data-theme="dark"] .rule-ico.purple { background: #2A1E4D; color: #A78BFA; }
+    html[data-theme="dark"] .rule-ico.rose { background: #3B1522; color: #FB7185; }
+    html[data-theme="dark"] .rule-ico.slate { background: #1E293B; color: #CBD5E1; }
+    html[data-theme="dark"] .copy-ico { background: #102A43; color: #38BDF8; }
+    html[data-theme="dark"] .pwd-eye { background: #1E293B; border-color: #334155; color: #7DD3FC; }
+    html[data-theme="dark"] .chip { background: #102A43; border-color: #1E40AF; color: #93C5FD; }
+    html[data-theme="dark"] .type-opt.sel { background: linear-gradient(135deg, #102A43, #172554); border-color: #3B82F6; color: #93C5FD; }
+    html[data-theme="dark"] .msg.err { background: #3B1522; color: #FDA4AF; }
+    html[data-theme="dark"] .msg.ok { background: #0C3227; color: #6EE7B7; }
+    html[data-theme="dark"] .msg.warn { background: #3B280D; color: #FCD34D; }
+    html[data-theme="dark"] .sheet-handle { background: #334155; }
+    html[data-theme="dark"] .switch .slider { background: #334155; }
+    html[data-theme="dark"] .dev-ico { background: linear-gradient(135deg, #102A43, #1E3A5F); color: #7DD3FC; }
+    html[data-theme="dark"] .dev-ico.t-laptop { background: linear-gradient(135deg, #2A1E4D, #312E81); color: #C4B5FD; }
+    html[data-theme="dark"] .dev-ico.t-tablet { background: linear-gradient(135deg, #3B280D, #451A03); color: #FCD34D; }
+    html[data-theme="dark"] .dev-ico.t-other { background: #1E293B; color: #94A3B8; }
+    html[data-theme="dark"] .field-lbl { color: #CBD5E1; }
+    html[data-theme="dark"] .inp-ico-wrap .inp-ico { stroke: #94A3B8; }
+    html[data-theme="dark"] input[type="text"],
+    html[data-theme="dark"] input[type="password"],
+    html[data-theme="dark"] input[type="number"] { color: #F1F5F9; border-color: #2E3F5E; background: #1B2740; }
+    html[data-theme="dark"] input:focus { background: #162238; border-color: #3B82F6; }
   </style>
 </head>
 <body>
 
   <!-- TOP BAR -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">
-        <svg viewBox="0 0 24 24">
-          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
-          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
-          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
-          <circle cx="12" cy="20" r="1"></circle>
-        </svg>
-        <div id="statusDot" class="dot"></div>
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <circle cx="12" cy="20" r="1"></circle>
+          </svg>
+          <div id="statusDot" class="dot"></div>
+        </div>
+        <div>
+          <h1>RobiWiFi</h1>
+          <span id="subTitle">ZLT S50 • 192.168.0.1</span>
+        </div>
       </div>
-      <div>
-        <h1>RobiWiFi</h1>
-        <span id="subTitle">ZLT S50 • 192.168.0.1</span>
-      </div>
-    </div>
-    <div id="netPill" class="pill">সংযোগ হচ্ছে</div>
-  </header>
+      <div id="netPill" class="pill info">সংযোগ হচ্ছে</div>
+    </header>
+  </div>
 
   <!-- LOGIN VIEW -->
   <main id="loginView" class="wrap login-box">
-    <div class="card">
+    <div class="card login-card">
       <div class="login-head">
         <div class="login-logo">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
             <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
             <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
@@ -470,11 +1025,21 @@
       </div>
       <div id="loginMsg" class="msg err hidden"></div>
       <label class="field-lbl">রাউটার IP</label>
-      <input id="inpIp" type="text" placeholder="192.168.0.1" value="192.168.0.1" />
+      <div class="inp-ico-wrap">
+        <svg class="inp-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a15 15 0 0 1 0 18"></path><path d="M12 3a15 15 0 0 0 0 18"></path></svg>
+        <input id="inpIp" type="text" placeholder="192.168.0.1" value="192.168.0.1" />
+      </div>
       <label class="field-lbl">ইউজারনেম</label>
-      <input id="inpUser" type="text" placeholder="admin" value="admin" />
+      <div class="inp-ico-wrap">
+        <svg class="inp-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <input id="inpUser" type="text" placeholder="admin" value="admin" />
+      </div>
       <label class="field-lbl">পাসওয়ার্ড</label>
-      <input id="inpPass" type="password" placeholder="পাসওয়ার্ড দিন" value="admin" />
+      <div class="inp-ico-wrap pwd-wrap has-eye">
+        <svg class="inp-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <input id="inpPass" type="password" placeholder="পাসওয়ার্ড দিন" value="admin" />
+        <button id="eyeLogin" class="pwd-eye" type="button">দেখুন</button>
+      </div>
       <label class="chk">
         <input id="chkSave" type="checkbox" checked /> পাসওয়ার্ড সেভ রাখুন (অটো লগইন)
       </label>
@@ -486,100 +1051,138 @@
   <main id="appView" class="wrap hidden">
 
     <!-- TAB 1: HOME -->
-    <section id="tabHome">
-      <div class="card">
-        <div class="card-head">
-          <span id="opName" class="card-title">Robi Internet • ZLT S50</span>
-          <div id="sigBars" class="sig-bars"><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-        <div class="grid2">
-          <div class="speed-tile dl">
-            <div class="lbl">↓ লাইভ ডাউনলোড</div>
-            <div id="vDlSpeed" class="val">0 KB/s</div>
-          </div>
-          <div class="speed-tile ul">
-            <div class="lbl">↑ লাইভ আপলোড</div>
-            <div id="vUlSpeed" class="val">0 KB/s</div>
-          </div>
-        </div>
-
-        <!-- COLORFUL LIVE SPEED GRAPH -->
-        <div class="graph-box">
-          <div class="graph-top">
-            <div class="graph-legend">
-              <span class="lg-item" style="color:#059669;"><i class="lg-dot" style="background:#10B981;"></i>ডাউনলোড</span>
-              <span class="lg-item" style="color:#2563EB;"><i class="lg-dot" style="background:#3B82F6;"></i>আপলোড</span>
+    <section id="tabHome" class="tab-pane">
+      <!-- VIBRANT GRADIENT HERO CARD -->
+      <div class="hero-card">
+        <div class="hero-inner">
+          <div class="hero-head">
+            <span id="opName" class="hero-op">Robi Internet • ZLT S50</span>
+            <div class="hero-sig-wrap">
+              <div id="sigBars" class="sig-bars"><i></i><i></i><i></i><i></i><i></i></div>
+              <svg class="hero-tower-ico" viewBox="0 0 24 24">
+                <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
+                <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
+                <circle cx="12" cy="12" r="2"></circle>
+                <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
+                <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path>
+              </svg>
             </div>
-            <span id="spdPeakLbl" class="graph-meta">সর্বোচ্চ: 0 KB/s</span>
           </div>
-          <svg id="svgSpeed" class="chart-svg" viewBox="0 0 320 100" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gradDl" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#10B981" stop-opacity="0.40" />
-                <stop offset="100%" stop-color="#10B981" stop-opacity="0.02" />
-              </linearGradient>
-              <linearGradient id="gradUl" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.32" />
-                <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.02" />
-              </linearGradient>
-            </defs>
-            <line x1="0" y1="20" x2="320" y2="20" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3" />
-            <line x1="0" y1="55" x2="320" y2="55" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3" />
-            <line x1="0" y1="90" x2="320" y2="90" stroke="#CBD5E1" stroke-width="1" />
-            <path id="pUlArea" d="" fill="url(#gradUl)" />
-            <path id="pDlArea" d="" fill="url(#gradDl)" />
-            <path id="pUlLine" d="" fill="none" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <path id="pDlLine" d="" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-            <circle id="dotUl" cx="-10" cy="-10" r="3.5" fill="#3B82F6" stroke="#fff" stroke-width="1.5" />
-            <circle id="dotDl" cx="-10" cy="-10" r="4" fill="#10B981" stroke="#fff" stroke-width="1.8" />
-          </svg>
-        </div>
 
-        <div class="band-strip">
-          <div>
-            <div class="b-lbl">অ্যাক্টিভ LTE ব্যান্ড</div>
-            <div id="vBandFull" class="b-val">লোড হচ্ছে...</div>
+          <div class="grid2">
+            <div class="speed-tile dl">
+              <div>
+                <div class="lbl">ডাউনলোড</div>
+                <div id="vDlSpeed" class="val">0 KB/s</div>
+              </div>
+              <div class="speed-arrow">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+              </div>
+            </div>
+            <div class="speed-tile ul">
+              <div>
+                <div class="lbl">আপলোড</div>
+                <div id="vUlSpeed" class="val">0 KB/s</div>
+              </div>
+              <div class="speed-arrow">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+              </div>
+            </div>
           </div>
-          <button id="btnHomeRefreshNet" class="b-btn" type="button">নেট রিফ্রেশ</button>
-        </div>
 
-        <div class="grid2">
-          <div class="tile">
-            <div class="lbl">সেশন ডেটা</div>
-            <div id="usedData" class="val">-</div>
-            <div id="usedSplit" class="sub">↓ - • ↑ -</div>
+          <!-- GLOWING LIVE SPEED GRAPH INSIDE HERO -->
+          <div class="hero-graph">
+            <div class="hero-graph-top">
+              <div class="hero-graph-legend">
+                <span class="lg-item"><i class="lg-dot" style="background:#5EEAD4;"></i>ডাউনলোড</span>
+                <span class="lg-item"><i class="lg-dot" style="background:#FDA4AF;"></i>আপলোড</span>
+              </div>
+              <span id="spdPeakLbl" class="hero-graph-meta">সর্বোচ্চ: 0 KB/s</span>
+            </div>
+            <svg id="svgSpeed" class="chart-svg" viewBox="0 0 320 100" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gradDl" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0.02" />
+                </linearGradient>
+                <linearGradient id="gradUl" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FDA4AF" stop-opacity="0.40" />
+                  <stop offset="100%" stop-color="#FDA4AF" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="22" x2="320" y2="22" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="0" y1="56" x2="320" y2="56" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="0" y1="90" x2="320" y2="90" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+              <path id="pUlArea" d="" fill="url(#gradUl)" />
+              <path id="pDlArea" d="" fill="url(#gradDl)" />
+              <path id="pUlLine" d="" fill="none" stroke="#FDA4AF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="pDlLine" d="" fill="none" stroke="#5EEAD4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle id="dotUl" cx="-10" cy="-10" r="3.5" fill="#FDA4AF" stroke="#fff" stroke-width="1.5" />
+              <circle id="dotDl" cx="-10" cy="-10" r="4.2" fill="#5EEAD4" stroke="#fff" stroke-width="1.8" />
+            </svg>
           </div>
-          <div class="tile">
-            <div class="lbl">আপটাইম ও ইউজার</div>
-            <div id="uptimeVal" class="val">-</div>
-            <div id="vUsersMini" class="sub">কানেক্টেড: - জন</div>
-          </div>
-        </div>
 
-        <div class="badges">
-          <span id="bSim" class="badge">SIM: -</span>
-          <span id="b24g" class="badge">2.4G: -</span>
-          <span id="b5g" class="badge">5G: -</span>
-          <span id="bData" class="badge">Data: -</span>
-          <span id="bSms" class="badge">SMS: 0</span>
+          <div class="band-strip">
+            <div>
+              <div class="b-lbl">অ্যাক্টিভ LTE ব্যান্ড</div>
+              <div id="vBandFull" class="b-val">লোড হচ্ছে...</div>
+            </div>
+            <button id="btnHomeRefreshNet" class="b-btn" type="button">নেট রিফ্রেশ</button>
+          </div>
         </div>
+      </div>
+
+      <!-- 4-TILE COLORFUL QUICK ACTIONS -->
+      <div class="qa-grid">
+        <button id="qaRefresh" class="qa-tile rose" type="button">
+          <span class="qa-ico">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          </span>
+          <span class="qa-lbl">IP রিফ্রেশ</span>
+        </button>
+        <button id="qaUsers" class="qa-tile blue" type="button">
+          <span id="qaUsersCnt" class="qa-cnt hidden">0</span>
+          <span class="qa-ico">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </span>
+          <span class="qa-lbl">ইউজার</span>
+        </button>
+        <button id="qaWifi" class="qa-tile purple" type="button">
+          <span class="qa-ico">
+            <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>
+          </span>
+          <span class="qa-lbl">Wi-Fi</span>
+        </button>
+        <button id="qaScan" class="qa-tile amber" type="button">
+          <span class="qa-ico">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v3"></path><path d="M12 18v3"></path><path d="M3 12h3"></path><path d="M18 12h3"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </span>
+          <span class="qa-lbl">স্ক্যান</span>
+        </button>
       </div>
 
       <!-- SIGNAL & COLORFUL NOISE GRAPH CARD -->
       <div class="card">
         <div class="card-head">
-          <span class="card-title">সিগন্যাল ও নয়েজ মিটার</span>
-          <span id="sigQuality" class="pill">-</span>
+          <div class="card-title-wrap">
+            <span class="sec-ico purple">
+              <svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg>
+            </span>
+            <span class="card-title">সিগন্যাল ও নয়েজ</span>
+          </div>
+          <span id="sigQuality" class="pill soft-info">-</span>
         </div>
+
         <div class="grid3">
-          <div class="tile"><div class="lbl">RSRP</div><div id="vRsrp" class="val">-</div></div>
-          <div class="tile"><div class="lbl">RSRQ</div><div id="vRsrq" class="val">-</div></div>
-          <div class="tile"><div class="lbl">SINR</div><div id="vSinr" class="val">-</div></div>
+          <div id="tileRsrp" class="tile metric-lg tint-good"><div class="lbl">RSRP</div><div id="vRsrp" class="val">-</div></div>
+          <div id="tileRsrq" class="tile metric-lg tint-info"><div class="lbl">RSRQ</div><div id="vRsrq" class="val">-</div></div>
+          <div id="tileSinr" class="tile metric-lg tint-good"><div class="lbl">SINR</div><div id="vSinr" class="val">-</div></div>
         </div>
-        <div class="grid3" style="margin-top:8px;">
-          <div class="tile"><div class="lbl">EARFCN</div><div id="vFreq" class="val" style="font-size:13px;">-</div></div>
-          <div class="tile"><div class="lbl">PCI / CQI</div><div id="vPci" class="val" style="font-size:13px;">-</div></div>
-          <div class="tile"><div class="lbl">RSSI</div><div id="vRssi" class="val" style="font-size:13px;">-</div></div>
+
+        <div class="tech-row">
+          <div class="tech-chip"><span class="tl">EARFCN</span><span id="vFreq" class="tv">-</span></div>
+          <div class="tech-chip"><span class="tl">PCI / CQI</span><span id="vPci" class="tv">-</span></div>
+          <div class="tech-chip"><span class="tl">RSSI</span><span id="vRssi" class="tv">-</span></div>
         </div>
 
         <!-- COLORFUL LIVE SINR NOISE GRAPH -->
@@ -604,11 +1207,9 @@
                 <stop offset="100%" stop-color="#EF4444" stop-opacity="0.06" />
               </linearGradient>
             </defs>
-            <!-- Soft color quality zones -->
             <rect x="0" y="6" width="320" height="32" fill="#ECFDF5" opacity="0.7" />
             <rect x="0" y="38" width="320" height="22" fill="#FEFCE8" opacity="0.7" />
             <rect x="0" y="60" width="320" height="32" fill="#FFF1F2" opacity="0.8" />
-            <!-- 0 dB reference line (y=60 maps to 0 dB in range -15 to +25) -->
             <line x1="0" y1="60" x2="320" y2="60" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="4,3" />
             <text x="4" y="16" font-size="8" font-weight="700" fill="#059669">+20 dB (ক্লিন)</text>
             <text x="4" y="57" font-size="8" font-weight="700" fill="#D97706">0 dB</text>
@@ -629,33 +1230,68 @@
         </div>
       </div>
 
-      <!-- COMPACT SYSTEM HEALTH -->
+      <!-- COMPACT ROUTER STATUS -->
       <div class="card">
         <div class="card-head">
-          <span class="card-title">রাউটার স্ট্যাটাস</span>
+          <div class="card-title-wrap">
+            <span class="sec-ico blue">
+              <svg viewBox="0 0 24 24"><rect x="2" y="14" width="20" height="7" rx="2"></rect><line x1="6" y1="17.5" x2="6.01" y2="17.5"></line><line x1="10" y1="17.5" x2="10.01" y2="17.5"></line><path d="M16 14V8"></path><path d="M8 14V10"></path><circle cx="16" cy="6" r="1.5"></circle><circle cx="8" cy="8" r="1.5"></circle></svg>
+            </span>
+            <span class="card-title">রাউটার স্ট্যাটাস</span>
+          </div>
           <span id="vFw" class="badge b24g">FW -</span>
         </div>
-        <div class="grid2">
-          <div class="tile">
-            <div class="lbl">CPU</div>
-            <div id="vCpu" class="val c-info">-</div>
-            <div class="bar-bg"><div id="barCpu" class="bar-fill" style="width:0%"></div></div>
+
+        <div class="grid2" style="margin-bottom:12px;">
+          <div class="tile tint-good">
+            <div class="lbl">সেশন ডেটা</div>
+            <div id="usedData" class="val c-good">-</div>
+            <div id="usedSplit" class="sub">↓ - • ↑ -</div>
           </div>
-          <div class="tile">
-            <div class="lbl">RAM</div>
-            <div id="vRam" class="val c-purp">-</div>
-            <div class="bar-bg"><div id="barRam" class="bar-fill ram" style="width:0%"></div></div>
+          <div class="tile tint-info">
+            <div class="lbl">আপটাইম ও ইউজার</div>
+            <div id="uptimeVal" class="val c-info">-</div>
+            <div id="vUsersMini" class="sub">কানেক্টেড: - জন</div>
           </div>
         </div>
-        <div class="tile" style="margin-top:8px;">
-          <div class="lbl">WAN IP ও APN</div>
-          <div id="vWanIp" class="val" style="font-size:12px;">-</div>
+
+        <div class="meter-row">
+          <div class="meter-head">
+            <span class="meter-lbl">CPU লোড</span>
+            <span id="vCpu" class="meter-val c-info">-</span>
+          </div>
+          <div class="bar-bg"><div id="barCpu" class="bar-fill" style="width:0%"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-head">
+            <span class="meter-lbl">RAM ব্যবহার</span>
+            <span id="vRam" class="meter-val c-purp">-</span>
+          </div>
+          <div class="bar-bg"><div id="barRam" class="bar-fill ram" style="width:0%"></div></div>
+        </div>
+
+        <div id="wanCopyRow" class="copy-row" title="কপি করতে ট্যাপ করুন">
+          <div style="min-width:0;">
+            <div style="font-size:10px;font-weight:700;color:var(--muted);">WAN IP ও APN (ট্যাপ করে কপি)</div>
+            <div id="vWanIp" class="tnum" style="font-size:12.5px;font-weight:800;color:var(--text);word-break:break-all;">-</div>
+          </div>
+          <span class="copy-ico">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </span>
+        </div>
+
+        <div class="badges">
+          <span id="bSim" class="badge">SIM: -</span>
+          <span id="b24g" class="badge click">2.4G: -</span>
+          <span id="b5g" class="badge click">5G: -</span>
+          <span id="bData" class="badge click">Data: -</span>
+          <span id="bSms" class="badge click">SMS: 0</span>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: USERS (CONNECTED / MAC FILTER / SPEED LIMIT) -->
-    <section id="tabDevices" class="hidden">
+    <section id="tabDevices" class="tab-pane hidden">
       <div class="seg">
         <button id="segDevActive" class="active" type="button">কানেক্টেড (<span id="devCount">0</span>)</button>
         <button id="segDevMac" type="button">MAC ফিল্টার (<span id="macCount">0</span>)</button>
@@ -667,21 +1303,32 @@
         <div id="wlActiveNotice" class="msg ok hidden">
           <b>Whitelist চালু আছে:</b> শুধুমাত্র "অনুমোদিত" ডিভাইসগুলোই ইন্টারনেট পাবে।
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;">
           <span id="devModePill" class="badge b24g">মোড: ব্লক লিস্ট</span>
           <div style="display:flex;gap:7px;">
-            <button id="btnLimitAll" class="btn soft-amber sm" type="button">সবাইকে লিমিট</button>
+            <button id="btnLimitAll" class="btn soft-amber sm btn-ico" type="button">
+              <svg viewBox="0 0 24 24"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>
+              <span>সবাইকে লিমিট</span>
+            </button>
             <button id="btnDevRefresh" class="btn soft sm" type="button">রিফ্রেশ</button>
           </div>
         </div>
-        <div id="devList"><div class="empty">লোড হচ্ছে...</div></div>
+        <div id="devList">
+          <div class="skel-card"><div class="skel-row"><div class="skel skel-ico"></div><div class="skel-lines"><div class="skel skel-line w65 h16"></div><div class="skel skel-line w85"></div></div></div></div>
+          <div class="skel-card"><div class="skel-row"><div class="skel skel-ico"></div><div class="skel-lines"><div class="skel skel-line w40 h16"></div><div class="skel skel-line w85"></div></div></div></div>
+        </div>
       </div>
 
       <!-- SUB-VIEW 2: MAC FILTERING -->
       <div id="subDevMac" class="hidden">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">MAC ফিল্টারিং মোড</span>
+            <div class="card-title-wrap">
+              <span class="sec-ico blue">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </span>
+              <span class="card-title">MAC ফিল্টারিং মোড</span>
+            </div>
             <button id="btnMacRefresh" class="btn soft sm" type="button">রিফ্রেশ</button>
           </div>
           <div class="grid2" style="margin-bottom:10px;">
@@ -702,7 +1349,12 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">ফিল্টার তালিকা (<span id="macListCnt">0</span>)</span>
+            <div class="card-title-wrap">
+              <span class="sec-ico purple">
+                <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+              </span>
+              <span class="card-title">ফিল্টার তালিকা (<span id="macListCnt">0</span>)</span>
+            </div>
             <button id="btnMacClear" class="btn soft-red sm" type="button">সব মুছুন</button>
           </div>
           <div id="macList"><div class="empty">কোনো MAC রুল নেই।</div></div>
@@ -711,11 +1363,16 @@
 
       <!-- SUB-VIEW 3: SPEED LIMIT RULES -->
       <div id="subDevLimit" class="hidden">
-        <div class="card" style="padding:12px 15px;">
+        <div id="pcCard" class="card pc-card off">
           <div class="sw-row">
-            <div>
-              <div class="sw-title">স্পিড লিমিট চালু (Parental Control)</div>
-              <div id="pcSub" class="sw-sub">স্ট্যাটাস চেক হচ্ছে...</div>
+            <div class="row-left">
+              <span id="pcIco" class="rule-ico amber">
+                <svg viewBox="0 0 24 24"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>
+              </span>
+              <div>
+                <div class="sw-title">স্পিড লিমিট চালু (Parental Control)</div>
+                <div id="pcSub" class="sw-sub">স্ট্যাটাস চেক হচ্ছে...</div>
+              </div>
             </div>
             <label class="switch">
               <input id="chkPc" type="checkbox" />
@@ -726,7 +1383,12 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">স্পিড লিমিট তালিকা</span>
+            <div class="card-title-wrap">
+              <span class="sec-ico amber">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+              </span>
+              <span class="card-title">স্পিড লিমিট তালিকা</span>
+            </div>
             <div style="display:flex;gap:6px;">
               <button id="btnSpdClear" class="btn soft-red sm" type="button">সব মুছুন</button>
               <button id="btnSpdRefresh" class="btn soft sm" type="button">রিফ্রেশ</button>
@@ -738,15 +1400,41 @@
     </section>
 
     <!-- TAB 3: WIFI -->
-    <section id="tabWifi" class="hidden">
+    <section id="tabWifi" class="tab-pane hidden">
       <div class="seg">
         <button id="segW24" class="active" type="button">2.4 GHz Wi-Fi</button>
         <button id="segW5" type="button">5 GHz Wi-Fi</button>
       </div>
 
       <div id="cardW24" class="card">
+        <div class="wifi-banner b24">
+          <div class="wifi-banner-info">
+            <div class="wifi-banner-lbl">2.4 GHz নেটওয়ার্ক (বিস্তৃত রেঞ্জ)</div>
+            <div id="wb24Ssid" class="wifi-banner-ssid">লোড হচ্ছে...</div>
+            <div class="wifi-banner-tags">
+              <span id="wb24Status" class="wb-pill">ON</span>
+              <span id="wb24Vis" class="wb-pill">দৃশ্যমান</span>
+            </div>
+          </div>
+          <div class="wb-acts">
+            <button id="btnQrW24" class="wb-copy" type="button">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="3" height="3"></rect><line x1="21" y1="14" x2="21" y2="17"></line><line x1="14" y1="21" x2="21" y2="21"></line></svg>
+              <span>QR</span>
+            </button>
+            <button id="btnCopyW24" class="wb-copy" type="button">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>কপি</span>
+            </button>
+          </div>
+        </div>
+
         <div class="card-head">
-          <span class="card-title">2.4 GHz সেটিংস</span>
+          <div class="card-title-wrap">
+            <span class="sec-ico blue">
+              <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>
+            </span>
+            <span class="card-title">2.4 GHz সেটিংস</span>
+          </div>
           <button id="btnReload24" class="btn soft sm" type="button">রিলোড</button>
         </div>
         <div class="sw-row">
@@ -768,8 +1456,34 @@
       </div>
 
       <div id="cardW5" class="card hidden">
+        <div class="wifi-banner b5">
+          <div class="wifi-banner-info">
+            <div class="wifi-banner-lbl">5 GHz নেটওয়ার্ক (হাই স্পিড)</div>
+            <div id="wb5Ssid" class="wifi-banner-ssid">লোড হচ্ছে...</div>
+            <div class="wifi-banner-tags">
+              <span id="wb5Status" class="wb-pill">ON</span>
+              <span id="wb5Vis" class="wb-pill">দৃশ্যমান</span>
+            </div>
+          </div>
+          <div class="wb-acts">
+            <button id="btnQrW5" class="wb-copy" type="button">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="3" height="3"></rect><line x1="21" y1="14" x2="21" y2="17"></line><line x1="14" y1="21" x2="21" y2="21"></line></svg>
+              <span>QR</span>
+            </button>
+            <button id="btnCopyW5" class="wb-copy" type="button">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>কপি</span>
+            </button>
+          </div>
+        </div>
+
         <div class="card-head">
-          <span class="card-title">5 GHz সেটিংস</span>
+          <div class="card-title-wrap">
+            <span class="sec-ico purple">
+              <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>
+            </span>
+            <span class="card-title">5 GHz সেটিংস</span>
+          </div>
           <button id="btnReload5" class="btn soft sm" type="button">রিলোড</button>
         </div>
         <div id="w5Status" class="msg err hidden"></div>
@@ -788,41 +1502,73 @@
           <input id="w5Key" type="password" placeholder="5G পাসওয়ার্ড" />
           <button id="eye5" class="pwd-eye" type="button">দেখুন</button>
         </div>
-        <button id="btnSave5" class="btn brand" type="button">সেভ করুন</button>
+        <button id="btnSave5" class="btn purple" type="button">সেভ করুন</button>
       </div>
     </section>
 
     <!-- TAB 4: SMS -->
-    <section id="tabSms" class="hidden">
-      <div class="card-head" style="padding:0 2px;">
-        <span class="card-title">SMS ইনবক্স (<span id="smsCount">0</span>)</span>
+    <section id="tabSms" class="tab-pane hidden">
+      <div class="card-head" style="padding:0 2px;margin-bottom:11px;">
+        <div class="card-title-wrap">
+          <span class="sec-ico rose">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          </span>
+          <span class="card-title">SMS ইনবক্স (<span id="smsCount">0</span>)</span>
+        </div>
         <button id="btnSmsRefresh" class="btn soft sm" type="button">রিফ্রেশ</button>
       </div>
-      <div id="smsList"><div class="empty">লোড হচ্ছে...</div></div>
+      <div id="smsList">
+        <div class="skel-card"><div class="skel-row"><div class="skel skel-ico"></div><div class="skel-lines"><div class="skel skel-line w40 h16"></div><div class="skel skel-line w85"></div></div></div></div>
+        <div class="skel-card"><div class="skel-row"><div class="skel skel-ico"></div><div class="skel-lines"><div class="skel skel-line w65 h16"></div><div class="skel skel-line w85"></div></div></div></div>
+      </div>
     </section>
 
     <!-- TAB 5: SETTINGS -->
-    <section id="tabSettings" class="hidden">
+    <section id="tabSettings" class="tab-pane hidden">
       <div class="card">
         <div class="card-head">
-          <span class="card-title">নেটওয়ার্ক কন্ট্রোল</span>
+          <div class="card-title-wrap">
+            <span class="sec-ico blue">
+              <svg viewBox="0 0 24 24"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
+            </span>
+            <span class="card-title">নেটওয়ার্ক কন্ট্রোল</span>
+          </div>
           <button id="btnNetCfgRefresh" class="btn soft sm" type="button">রিফ্রেশ</button>
         </div>
         <div id="netCfgMsg" class="msg warn hidden"></div>
-        <button id="btnFlightPulse" class="btn" type="button" style="margin-bottom:12px;">৫ সেকেন্ডে সিগন্যাল ও IP রিফ্রেশ করুন</button>
+
+        <button id="btnFlightPulse" class="pulse-card" type="button">
+          <span class="pulse-ico">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          </span>
+          <div>
+            <div class="pulse-title">৫ সেকেন্ডে সিগন্যাল ও IP রিফ্রেশ</div>
+            <div class="pulse-sub">Flight Mode অন-অফ করে নতুন টাওয়ার ও IP ধরুন</div>
+          </div>
+        </button>
 
         <div class="sw-row">
-          <div>
-            <div class="sw-title">Flight Mode</div>
-            <div id="vFlightSub" class="sw-sub">বন্ধ (স্বাভাবিক)</div>
+          <div class="row-left">
+            <span class="rule-ico amber">
+              <svg viewBox="0 0 24 24"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg>
+            </span>
+            <div>
+              <div class="sw-title">Flight Mode</div>
+              <div id="vFlightSub" class="sw-sub">বন্ধ (স্বাভাবিক)</div>
+            </div>
           </div>
           <label class="switch"><input id="chkFlight" type="checkbox" /><span class="slider"></span></label>
         </div>
 
         <div class="sw-row">
-          <div>
-            <div class="sw-title">মোবাইল ডেটা (Auto Dial)</div>
-            <div id="vDialSub" class="sw-sub">চালু</div>
+          <div class="row-left">
+            <span class="rule-ico emerald">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a15 15 0 0 1 0 18"></path><path d="M12 3a15 15 0 0 0 0 18"></path></svg>
+            </span>
+            <div>
+              <div class="sw-title">মোবাইল ডেটা (Auto Dial)</div>
+              <div id="vDialSub" class="sw-sub">চালু</div>
+            </div>
           </div>
           <label class="switch"><input id="chkDial" type="checkbox" /><span class="slider"></span></label>
         </div>
@@ -830,19 +1576,47 @@
 
       <div class="card">
         <div class="card-head">
-          <span class="card-title">আশপাশের টাওয়ার</span>
-          <button id="btnNbScan" class="btn sm" type="button">স্ক্যান</button>
+          <div class="card-title-wrap">
+            <span class="sec-ico purple">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v3"></path><path d="M12 18v3"></path><path d="M3 12h3"></path><path d="M18 12h3"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </span>
+            <span class="card-title">আশপাশের টাওয়ার</span>
+          </div>
+          <button id="btnNbScan" class="btn purple sm" type="button">স্ক্যান</button>
         </div>
         <div id="nbList"><div class="empty" style="padding:10px 0;">আশপাশের টাওয়ার ও নয়েজ দেখতে স্ক্যান করুন।</div></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <span class="card-title">রাউটার ও অ্যাকাউন্ট</span>
+          <div class="card-title-wrap">
+            <span class="sec-ico rose">
+              <svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+            </span>
+            <span class="card-title">রাউটার ও অ্যাকাউন্ট</span>
+          </div>
+        </div>
+        <div class="sw-row" style="margin-bottom:12px;">
+          <div class="row-left">
+            <span class="rule-ico slate">
+              <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </span>
+            <div>
+              <div class="sw-title">ডার্ক মোড (Dark Mode)</div>
+              <div id="vThemeSub" class="sw-sub">লাইট থিম চালু</div>
+            </div>
+          </div>
+          <label class="switch"><input id="chkDark" type="checkbox" /><span class="slider"></span></label>
         </div>
         <div class="grid2">
-          <button id="btnReboot" class="btn soft-red" type="button">রাউটার রিবুট</button>
-          <button id="btnLogout" class="btn soft" type="button">লগআউট</button>
+          <button id="btnReboot" class="btn soft-red btn-ico" type="button">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span>রাউটার রিবুট</span>
+          </button>
+          <button id="btnLogout" class="btn soft btn-ico" type="button">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>লগআউট</span>
+          </button>
         </div>
       </div>
     </section>
@@ -852,8 +1626,9 @@
   <!-- MODAL 1: SPEED LIMIT -->
   <div id="speedModal" class="modal-bg hidden">
     <div class="modal-card">
+      <div class="sheet-handle"></div>
       <div class="card-head">
-        <span id="smTitle" style="font-size:15px;font-weight:800;">স্পিড লিমিট</span>
+        <span id="smTitle" style="font-size:16px;font-weight:800;">স্পিড লিমিট</span>
         <button id="btnSmClose" class="btn soft sm" type="button">বন্ধ</button>
       </div>
       <div id="smTarget" class="dev-meta" style="margin-bottom:10px;">MAC: -</div>
@@ -874,7 +1649,7 @@
           <input id="inpSmUl" type="number" min="1" max="1000" placeholder="1" />
         </div>
       </div>
-      <div id="smPreview" class="tile" style="margin-bottom:12px;font-size:12px;font-weight:700;color:var(--primary-dark);">
+      <div id="smPreview" class="tile tint-info" style="margin-bottom:12px;font-size:12px;font-weight:700;color:var(--primary-dark);">
         কার্যকরী স্পিড: -
       </div>
       <div class="grid2">
@@ -887,8 +1662,9 @@
   <!-- MODAL 2: CUSTOM DEVICE NAME & ICON -->
   <div id="renameModal" class="modal-bg hidden">
     <div class="modal-card">
+      <div class="sheet-handle"></div>
       <div class="card-head">
-        <span style="font-size:15px;font-weight:800;">ডিভাইসের নাম ও ধরন</span>
+        <span style="font-size:16px;font-weight:800;">ডিভাইসের নাম ও ধরন</span>
         <button id="btnRnClose" class="btn soft sm" type="button">বন্ধ</button>
       </div>
       <div id="rnMeta" class="dev-meta" style="margin-bottom:10px;">MAC: -</div>
@@ -911,8 +1687,9 @@
   <!-- MODAL 3: MANUAL ADD MAC RULE -->
   <div id="addMacModal" class="modal-bg hidden">
     <div class="modal-card">
+      <div class="sheet-handle"></div>
       <div class="card-head">
-        <span style="font-size:15px;font-weight:800;">নতুন MAC রুল যোগ করুন</span>
+        <span style="font-size:16px;font-weight:800;">নতুন MAC রুল যোগ করুন</span>
         <button id="btnAmClose" class="btn soft sm" type="button">বন্ধ</button>
       </div>
       <label class="field-lbl">MAC এড্রেস</label>
@@ -931,8 +1708,9 @@
   <!-- MODAL 4: WHITELIST SAFETY CONFIRM -->
   <div id="wlSafetyModal" class="modal-bg hidden">
     <div class="modal-card">
+      <div class="sheet-handle"></div>
       <div class="card-head">
-        <span style="font-size:15px;font-weight:800;">Whitelist মোড চালু করবেন?</span>
+        <span style="font-size:16px;font-weight:800;">Whitelist মোড চালু করবেন?</span>
         <button id="btnWlClose" class="btn soft sm" type="button">বাতিল</button>
       </div>
       <div class="msg warn" style="margin-bottom:12px;">
@@ -943,6 +1721,26 @@
     </div>
   </div>
 
+  <!-- MODAL 5: WIFI QR SHARE -->
+  <div id="qrModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <span id="qrTitle" style="font-size:16px;font-weight:800;">Wi-Fi QR কোড</span>
+        <button id="btnQrClose" class="btn soft sm" type="button">বন্ধ</button>
+      </div>
+      <div class="qr-box" id="qrSvgWrap"></div>
+      <div class="qr-meta">
+        <div id="qrSsid" class="qr-ssid">-</div>
+        <div id="qrSub" class="qr-sub">অন্য ফোনের ক্যামেরা দিয়ে স্ক্যান করে কানেক্ট করুন</div>
+      </div>
+      <div class="grid2">
+        <button id="btnQrCopyPw" class="btn" type="button">পাসওয়ার্ড কপি</button>
+        <button id="btnQrCopySsid" class="btn soft" type="button">নাম কপি</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM NAVIGATION -->
   <nav id="bottomNav" class="nav hidden">
     <button id="navHome" class="active" type="button">
@@ -950,6 +1748,7 @@
       <span>হোম</span>
     </button>
     <button id="navDevices" type="button">
+      <span id="navDevBadge" class="nav-badge hidden">0</span>
       <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
       <span>ইউজার</span>
     </button>
@@ -958,6 +1757,7 @@
       <span>Wi-Fi</span>
     </button>
     <button id="navSms" type="button">
+      <span id="navSmsBadge" class="nav-badge sms hidden">0</span>
       <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
       <span>SMS</span>
     </button>
@@ -1376,8 +2176,9 @@
     function setBadge(id, text, isOn) {
       var el = document.getElementById(id);
       if (!el) return;
+      var isClick = el.classList.contains('click');
       el.textContent = text;
-      el.className = 'badge ' + (isOn ? 'on' : 'off');
+      el.className = 'badge ' + (isClick ? 'click ' : '') + (isOn ? 'on' : 'off');
     }
 
     function normalizeMacInput(val) {
@@ -1554,7 +2355,7 @@
       var isFlight = (String(sys.flightMode) === '1');
       var pill = document.getElementById('netPill');
       pill.textContent = isFlight ? 'Flight Mode' : (rtr.network_type_str || sys.network_type_str || 'LTE');
-      pill.className = 'pill ' + (isFlight ? 'warn' : '');
+      pill.className = 'pill ' + (isFlight ? 'warn' : 'good');
 
       document.getElementById('opName').textContent = (sys.network_operator || 'Robi Internet') + ' • ' + (sys.board_type || 'ZLT S50');
 
@@ -1576,20 +2377,27 @@
 
       var rsrp = parseInt(rtr.RSRP, 10);
       var rsrpEl = document.getElementById('vRsrp');
+      var tileRsrp = document.getElementById('tileRsrp');
       rsrpEl.textContent = rtr.RSRP ? (rtr.RSRP + ' dBm') : '-';
       if (!isNaN(rsrp)) {
-        rsrpEl.className = 'val ' + (rsrp >= -85 ? 'c-good' : (rsrp >= -100 ? 'c-info' : (rsrp >= -110 ? 'c-warn' : 'c-bad')));
+        var rsrpSt = (rsrp >= -85 ? 'good' : (rsrp >= -100 ? 'info' : (rsrp >= -110 ? 'warn' : 'bad')));
+        rsrpEl.className = 'val c-' + rsrpSt;
+        if (tileRsrp) tileRsrp.className = 'tile metric-lg tint-' + rsrpSt;
       }
 
       var rsrq = parseInt(rtr.RSRQ, 10);
       var rsrqEl = document.getElementById('vRsrq');
+      var tileRsrq = document.getElementById('tileRsrq');
       rsrqEl.textContent = rtr.RSRQ ? (rtr.RSRQ + ' dB') : '-';
       if (!isNaN(rsrq)) {
-        rsrqEl.className = 'val ' + (rsrq >= -10 ? 'c-good' : (rsrq >= -14 ? 'c-warn' : 'c-bad'));
+        var rsrqSt = (rsrq >= -10 ? 'good' : (rsrq >= -14 ? 'warn' : 'bad'));
+        rsrqEl.className = 'val c-' + rsrqSt;
+        if (tileRsrq) tileRsrq.className = 'tile metric-lg tint-' + rsrqSt;
       }
 
       var sinr = parseInt(rtr.SINR, 10);
       var sinrEl = document.getElementById('vSinr');
+      var tileSinr = document.getElementById('tileSinr');
       sinrEl.textContent = (rtr.SINR !== undefined && rtr.SINR !== '' && rtr.SINR !== '-') ? (rtr.SINR + ' dB') : '-';
       var qEl = document.getElementById('sigQuality');
       var hintEl = document.getElementById('noiseHint');
@@ -1597,19 +2405,23 @@
       if (!isNaN(sinr)) {
         if (sinr >= 10) {
           sinrEl.className = 'val c-good';
-          qEl.textContent = 'ক্লিন'; qEl.className = 'pill good';
+          if (tileSinr) tileSinr.className = 'tile metric-lg tint-good';
+          qEl.textContent = 'ক্লিন'; qEl.className = 'pill soft-good';
           hintEl.textContent = 'নয়েজ খুব কম • দারুণ পজিশন'; hintEl.className = 'nh c-good';
         } else if (sinr >= 3) {
           sinrEl.className = 'val c-info';
-          qEl.textContent = 'ভালো'; qEl.className = 'pill';
+          if (tileSinr) tileSinr.className = 'tile metric-lg tint-info';
+          qEl.textContent = 'ভালো'; qEl.className = 'pill soft-info';
           hintEl.textContent = 'নয়েজ সহনীয় • স্থির সিগন্যাল'; hintEl.className = 'nh c-info';
         } else if (sinr >= 0) {
           sinrEl.className = 'val c-warn';
-          qEl.textContent = 'মাঝারি'; qEl.className = 'pill warn';
+          if (tileSinr) tileSinr.className = 'tile metric-lg tint-warn';
+          qEl.textContent = 'মাঝারি'; qEl.className = 'pill soft-warn';
           hintEl.textContent = 'সামান্য নয়েজ • রাউটার একটু ঘুরিয়ে দেখুন'; hintEl.className = 'nh c-warn';
         } else {
           sinrEl.className = 'val c-bad';
-          qEl.textContent = 'নয়েজ বেশি'; qEl.className = 'pill bad';
+          if (tileSinr) tileSinr.className = 'tile metric-lg tint-bad';
+          qEl.textContent = 'নয়েজ বেশি'; qEl.className = 'pill soft-bad';
           hintEl.textContent = 'তীব্র নয়েজ • দেয়ালের আড়ালে সরিয়ে দেখুন'; hintEl.className = 'nh c-bad';
         }
         if (state.bestSinr === null || sinr > state.bestSinr) {
@@ -1626,8 +2438,13 @@
       if (dev.real_fwversion) document.getElementById('vFw').textContent = 'FW ' + dev.real_fwversion;
       if (dev.cpu_usage !== undefined && dev.cpu_usage !== '') {
         var cpu = Math.min(100, Math.max(0, parseFloat(dev.cpu_usage) || 0));
-        document.getElementById('vCpu').textContent = cpu.toFixed(1) + '%';
-        document.getElementById('barCpu').style.width = cpu + '%';
+        var cpuBar = document.getElementById('barCpu');
+        var cpuVal = document.getElementById('vCpu');
+        cpuVal.textContent = cpu.toFixed(1) + '%';
+        cpuBar.style.width = cpu + '%';
+        var cpuLoad = cpu >= 80 ? 'high' : (cpu >= 50 ? 'mid' : 'low');
+        cpuBar.className = 'bar-fill load-' + cpuLoad;
+        cpuVal.className = 'meter-val ' + (cpuLoad === 'high' ? 'c-bad' : (cpuLoad === 'mid' ? 'c-warn' : 'c-info'));
       }
       if (dev.memory) {
         var totalKb = parseInt(String(dev.memory).split(',')[0], 10) || 0;
@@ -1635,8 +2452,13 @@
         if (totalKb > 0) {
           var usedKb = Math.max(0, totalKb - freeKb);
           var pct = Math.round((usedKb / totalKb) * 100);
-          document.getElementById('vRam').textContent = Math.round(usedKb / 1024) + '/' + Math.round(totalKb / 1024) + ' MB (' + pct + '%)';
-          document.getElementById('barRam').style.width = pct + '%';
+          var ramBar = document.getElementById('barRam');
+          var ramVal = document.getElementById('vRam');
+          ramVal.textContent = Math.round(usedKb / 1024) + '/' + Math.round(totalKb / 1024) + ' MB (' + pct + '%)';
+          ramBar.style.width = pct + '%';
+          var ramLoad = pct >= 85 ? 'high' : (pct >= 65 ? 'mid' : '');
+          ramBar.className = 'bar-fill ' + (ramLoad ? ('load-' + ramLoad) : 'ram');
+          ramVal.className = 'meter-val ' + (ramLoad === 'high' ? 'c-bad' : (ramLoad === 'mid' ? 'c-warn' : 'c-purp'));
         }
       }
 
@@ -1665,6 +2487,10 @@
       var sub = document.getElementById('pcSub');
       sub.textContent = state.parentControlOn ? 'চালু আছে • স্পিড লিমিট কার্যকর' : 'বন্ধ আছে • লিমিট কাজ করতে চালু রাখুন';
       sub.style.color = state.parentControlOn ? '#059669' : '#D97706';
+      var card = document.getElementById('pcCard');
+      if (card) card.className = 'card pc-card ' + (state.parentControlOn ? 'on' : 'off');
+      var ico = document.getElementById('pcIco');
+      if (ico) ico.className = 'rule-ico ' + (state.parentControlOn ? 'emerald' : 'amber');
     }
 
     function onToggleParentControl() {
@@ -1760,6 +2586,10 @@
       var arr = getMergedDeviceList();
       document.getElementById('devCount').textContent = arr.length;
       document.getElementById('vUsersMini').textContent = 'কানেক্টেড: ' + arr.length + ' জন';
+      var qaCnt = document.getElementById('qaUsersCnt');
+      if (qaCnt) { qaCnt.textContent = arr.length; qaCnt.classList.toggle('hidden', arr.length <= 0); }
+      var navDevBadge = document.getElementById('navDevBadge');
+      if (navDevBadge) { navDevBadge.textContent = arr.length; navDevBadge.classList.toggle('hidden', arr.length <= 0); }
 
       var isWhitelist = !state.macAcceptAllV4;
       document.getElementById('wlActiveNotice').classList.toggle('hidden', !isWhitelist);
@@ -1790,25 +2620,31 @@
         }
 
         var statusBadge = '';
-        var cardCls = '';
+        var bandCardCls = d.band === '5G' ? 'band-5g' : (d.band === 'LAN' ? 'band-lan' : '');
+        var cardCls = bandCardCls;
         var actBtnHtml = '';
+        var icoBlock = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line></svg>';
+        var icoCheck = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        var icoGauge = '<svg viewBox="0 0 24 24"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>';
+        var icoEdit = '<svg viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+
         if (isWhitelist) {
           if (allowed) {
             statusBadge = ' <span class="badge on">অনুমোদিত</span>';
             cardCls = 'allowed';
-            actBtnHtml = '<button class="btn sm soft-red act-mac" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">অনুমতি সরান</button>';
+            actBtnHtml = '<button class="btn sm soft-red act-mac" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">' + icoBlock + '<span>অনুমতি সরান</span></button>';
           } else {
             statusBadge = ' <span class="badge off">অনুমতি নেই</span>';
             cardCls = 'blocked';
-            actBtnHtml = '<button class="btn sm soft-green act-mac" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">অনুমতি দিন</button>';
+            actBtnHtml = '<button class="btn sm soft-green act-mac" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">' + icoCheck + '<span>অনুমতি দিন</span></button>';
           }
         } else {
           if (blocked) {
             statusBadge = ' <span class="badge off">ব্লকড</span>';
             cardCls = 'blocked';
-            actBtnHtml = '<button class="btn sm soft-green act-mac" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">আনব্লক</button>';
+            actBtnHtml = '<button class="btn sm soft-green act-mac" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">' + icoCheck + '<span>আনব্লক</span></button>';
           } else {
-            actBtnHtml = '<button class="btn sm soft-red act-mac" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">ব্লক</button>';
+            actBtnHtml = '<button class="btn sm soft-red act-mac" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">' + icoBlock + '<span>ব্লক</span></button>';
           }
         }
 
@@ -1826,13 +2662,13 @@
             '</div>' +
           '</div>' +
           '<div class="dev-spd">' +
-            '<span class="c-good">↓ ' + formatBytesPerSec(d.txrate) + '</span>' +
-            '<span class="c-info">↑ ' + formatBytesPerSec(d.rxrate) + '</span>' +
+            '<span class="spd-pill dl">↓ ' + formatBytesPerSec(d.txrate) + '</span>' +
+            '<span class="spd-pill ul">↑ ' + formatBytesPerSec(d.rxrate) + '</span>' +
           '</div>' +
           '<div class="dev-acts">' +
             actBtnHtml +
-            '<button class="btn sm soft-amber act-limit" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">লিমিট</button>' +
-            '<button class="btn sm soft-blue act-rename" type="button" data-mac="' + escapeHtml(d.mac) + '" data-orig="' + escapeHtml(d.origName) + '">নাম</button>' +
+            '<button class="btn sm soft-amber act-limit" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">' + icoGauge + '<span>লিমিট</span></button>' +
+            '<button class="btn sm soft-blue act-rename" type="button" data-mac="' + escapeHtml(d.mac) + '" data-orig="' + escapeHtml(d.origName) + '">' + icoEdit + '<span>নাম</span></button>' +
           '</div>' +
         '</div>';
       }
@@ -2144,6 +2980,7 @@
       var box = document.getElementById('spdList');
       if (!state.speedRules.length) { box.innerHTML = '<div class="empty">কোনো স্পিড লিমিট সেট করা নেই।</div>'; return; }
       var html = '';
+      var icoGauge = '<svg viewBox="0 0 24 24"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>';
       for (var i = 0; i < state.speedRules.length; i++) {
         var r = state.speedRules[i];
         var mac = String(r.mac || r.ip || '-').toUpperCase();
@@ -2151,8 +2988,13 @@
         var dlM = r.maxSpeed || '0';
         var ulM = r.ulMaxSpeed || dlM;
         html += '<div class="row-item">' +
-          '<div><div class="sw-title">' + escapeHtml(title) + '</div>' +
-          '<div class="sw-sub">' + escapeHtml(mac) + ' • ↓ ' + escapeHtml(dlM) + 'M (' + mbpsToByteLabel(dlM) + ') • ↑ ' + escapeHtml(ulM) + 'M</div></div>' +
+          '<div class="row-left">' +
+            '<span class="rule-ico amber">' + icoGauge + '</span>' +
+            '<div style="min-width:0;">' +
+              '<div class="sw-title">' + escapeHtml(title) + '</div>' +
+              '<div class="sw-sub tnum">' + escapeHtml(mac) + ' • ↓ ' + escapeHtml(dlM) + 'M (' + mbpsToByteLabel(dlM) + ') • ↑ ' + escapeHtml(ulM) + 'M</div>' +
+            '</div>' +
+          '</div>' +
           '<button class="btn soft-red sm spd-del" type="button" data-idx="' + i + '">মুছুন</button>' +
         '</div>';
       }
@@ -2160,6 +3002,19 @@
     }
 
     // ============ WIFI (cmd: 2 & 211) ============
+    function updateWifiBanner(is5) {
+      var p = is5 ? '5' : '24';
+      var ssid = document.getElementById('w' + p + 'Ssid').value.trim() || '-';
+      var isOn = document.getElementById('w' + p + 'Open').checked;
+      var isBroad = document.getElementById('w' + p + 'Broad').checked;
+      var elSsid = document.getElementById('wb' + p + 'Ssid');
+      var elSt = document.getElementById('wb' + p + 'Status');
+      var elVis = document.getElementById('wb' + p + 'Vis');
+      if (elSsid) elSsid.textContent = ssid;
+      if (elSt) { elSt.textContent = isOn ? 'চালু (ON)' : 'বন্ধ (OFF)'; elSt.className = 'wb-pill' + (isOn ? '' : ' off'); }
+      if (elVis) { elVis.textContent = isBroad ? 'দৃশ্যমান' : 'লুকানো (Hidden)'; }
+    }
+
     function loadWifi24() {
       apiCall({ cmd: 2, subcmd: 0, method: 'GET' }, function (data) {
         state.wifi24Raw = data;
@@ -2167,6 +3022,7 @@
         document.getElementById('w24Broad').checked = (String(data.broadcast) === '1');
         document.getElementById('w24Ssid').value = decodeBase64Utf8(data.ssid || '');
         document.getElementById('w24Key').value = data.key || '';
+        updateWifiBanner(false);
       }, function () { toast('2.4G লোড হয়নি'); });
     }
 
@@ -2184,6 +3040,7 @@
         document.getElementById('w5Broad').checked = (String(data.broadcast) === '1');
         document.getElementById('w5Ssid').value = decodeBase64Utf8(data.ssid || '');
         document.getElementById('w5Key').value = data.key || '';
+        updateWifiBanner(true);
       }, function () {
         stEl.textContent = '5G লোড ব্যর্থ।';
         stEl.classList.remove('hidden');
@@ -2252,16 +3109,30 @@
         var unread = (+res.sms_unread) || 0;
         document.getElementById('smsCount').textContent = total + ' • নতুন ' + unread;
         setBadge('bSms', 'SMS: ' + unread + ' নতুন', unread === 0);
+        var navSmsBadge = document.getElementById('navSmsBadge');
+        if (navSmsBadge) {
+          navSmsBadge.textContent = unread > 9 ? '9+' : unread;
+          navSmsBadge.classList.toggle('hidden', unread <= 0);
+        }
 
         var items = parseSmsEntries(res.sms_list);
         if (!items.length) { box.innerHTML = '<div class="empty">ইনবক্সে কোনো মেসেজ নেই।</div>'; return; }
         var html = '';
         for (var i = 0; i < items.length; i++) {
           var m = items[i];
+          var snd = String(m.sender || 'S');
+          var avCls = /robi|airtel/i.test(snd) ? 'c-robi' : ('c-' + (i % 4));
+          var avCh = snd.replace(/[^A-Za-z0-9\u0980-\u09FF]/g, '').charAt(0) || 'S';
           html += '<div class="sms-card ' + (m.unread ? 'unread' : '') + '">' +
-            '<div class="sms-head"><span class="sms-sender">' + escapeHtml(m.sender) + '</span>' +
-            '<span class="sms-time">' + escapeHtml(m.datetime) + '</span></div>' +
-            '<div class="sms-body">' + escapeHtml(m.content) + '</div></div>';
+            '<div class="sms-avatar ' + avCls + '">' + escapeHtml(avCh) + '</div>' +
+            '<div class="sms-content">' +
+              '<div class="sms-head">' +
+                '<span class="sms-sender">' + escapeHtml(m.sender) + (m.unread ? ' <span class="sms-new">নতুন</span>' : '') + '</span>' +
+                '<span class="sms-time">' + escapeHtml(m.datetime) + '</span>' +
+              '</div>' +
+              '<div class="sms-body">' + escapeHtml(m.content) + '</div>' +
+            '</div>' +
+          '</div>';
         }
         box.innerHTML = html;
       }, function () { box.innerHTML = '<div class="msg err">SMS লোড হয়নি।</div>'; });
@@ -2363,7 +3234,7 @@
 
     function scanNeighborTowers() {
       var box = document.getElementById('nbList');
-      box.innerHTML = '<div class="empty" style="padding:10px 0;">স্ক্যান হচ্ছে...</div>';
+      box.innerHTML = skelCardsHtml(2);
       apiCall({ cmd: 282, method: 'GET' }, function (res) {
         if (!res || !res.success || !res.lte_info) {
           box.innerHTML = '<div class="empty" style="padding:10px 0;">কোনো আশপাশের টাওয়ার পাওয়া যায়নি।</div>';
@@ -2372,22 +3243,29 @@
         var curFreq = (cache.rtr && cache.rtr.FREQ) ? String(cache.rtr.FREQ) : '';
         var rows = String(res.lte_info).split(';');
         var html = '';
+        var icoTower = '<svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg>';
         for (var i = 0; i < rows.length; i++) {
           var cols = rows[i].trim().split(',');
           if (cols.length < 4 || !cols[0]) continue;
           var freq = cols[0], pci = cols[1], rsrp = cols[2], rsrq = cols[3];
+          var rsrpN = parseInt(rsrp, 10);
+          var rsrpSt = isNaN(rsrpN) ? 'b24g' : (rsrpN >= -85 ? 'on' : (rsrpN >= -100 ? 'b24g' : (rsrpN >= -110 ? 'lim' : 'off')));
+          var icoCol = isNaN(rsrpN) ? 'blue' : (rsrpN >= -85 ? 'emerald' : (rsrpN >= -100 ? 'blue' : (rsrpN >= -110 ? 'amber' : 'rose')));
           var bandLbl = earfcnToBandLabel(freq) || ('EARFCN ' + freq);
           var isSameFreq = (curFreq && freq === curFreq);
-          var tag = isSameFreq ? ' <span class="badge off">নয়েজ (একই ফ্রিক)</span>' : ' <span class="badge b24g">' + escapeHtml(bandLbl) + '</span>';
+          var tag = isSameFreq ? ' <span class="badge off">নয়েজ (একই ফ্রিক)</span>' : ' <span class="badge b5g">' + escapeHtml(bandLbl) + '</span>';
 
           html += '<div class="row-item">' +
-            '<div>' +
-              '<div class="sw-title">PCI ' + escapeHtml(pci) + tag + '</div>' +
-              '<div class="sw-sub">EARFCN: ' + escapeHtml(freq) + ' • ' + escapeHtml(bandLbl) + '</div>' +
+            '<div class="row-left">' +
+              '<span class="rule-ico ' + icoCol + '">' + icoTower + '</span>' +
+              '<div style="min-width:0;">' +
+                '<div class="sw-title" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">PCI ' + escapeHtml(pci) + tag + '</div>' +
+                '<div class="sw-sub tnum">EARFCN: ' + escapeHtml(freq) + ' • ' + escapeHtml(bandLbl) + '</div>' +
+              '</div>' +
             '</div>' +
-            '<div style="text-align:right;">' +
-              '<div style="font-size:13px;font-weight:800;">' + escapeHtml(rsrp) + ' dBm</div>' +
-              '<div class="sw-sub">RSRQ: ' + escapeHtml(rsrq) + ' dB</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+              '<span class="badge ' + rsrpSt + ' tnum">' + escapeHtml(rsrp) + ' dBm</span>' +
+              '<div class="sw-sub tnum" style="margin-top:3px;">RSRQ: ' + escapeHtml(rsrq) + ' dB</div>' +
             '</div>' +
           '</div>';
         }
@@ -2454,9 +3332,379 @@
       else { inp.type = 'password'; btn.textContent = 'দেখুন'; }
     }
 
+    // ============ SKELETON SHIMMER & THEME ============
+    function skelCardsHtml(count) {
+      var n = count || 2;
+      var s = '';
+      for (var i = 0; i < n; i++) {
+        var w = (i % 2 === 0) ? 'w65' : 'w40';
+        s += '<div class="skel-card"><div class="skel-row"><div class="skel skel-ico"></div>' +
+          '<div class="skel-lines"><div class="skel skel-line ' + w + ' h16"></div>' +
+          '<div class="skel skel-line w85"></div></div></div></div>';
+      }
+      return s;
+    }
+
+    function applyTheme(isDark, persist) {
+      var dark = !!isDark;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      var chk = document.getElementById('chkDark');
+      if (chk) chk.checked = dark;
+      var sub = document.getElementById('vThemeSub');
+      if (sub) sub.textContent = dark ? 'ডার্ক থিম চালু' : 'লাইট থিম চালু';
+      if (persist) {
+        try { localStorage.setItem('rw_theme', dark ? 'dark' : 'light'); } catch (e) {}
+      }
+      if (window.AndroidBridge && window.AndroidBridge.setTheme) {
+        try { window.AndroidBridge.setTheme(dark); } catch (e) {}
+      }
+    }
+
+    try {
+      if (localStorage.getItem('rw_theme') === 'dark') applyTheme(true, false);
+    } catch (e) {}
+
+    // ============ OFFLINE WIFI QR SVG GENERATOR (ISO 18004, BYTE MODE, ECC-M, V1-V10) ============
+    var QR_M_SPECS = [
+      null,
+      { v: 1, ec: 10, blocks: [16], align: [] },
+      { v: 2, ec: 16, blocks: [28], align: [6, 18] },
+      { v: 3, ec: 26, blocks: [44], align: [6, 22] },
+      { v: 4, ec: 18, blocks: [32, 32], align: [6, 26] },
+      { v: 5, ec: 24, blocks: [43, 43], align: [6, 30] },
+      { v: 6, ec: 16, blocks: [27, 27, 27, 27], align: [6, 34] },
+      { v: 7, ec: 18, blocks: [31, 31, 31, 31], align: [6, 22, 38] },
+      { v: 8, ec: 22, blocks: [38, 38, 39, 39], align: [6, 24, 42] },
+      { v: 9, ec: 22, blocks: [36, 36, 36, 37, 37], align: [6, 26, 46] },
+      { v: 10, ec: 26, blocks: [43, 43, 43, 43, 44], align: [6, 28, 50] }
+    ];
+
+    function qrUtf8Bytes(str) {
+      var enc = unescape(encodeURIComponent(String(str)));
+      var out = [];
+      for (var i = 0; i < enc.length; i++) out.push(enc.charCodeAt(i));
+      return out;
+    }
+
+    function qrRsGen(ecLen) {
+      var exp = new Array(512), log = new Array(256), x = 1;
+      for (var i = 0; i < 255; i++) {
+        exp[i] = x; log[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11D;
+      }
+      for (var j = 255; j < 512; j++) exp[j] = exp[j - 255];
+      var poly = [1];
+      for (var d = 0; d < ecLen; d++) {
+        var next = new Array(poly.length + 1).fill(0);
+        for (var p = 0; p < poly.length; p++) {
+          next[p] ^= poly[p];
+          next[p + 1] ^= poly[p] ? exp[log[poly[p]] + d] : 0;
+        }
+        poly = next;
+      }
+      return { exp: exp, log: log, poly: poly };
+    }
+
+    function qrRsEncode(data, ecLen) {
+      var rs = qrRsGen(ecLen);
+      var msg = data.slice().concat(new Array(ecLen).fill(0));
+      for (var i = 0; i < data.length; i++) {
+        var coef = msg[i];
+        if (coef !== 0) {
+          var lc = rs.log[coef];
+          for (var j = 1; j < rs.poly.length; j++) {
+            if (rs.poly[j]) msg[i + j] ^= rs.exp[lc + rs.log[rs.poly[j]]];
+          }
+        }
+      }
+      return msg.slice(data.length);
+    }
+
+    function qrBchFormat(mask) {
+      var data = (0 << 3) | mask; // ECC level M = 00
+      var rem = data << 10;
+      for (var i = 14; i >= 10; i--) {
+        if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+      }
+      return ((data << 10) | rem) ^ 0x5412;
+    }
+
+    function qrBchVersion(v) {
+      var rem = v << 12;
+      for (var i = 17; i >= 12; i--) {
+        if ((rem >>> i) & 1) rem ^= 0x1F25 << (i - 12);
+      }
+      return (v << 12) | rem;
+    }
+
+    function makeQrSvg(text) {
+      var bytes = qrUtf8Bytes(text);
+      var spec = null;
+      for (var v = 1; v <= 10; v++) {
+        var sp = QR_M_SPECS[v];
+        var totalData = sp.blocks.reduce(function (a, b) { return a + b; }, 0);
+        var hdrBytes = (v <= 9) ? 2 : 3; // 4-bit mode + 8/16-bit len
+        if (bytes.length + hdrBytes <= totalData) { spec = sp; break; }
+      }
+      if (!spec) return '';
+
+      var ver = spec.v, size = ver * 4 + 17;
+      var totalDataBytes = spec.blocks.reduce(function (a, b) { return a + b; }, 0);
+      var bits = [];
+      function pushBits(val, len) {
+        for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      }
+      pushBits(4, 4); // Byte mode
+      pushBits(bytes.length, ver <= 9 ? 8 : 16);
+      for (var b = 0; b < bytes.length; b++) pushBits(bytes[b], 8);
+      var remBits = totalDataBytes * 8 - bits.length;
+      pushBits(0, Math.min(4, Math.max(0, remBits)));
+      while (bits.length % 8 !== 0) bits.push(0);
+      var dataCodewords = [];
+      for (var k = 0; k < bits.length; k += 8) {
+        var cw = 0;
+        for (var t = 0; t < 8; t++) cw = (cw << 1) | bits[k + t];
+        dataCodewords.push(cw);
+      }
+      var pad = [0xEC, 0x11], pi = 0;
+      while (dataCodewords.length < totalDataBytes) {
+        dataCodewords.push(pad[pi++ % 2]);
+      }
+
+      // Split into RS blocks & interleave
+      var dataBlocks = [], ecBlocks = [], off = 0;
+      for (var bi = 0; bi < spec.blocks.length; bi++) {
+        var bl = spec.blocks[bi];
+        var blk = dataCodewords.slice(off, off + bl);
+        off += bl;
+        dataBlocks.push(blk);
+        ecBlocks.push(qrRsEncode(blk, spec.ec));
+      }
+      var finalCodewords = [];
+      var maxDataLen = Math.max.apply(null, spec.blocks);
+      for (var di = 0; di < maxDataLen; di++) {
+        for (var dbi = 0; dbi < dataBlocks.length; dbi++) {
+          if (di < dataBlocks[dbi].length) finalCodewords.push(dataBlocks[dbi][di]);
+        }
+      }
+      for (var ei = 0; ei < spec.ec; ei++) {
+        for (var ebi = 0; ebi < ecBlocks.length; ebi++) {
+          finalCodewords.push(ecBlocks[ebi][ei]);
+        }
+      }
+      var stream = [];
+      for (var ci = 0; ci < finalCodewords.length; ci++) pushBitsTo(stream, finalCodewords[ci], 8);
+      function pushBitsTo(arr, val, len) {
+        for (var i = len - 1; i >= 0; i--) arr.push((val >>> i) & 1);
+      }
+
+      // Build base matrix with function patterns
+      var mat = [], isFunc = [];
+      for (var r = 0; r < size; r++) {
+        mat.push(new Array(size).fill(0));
+        isFunc.push(new Array(size).fill(false));
+      }
+      function setMod(row, col, val, fn) {
+        if (row < 0 || col < 0 || row >= size || col >= size) return;
+        mat[row][col] = val ? 1 : 0;
+        if (fn) isFunc[row][col] = true;
+      }
+      function placeFinder(tr, tc) {
+        for (var dr = -1; dr <= 7; dr++) {
+          for (var dc = -1; dc <= 7; dc++) {
+            var rr = tr + dr, cc = tc + dc;
+            if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+            var inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            var dark = inside && (
+              dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+              (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+            );
+            setMod(rr, cc, dark, true);
+          }
+        }
+      }
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      // Alignment patterns
+      var al = spec.align;
+      for (var ai = 0; ai < al.length; ai++) {
+        for (var aj = 0; aj < al.length; aj++) {
+          if ((ai === 0 && aj === 0) || (ai === 0 && aj === al.length - 1) || (ai === al.length - 1 && aj === 0)) continue;
+          var ar = al[ai], ac = al[aj];
+          for (var dr = -2; dr <= 2; dr++) {
+            for (var dc = -2; dc <= 2; dc++) {
+              setMod(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true);
+            }
+          }
+        }
+      }
+
+      // Timing patterns & dark module
+      for (var ti = 8; ti < size - 8; ti++) {
+        if (!isFunc[6][ti]) setMod(6, ti, ti % 2 === 0, true);
+        if (!isFunc[ti][6]) setMod(ti, 6, ti % 2 === 0, true);
+      }
+      setMod(size - 8, 8, 1, true);
+
+      // Reserve format info cells
+      for (var fi = 0; fi <= 8; fi++) {
+        if (fi !== 6) { isFunc[8][fi] = true; isFunc[fi][8] = true; }
+      }
+      for (var fi2 = 0; fi2 < 8; fi2++) {
+        isFunc[8][size - 1 - fi2] = true;
+        if (fi2 < 7) isFunc[size - 1 - fi2][8] = true;
+      }
+
+      // Version info (V7+)
+      if (ver >= 7) {
+        var vb = qrBchVersion(ver);
+        for (var vi = 0; vi < 18; vi++) {
+          var bit = (vb >>> vi) & 1;
+          var vr = Math.floor(vi / 3), vc = size - 11 + (vi % 3);
+          setMod(vr, vc, bit, true);
+          setMod(vc, vr, bit, true);
+        }
+      }
+
+      // Place data zigzag
+      var si = 0, up = true;
+      for (var col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (var step = 0; step < size; step++) {
+          var row = up ? (size - 1 - step) : step;
+          for (var cOff = 0; cOff < 2; cOff++) {
+            var cc = col - cOff;
+            if (!isFunc[row][cc]) {
+              mat[row][cc] = si < stream.length ? stream[si++] : 0;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      function applyMask(grid, maskId) {
+        var g = grid.map(function (r) { return r.slice(); });
+        for (var r = 0; r < size; r++) {
+          for (var c = 0; c < size; c++) {
+            if (isFunc[r][c]) continue;
+            var flip = false;
+            if (maskId === 0) flip = ((r + c) % 2 === 0);
+            else if (maskId === 1) flip = (r % 2 === 0);
+            else if (maskId === 2) flip = (c % 3 === 0);
+            else if (maskId === 3) flip = ((r + c) % 3 === 0);
+            else if (maskId === 4) flip = (((Math.floor(r / 2) + Math.floor(c / 3)) % 2) === 0);
+            else if (maskId === 5) flip = (((r * c) % 2 + (r * c) % 3) === 0);
+            else if (maskId === 6) flip = ((((r * c) % 2 + (r * c) % 3) % 2) === 0);
+            else if (maskId === 7) flip = ((((r + c) % 2 + (r * c) % 3) % 2) === 0);
+            if (flip) g[r][c] ^= 1;
+          }
+        }
+        var fb = qrBchFormat(maskId);
+        // ISO 18004: bit 14 (MSB) -> bit 0 (LSB)
+        var tl = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5],
+          [8, 7], [8, 8], [7, 8],
+          [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+        ];
+        for (var i = 0; i < 15; i++) {
+          g[tl[i][0]][tl[i][1]] = (fb >>> (14 - i)) & 1;
+        }
+        // Secondary copy: vertical (bottom-left) bits 14..8, horizontal (top-right) bits 7..0
+        for (var j = 0; j < 7; j++) g[size - 1 - j][8] = (fb >>> (14 - j)) & 1;
+        for (var j2 = 0; j2 < 8; j2++) g[8][size - 8 + j2] = (fb >>> (7 - j2)) & 1;
+        return g;
+      }
+
+      function penalty(g) {
+        var score = 0;
+        for (var r = 0; r < size; r++) {
+          var runR = 1, runC = 1;
+          for (var c = 1; c < size; c++) {
+            if (g[r][c] === g[r][c - 1]) { runR++; if (runR === 5) score += 3; else if (runR > 5) score++; }
+            else runR = 1;
+            if (g[c][r] === g[c - 1][r]) { runC++; if (runC === 5) score += 3; else if (runC > 5) score++; }
+            else runC = 1;
+          }
+        }
+        for (var r2 = 0; r2 < size - 1; r2++) {
+          for (var c2 = 0; c2 < size - 1; c2++) {
+            var s = g[r2][c2] + g[r2][c2 + 1] + g[r2 + 1][c2] + g[r2 + 1][c2 + 1];
+            if (s === 0 || s === 4) score += 3;
+          }
+        }
+        return score;
+      }
+
+      var best = null, bestScore = 1e9;
+      for (var m = 0; m < 8; m++) {
+        var cand = applyMask(mat, m);
+        var sc = penalty(cand);
+        if (sc < bestScore) { bestScore = sc; best = cand; }
+      }
+
+      var q = 4, full = size + q * 2;
+      var paths = '';
+      for (var rr = 0; rr < size; rr++) {
+        for (var cc2 = 0; cc2 < size; cc2++) {
+          if (best[rr][cc2]) paths += 'M' + (cc2 + q) + ',' + (rr + q) + 'h1v1h-1z';
+        }
+      }
+      return '<svg viewBox="0 0 ' + full + ' ' + full + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+        '<rect width="' + full + '" height="' + full + '" fill="#FFFFFF"/>' +
+        '<path d="' + paths + '" fill="#0F172A"/></svg>';
+    }
+
+    function escapeWifiQr(s) {
+      return String(s || '').replace(/([\\;,:"])/g, '\\$1');
+    }
+
+    var qrCurSsid = '', qrCurPass = '';
+    function openWifiQr(is5) {
+      var p = is5 ? '5' : '24';
+      var ssid = document.getElementById('w' + p + 'Ssid').value.trim();
+      var key = document.getElementById('w' + p + 'Key').value || '';
+      var isBroad = document.getElementById('w' + p + 'Broad').checked;
+      var raw = is5 ? state.wifi5Raw : state.wifi24Raw;
+      if (!ssid) { toast('আগে Wi-Fi সেটিংস লোড করুন'); return; }
+      var auth = (raw && String(raw.authenticationType) === '0') || !key ? 'nopass' : 'WPA';
+      var payload = 'WIFI:T:' + auth + ';S:' + escapeWifiQr(ssid) + ';' +
+        (auth === 'nopass' ? '' : ('P:' + escapeWifiQr(key) + ';')) +
+        'H:' + (!isBroad ? 'true' : 'false') + ';;';
+      var svg = makeQrSvg(payload);
+      if (!svg) { toast('QR তৈরি করা যায়নি'); return; }
+      qrCurSsid = ssid;
+      qrCurPass = key;
+      document.getElementById('qrTitle').textContent = (is5 ? '5 GHz' : '2.4 GHz') + ' Wi-Fi QR';
+      document.getElementById('qrSsid').textContent = ssid;
+      document.getElementById('qrSub').textContent = (auth === 'nopass' ? 'ওপেন নেটওয়ার্ক • ' : 'WPA/WPA2 • ') +
+        (isBroad ? 'দৃশ্যমান' : 'লুকানো') + ' • ক্যামেরা দিয়ে স্ক্যান করুন';
+      document.getElementById('qrSvgWrap').innerHTML = svg;
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
+
+    function closeWifiQr() {
+      document.getElementById('qrModal').classList.add('hidden');
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('btnLogin').addEventListener('click', function () { doLogin(false); });
+      document.getElementById('eyeLogin').addEventListener('click', function () { toggleEye('inpPass', 'eyeLogin'); });
       document.getElementById('btnHomeRefreshNet').addEventListener('click', pulseFlightRefresh);
+      document.getElementById('qaRefresh').addEventListener('click', pulseFlightRefresh);
+      document.getElementById('qaUsers').addEventListener('click', function () { switchTab('Devices'); switchDevSub('Active'); });
+      document.getElementById('qaWifi').addEventListener('click', function () { switchTab('Wifi'); });
+      document.getElementById('qaScan').addEventListener('click', function () { switchTab('Settings'); scanNeighborTowers(); });
+      document.getElementById('b24g').addEventListener('click', function () { switchTab('Wifi'); switchWifiSub('24'); });
+      document.getElementById('b5g').addEventListener('click', function () { switchTab('Wifi'); switchWifiSub('5'); });
+      document.getElementById('bData').addEventListener('click', function () { switchTab('Settings'); });
+      document.getElementById('bSms').addEventListener('click', function () { switchTab('Sms'); });
+      document.getElementById('wanCopyRow').addEventListener('click', function () {
+        var ip = (cache.rtr && cache.rtr.wan_ip) ? cache.rtr.wan_ip : '';
+        if (ip) { copySimple(ip); toast('WAN IP কপি হয়েছে: ' + ip); }
+        else { toast('WAN IP এখনো পাওয়া যায়নি'); }
+      });
       document.getElementById('btnResetBest').addEventListener('click', function () {
         state.bestSinr = null; state.bestSinrInfo = '';
         state.sinrHist = [];
@@ -2554,6 +3802,32 @@
       document.getElementById('btnSave5').addEventListener('click', function () { saveWifi('5g'); });
       document.getElementById('eye24').addEventListener('click', function () { toggleEye('w24Key', 'eye24'); });
       document.getElementById('eye5').addEventListener('click', function () { toggleEye('w5Key', 'eye5'); });
+      document.getElementById('btnCopyW24').addEventListener('click', function () {
+        var pw = document.getElementById('w24Key').value || '';
+        if (pw) { copySimple(pw); toast('2.4G পাসওয়ার্ড কপি হয়েছে'); } else { toast('পাসওয়ার্ড পাওয়া যায়নি'); }
+      });
+      document.getElementById('btnCopyW5').addEventListener('click', function () {
+        var pw = document.getElementById('w5Key').value || '';
+        if (pw) { copySimple(pw); toast('5G পাসওয়ার্ড কপি হয়েছে'); } else { toast('পাসওয়ার্ড পাওয়া যায়নি'); }
+      });
+      document.getElementById('btnQrW24').addEventListener('click', function () { openWifiQr(false); });
+      document.getElementById('btnQrW5').addEventListener('click', function () { openWifiQr(true); });
+      document.getElementById('btnQrClose').addEventListener('click', closeWifiQr);
+      document.getElementById('qrModal').addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'qrModal') closeWifiQr();
+      });
+      document.getElementById('btnQrCopyPw').addEventListener('click', function () {
+        if (qrCurPass) { copySimple(qrCurPass); toast('পাসওয়ার্ড কপি হয়েছে'); } else { toast('পাসওয়ার্ড নেই (ওপেন নেটওয়ার্ক)'); }
+      });
+      document.getElementById('btnQrCopySsid').addEventListener('click', function () {
+        if (qrCurSsid) { copySimple(qrCurSsid); toast('Wi-Fi নাম কপি হয়েছে'); }
+      });
+      ['w24Ssid', 'w24Open', 'w24Broad'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'w24Ssid' ? 'input' : 'change', function () { updateWifiBanner(false); });
+      });
+      ['w5Ssid', 'w5Open', 'w5Broad'].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === 'w5Ssid' ? 'input' : 'change', function () { updateWifiBanner(true); });
+      });
 
       // SMS & Settings
       document.getElementById('btnSmsRefresh').addEventListener('click', loadSms);
@@ -2561,6 +3835,8 @@
       document.getElementById('btnFlightPulse').addEventListener('click', pulseFlightRefresh);
       document.getElementById('chkFlight').addEventListener('change', onToggleFlight);
       document.getElementById('chkDial').addEventListener('change', onToggleDial);
+      document.getElementById('chkDark').addEventListener('change', function () { applyTheme(this.checked, true); });
+      try { applyTheme(localStorage.getItem('rw_theme') === 'dark', false); } catch (e) {}
       document.getElementById('btnNbScan').addEventListener('click', scanNeighborTowers);
       document.getElementById('btnReboot').addEventListener('click', rebootRouter);
       document.getElementById('btnLogout').addEventListener('click', doLogout);
@@ -2572,10 +3848,12 @@
       document.getElementById('navSms').addEventListener('click', function () { switchTab('Sms'); });
       document.getElementById('navSettings').addEventListener('click', function () { switchTab('Settings'); });
 
-      // Delegated clicks
+      // Delegated clicks (safe with inner SVG icons/spans)
       document.getElementById('devList').addEventListener('click', function (e) {
-        var el = e.target;
-        if (!el || !el.classList) return;
+        var raw = e.target;
+        if (!raw || !raw.closest) return;
+        var el = raw.closest('.act-copy-mac, .act-mac, .act-limit, .act-rename');
+        if (!el) return;
         if (el.classList.contains('act-copy-mac')) {
           copySimple(el.getAttribute('data-mac') || '');
           toast('MAC কপি হয়েছে');
@@ -2589,8 +3867,10 @@
       });
 
       document.getElementById('macList').addEventListener('click', function (e) {
-        var btn = e.target;
-        if (!btn || !btn.classList) return;
+        var raw = e.target;
+        if (!raw || !raw.closest) return;
+        var btn = raw.closest('.mac-toggle, .mac-del');
+        if (!btn) return;
         var idx = parseInt(btn.getAttribute('data-idx'), 10);
         if (isNaN(idx) || idx < 0 || idx >= state.macRules.length) return;
         if (btn.classList.contains('mac-toggle')) {
@@ -2610,8 +3890,10 @@
       });
 
       document.getElementById('spdList').addEventListener('click', function (e) {
-        var btn = e.target;
-        if (!btn || !btn.classList || !btn.classList.contains('spd-del')) return;
+        var raw = e.target;
+        if (!raw || !raw.closest) return;
+        var btn = raw.closest('.spd-del');
+        if (!btn) return;
         var idx = parseInt(btn.getAttribute('data-idx'), 10);
         if (isNaN(idx) || idx < 0 || idx >= state.speedRules.length) return;
         if (!confirm('এই স্পিড লিমিট মুছে ফেলবেন?')) return;
