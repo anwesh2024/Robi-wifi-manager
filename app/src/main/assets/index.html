@@ -200,6 +200,7 @@
     .badge.b5g { background: #EDE9FE; color: #6D28D9; }
     .badge.b24g { background: #E0F2FE; color: #0369A1; }
     .badge.lim { background: #FEF3C7; color: #B45309; }
+    .badge.use { background: #F1F5F9; color: #475569; font-weight: 600; }
 
     /* PROGRESS BAR */
     .bar-bg { width: 100%; height: 7px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 7px; }
@@ -668,21 +669,14 @@
           <b>Whitelist চালু আছে:</b> শুধুমাত্র "অনুমোদিত" ডিভাইসগুলোই ইন্টারনেট পাবে।
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-          <span style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span id="devModePill" class="badge b24g">মোড: ব্লক লিস্ট</span>
-            <span id="devLat" class="badge">রাউটার সাড়া: -</span>
-          </span>
+          <span id="devModePill" class="badge b24g">মোড: ব্লক লিস্ট</span>
           <div style="display:flex;gap:7px;">
             <button id="btnLimitAll" class="btn soft-amber sm" type="button">সবাইকে লিমিট</button>
             <button id="btnDevRefresh" class="btn soft sm" type="button">রিফ্রেশ</button>
           </div>
         </div>
-        <div id="devChg" style="font-size:11px;color:var(--muted);margin:-2px 2px 10px;"></div>
+        <div style="font-size:11px;color:var(--muted);margin:-2px 2px 10px;">নামের পাশের ছোট সংখ্যা: অ্যাপ খোলা থাকা সময়ে ওই ইউজারের মোট ডেটা (আনুমানিক)।</div>
         <div id="devList"><div class="empty">লোড হচ্ছে...</div></div>
-        <div style="margin-top:14px;">
-          <button id="btnDevRaw" class="btn soft sm" type="button" style="width:100%;">স্পিড ডেটা পরীক্ষা (ডায়াগনস্টিক)</button>
-          <pre id="devRaw" class="hidden" style="margin-top:8px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-size:10px;background:var(--subtle);border:1px solid var(--border);border-radius:10px;padding:8px;"></pre>
-        </div>
       </div>
 
       <!-- SUB-VIEW 2: MAC FILTERING -->
@@ -1209,48 +1203,17 @@
       return JSON.parse(text.substring(idx));
     }
 
-    // রাউটার একসাথে বেশি রিকোয়েস্ট সামলাতে পারে না, তাই সর্বোচ্চ ২টা একসাথে যায়।
-    // লাইভ স্পিডের রিকোয়েস্ট (hiPrio) সবসময় অন্য কাজের আগে যায়।
-    var netQ = { active: 0, loActive: 0, max: 2, hi: [], lo: [] };
-
-    function netPump() {
-      while (netQ.active < netQ.max) {
-        var job, isLo = false;
-        if (netQ.hi.length) job = netQ.hi.shift();
-        else if (netQ.lo.length && netQ.loActive < 1) { job = netQ.lo.shift(); isLo = true; }
-        else break;
-        netQ.active++;
-        if (isLo) netQ.loActive++;
-        job(isLo);
+    function apiCall(payload, onOk, onErr) {
+      var req = { method: 'GET', language: 'EN', sessionId: state.sessionId || '' };
+      for (var k in payload) {
+        if (payload.hasOwnProperty(k)) req[k] = payload[k];
       }
-    }
+      var url = 'http://' + state.ip + '/cgi-bin/http.cgi';
+      var body = JSON.stringify(req);
 
-    function apiCall(payload, onOk, onErr, hiPrio) {
-      if (!(window.AndroidBridge && window.AndroidBridge.postRouter)) {
-        if (onErr) onErr('AndroidBridge নেই');
-        return;
-      }
-      var job = function (isLo) {
-        var req = { method: 'GET', language: 'EN', sessionId: state.sessionId || '' };
-        for (var k in payload) {
-          if (payload.hasOwnProperty(k)) req[k] = payload[k];
-        }
-        var url = 'http://' + state.ip + '/cgi-bin/http.cgi';
-        var body = JSON.stringify(req);
+      if (window.AndroidBridge && window.AndroidBridge.postRouter) {
         var id = 'cb_' + (cbSeq++);
-        var released = false;
-        var wd = null;
-        function release() {
-          if (released) return;
-          released = true;
-          if (wd) clearTimeout(wd);
-          netQ.active--;
-          if (isLo) netQ.loActive--;
-          netPump();
-        }
-        wd = setTimeout(release, 20000);
         pendingCallbacks[id] = function (res) {
-          release();
           if (!res.ok) {
             if (onErr) onErr(res.error || ('HTTP ' + res.status));
             return;
@@ -1263,9 +1226,9 @@
           }
         };
         window.AndroidBridge.postRouter(url, body, id);
-      };
-      (hiPrio ? netQ.hi : netQ.lo).push(job);
-      netPump();
+      } else {
+        if (onErr) onErr('AndroidBridge নেই');
+      }
     }
 
     function applyRouterFilter(onDone) {
@@ -1497,6 +1460,7 @@
 
     function startPolling() {
       stopPolling();
+      refreshFast();
       refreshSlow();
       loadNetConfig();
       loadParentControl();
@@ -1504,117 +1468,18 @@
       loadSpeedRules();
       loadSms();
 
-      // লাইভ পোলিং: আগের রাউন্ড শেষ হলে তবেই পরেরটা শুরু (রাউটারে রিকোয়েস্ট জমে না)
-      state.loopToken = (state.loopToken || 0) + 1;
-      state.slowDue = false;
-      pollLoop(state.loopToken);
-      state.slowTimer = setInterval(function () { state.slowDue = true; }, 10000);
+      state.pollTimer = setInterval(refreshFast, 1750);
+      state.slowTimer = setInterval(refreshSlow, 10000);
       state.keepAliveTimer = setInterval(function () {
         apiCall({ cmd: 233, method: 'GET' }, null, null);
       }, 45000);
     }
 
     function stopPolling() {
-      state.loopToken = (state.loopToken || 0) + 1;
       if (state.pollTimer) clearInterval(state.pollTimer);
       if (state.slowTimer) clearInterval(state.slowTimer);
       if (state.keepAliveTimer) clearInterval(state.keepAliveTimer);
       state.pollTimer = null; state.slowTimer = null; state.keepAliveTimer = null;
-    }
-
-    // একসাথে কয়েকটা রিকোয়েস্ট চালিয়ে সবগুলো শেষ হলে (বা ৬ সেকেন্ড পর) done ডাকে
-    function runBatch(calls, done) {
-      var left = calls.length, finished = false;
-      function finish() {
-        if (finished) return;
-        finished = true;
-        clearTimeout(guard);
-        if (done) done();
-      }
-      var guard = setTimeout(finish, 6000);
-      if (!left) { finish(); return; }
-      for (var i = 0; i < calls.length; i++) {
-        calls[i](function () { left--; if (left <= 0) finish(); });
-      }
-    }
-
-    function pollLoop(token) {
-      if (token !== state.loopToken) return;
-      if (document.hidden) { setTimeout(function () { pollLoop(token); }, 1000); return; }
-      var t0 = Date.now();
-      var useSlow = state.slowDue;
-      state.slowDue = false;
-      function next() {
-        if (token !== state.loopToken) return;
-        var took = Date.now() - t0;
-        state.roundMs = took;
-        if (!useSlow) updateLiveIndicator(took);
-        setTimeout(function () { pollLoop(token); }, Math.max(250, 1000 - took));
-      }
-      if (useSlow) refreshSlow(next); else refreshFast(next);
-    }
-
-    // রাউটার প্রতি-ইউজার স্পিডের মান কত সেকেন্ডে একবার বদলায় তা মাপে
-    function trackRateChange() {
-      var parts = [];
-      var lists = [devState.w24 || [], devState.w5 || []];
-      for (var a = 0; a < lists.length; a++) {
-        for (var b = 0; b < lists[a].length; b++) {
-          var w = lists[a][b];
-          parts.push(w.mac + ':' + w.txrate + ':' + w.rxrate);
-        }
-      }
-      var sig = parts.join('|');
-      var now = Date.now();
-      if (state.rateSig !== undefined && sig !== state.rateSig) {
-        if (state.rateChangeAt) {
-          state.rateIntervals = (state.rateIntervals || []).concat([(now - state.rateChangeAt) / 1000]).slice(-6);
-        }
-        state.rateChangeAt = now;
-      }
-      state.rateSig = sig;
-      var iv = state.rateIntervals || [];
-      var el = document.getElementById('devChg');
-      if (el) {
-        var txt = 'রাউটার এই স্পিড নিজেই কিছুক্ষণ পরপর হিসাব করে';
-        if (iv.length >= 2) {
-          var sum = 0;
-          for (var c = 0; c < iv.length; c++) sum += iv[c];
-          txt = 'রাউটার প্রায় ' + (sum / iv.length).toFixed(0) + ' সেকেন্ডে একবার নতুন মান দেয়';
-        }
-        if (state.rateChangeAt) {
-          txt += ' • শেষ বদল ' + Math.round((now - state.rateChangeAt) / 1000) + ' সেকেন্ড আগে';
-        }
-        el.textContent = txt;
-      }
-    }
-
-    function runDevDiag() {
-      var out = document.getElementById('devRaw');
-      out.classList.remove('hidden');
-      out.textContent = 'পরীক্ষা চলছে...';
-      var res = {};
-      var t1 = Date.now();
-      apiCall({ cmd: 224 }, function (r1) {
-        res.cmd224_ms = Date.now() - t1;
-        res.cmd224 = r1;
-        var t2 = Date.now();
-        apiCall({ cmd: 225 }, function (r2) {
-          res.cmd225_ms = Date.now() - t2;
-          res.cmd225 = r2;
-          var txt = JSON.stringify(res, null, 2).replace(/("(?:key|passwd|password|sessionId|token)"\s*:\s*")([^"]+)(")/g, '$1***HIDDEN***$3');
-          out.textContent = txt;
-          copySimple(txt);
-        }, function (e2) { out.textContent = 'cmd 225 ব্যর্থ: ' + e2; }, true);
-      }, function (e1) { out.textContent = 'cmd 224 ব্যর্থ: ' + e1; }, true);
-    }
-
-    function updateLiveIndicator(ms) {
-      var el = document.getElementById('devLat');
-      if (!el) return;
-      var sec = (ms / 1000).toFixed(1);
-      el.textContent = 'রাউটার সাড়া: ' + sec + 's';
-      el.className = 'badge ' + (ms < 800 ? 'on' : (ms < 1800 ? 'lim' : 'off'));
     }
 
     var cache = { sys: {}, rtr: {}, flow: {}, dev: {} };
@@ -1637,91 +1502,43 @@
       }
     }
 
-    function shouldPollBand(listName, skipKey) {
-      var list = devState[listName] || [];
-      if (list.length > 0) { state[skipKey] = 0; return true; }
-      state[skipKey] = (state[skipKey] || 0) + 1;
-      if (state[skipKey] >= 5) { state[skipKey] = 0; return true; }
-      return false;
-    }
-
-    function refreshFast(done) {
+    function refreshFast() {
       if (state.activeTab === 'Home') {
-        runBatch([
-          function (cb) {
-            apiCall({ cmd: 133 }, function (rtr) {
-              if (rtr.message === 'NO_AUTH' || rtr.message === 'LOGIN_TIMEOUT') {
-                if (state.pass) doLogin(true);
-                cb();
-                return;
-              }
-              cache.rtr = rtr;
-              pushGraphSample(rtr);
-              cb();
-            }, function () {
-              document.getElementById('statusDot').classList.remove('online');
-              document.getElementById('netPill').textContent = 'অফলাইন';
-              document.getElementById('netPill').className = 'pill bad';
-              cb();
-            }, true);
-          },
-          function (cb) {
-            apiCall({ cmd: 18 }, function (fl) { cache.flow = fl; cb(); }, function () { cb(); }, true);
+        apiCall({ cmd: 133 }, function (rtr) {
+          if (rtr.message === 'NO_AUTH' || rtr.message === 'LOGIN_TIMEOUT') {
+            if (state.pass) doLogin(true);
+            return;
           }
-        ], function () { renderDashboard(); if (done) done(); });
+          cache.rtr = rtr;
+          pushGraphSample(rtr);
+          renderDashboard();
+        }, function () {
+          document.getElementById('statusDot').classList.remove('online');
+          document.getElementById('netPill').textContent = 'অফলাইন';
+          document.getElementById('netPill').className = 'pill bad';
+        });
+        apiCall({ cmd: 18 }, function (fl) { cache.flow = fl; renderDashboard(); }, null);
       } else if (state.activeTab === 'Devices' && state.devSubTab === 'Active') {
-        // যে ব্যান্ডে ডিভাইস নেই সেটা প্রতি রাউন্ডে না দেখে ৫ রাউন্ডে একবার দেখা হয় (রিকোয়েস্ট অর্ধেক)
-        var p24 = shouldPollBand('w24', 'skip24');
-        var p5 = shouldPollBand('w5', 'skip5');
-        if (!p24 && !p5) p5 = true;
-        var bandCalls = [];
-        if (p24) bandCalls.push(function (cb) {
-          apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; cb(); }, function () { cb(); }, true);
-        });
-        if (p5) bandCalls.push(function (cb) {
-          apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; cb(); }, function () { cb(); }, true);
-        });
-        runBatch(bandCalls, function () { trackRateChange(); renderDevices(); if (done) done(); });
-      } else if (done) {
-        done();
+        apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; renderDevices(); }, null);
+        apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; renderDevices(); }, null);
       }
     }
 
-    function refreshSlow(done) {
-      var calls = [
-        function (cb) {
-          apiCall({ cmd: 113 }, function (sys) {
-            if (sys.message === 'NO_AUTH' || sys.message === 'LOGIN_TIMEOUT') {
-              if (state.pass) doLogin(true);
-              cb();
-              return;
-            }
-            cache.sys = sys;
-            cb();
-          }, function () { cb(); }, true);
-        },
-        function (cb) {
-          apiCall({ cmd: 207 }, function (dv) { cache.dev = dv; cb(); }, function () { cb(); }, true);
-        },
-        function (cb) {
-          apiCall({ cmd: 223 }, function (res) { devState.dhcp = res.dhcp_list_info || []; cb(); }, function () { cb(); }, true);
+    function refreshSlow() {
+      apiCall({ cmd: 113 }, function (sys) {
+        if (sys.message === 'NO_AUTH' || sys.message === 'LOGIN_TIMEOUT') {
+          if (state.pass) doLogin(true);
+          return;
         }
-      ];
-      if (state.activeTab === 'Devices') {
-        calls = [calls[2]];
-      } else {
-        calls.push(function (cb) {
-          apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; cb(); }, function () { cb(); }, true);
-        });
-        calls.push(function (cb) {
-          apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; cb(); }, function () { cb(); }, true);
-        });
-      }
-      runBatch(calls, function () {
+        cache.sys = sys;
         renderDashboard();
-        renderDevices();
-        if (done) done();
-      });
+      }, null);
+      apiCall({ cmd: 207 }, function (dv) { cache.dev = dv; renderDashboard(); }, null);
+      apiCall({ cmd: 223 }, function (res) { devState.dhcp = res.dhcp_list_info || []; renderDevices(); }, null);
+      if (state.activeTab !== 'Devices') {
+        apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; renderDevices(); }, null);
+        apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; renderDevices(); }, null);
+      }
     }
 
     function renderDashboard() {
@@ -1894,21 +1711,7 @@
 
       var arr = [];
       for (var k in map) { if (map.hasOwnProperty(k)) arr.push(map[k]); }
-
-      // কার্ড প্রতি সেকেন্ডে জায়গা বদলালে বাটনে ট্যাপ করা কঠিন, তাই ক্রম ৮ সেকেন্ড পরপর সাজানো হয়
-      var nowTs = Date.now();
-      var known = state.devOrder || [];
-      var stale = !state.devSortAt || (nowTs - state.devSortAt) > 8000;
-      for (var q = 0; q < arr.length && !stale; q++) {
-        if (known.indexOf(arr[q].mac) < 0) stale = true;
-      }
-      if (stale) {
-        arr.sort(function (a, b) { return (b.txrate + b.rxrate) - (a.txrate + a.rxrate); });
-        state.devOrder = arr.map(function (d) { return d.mac; });
-        state.devSortAt = nowTs;
-      } else {
-        arr.sort(function (a, b) { return known.indexOf(a.mac) - known.indexOf(b.mac); });
-      }
+      arr.sort(function (a, b) { return (b.txrate + b.rxrate) - (a.txrate + a.rxrate); });
       return arr;
     }
 
@@ -1950,8 +1753,26 @@
       return null;
     }
 
+    // প্রতি ইউজারের সেশন ডেটা (আনুমানিক): রাউটার শুধু স্পিড দেয়, তাই স্পিড × সময় যোগ করে হিসাব
+    var usageState = {};
+
+    function accumulateUsage(arr) {
+      var now = Date.now();
+      for (var i = 0; i < arr.length; i++) {
+        var d = arr[i];
+        var u = usageState[d.mac];
+        if (!u) { usageState[d.mac] = { dl: 0, ul: 0, t: now }; continue; }
+        var dt = (now - u.t) / 1000;
+        u.t = now;
+        if (dt <= 0 || dt > 30) continue; // অ্যাপ ৩০ সেকেন্ডের বেশি দেখেনি, সেই সময় গোনা হয় না
+        u.dl += (Number(d.txrate) || 0) * dt;
+        u.ul += (Number(d.rxrate) || 0) * dt;
+      }
+    }
+
     function renderDevices() {
       var arr = getMergedDeviceList();
+      accumulateUsage(arr);
       document.getElementById('devCount').textContent = arr.length;
       document.getElementById('vUsersMini').textContent = 'কানেক্টেড: ' + arr.length + ' জন';
 
@@ -1982,6 +1803,11 @@
           var dlM = lim.maxSpeed;
           limBadge = ' <span class="badge lim">↓' + escapeHtml(dlM) + 'M (' + mbpsToByteLabel(dlM) + ')</span>';
         }
+
+        var uu = usageState[d.mac];
+        var usageBadge = uu
+          ? (' <span class="badge use" title="সেশনে মোট ব্যবহার (আনুমানিক)">' + formatBytes(uu.dl + uu.ul) + '</span>')
+          : '';
 
         var statusBadge = '';
         var cardCls = '';
@@ -2014,7 +1840,7 @@
             '<div class="dev-info">' +
               '<div class="dev-name">' + escapeHtml(dispName) +
                 ' <span class="badge ' + bandCls + '">' + escapeHtml(d.band) + '</span>' +
-                statusBadge + limBadge +
+                statusBadge + limBadge + usageBadge +
               '</div>' +
               '<div class="dev-meta act-copy-mac" data-mac="' + escapeHtml(d.mac) + '">' + escapeHtml(origSub + d.ip + ' • ' + d.mac) + '</div>' +
             '</div>' +
@@ -2031,11 +1857,6 @@
         '</div>';
       }
       box.innerHTML = html;
-    }
-
-    // ট্যাবে ঢোকার সময় শুধু নামের তালিকা (লাইভ লুপ স্পিড নিজেই আনে)
-    function loadDeviceNames() {
-      apiCall({ cmd: 223 }, function (res) { devState.dhcp = res.dhcp_list_info || []; renderDevices(); }, null);
     }
 
     function loadDevicesFull() {
@@ -2622,7 +2443,7 @@
         document.getElementById('tab' + t).classList.toggle('hidden', t !== name);
         document.getElementById('nav' + t).classList.toggle('active', t === name);
       }
-      if (name === 'Devices') { loadDeviceNames(); loadParentControl(); loadMacFilter(); loadSpeedRules(); }
+      if (name === 'Devices') { loadParentControl(); loadDevicesFull(); loadMacFilter(); loadSpeedRules(); }
       if (name === 'Wifi') { loadWifi24(); loadWifi5(); }
       if (name === 'Sms') loadSms();
       if (name === 'Settings') loadNetConfig();
@@ -2670,7 +2491,6 @@
       document.getElementById('segDevMac').addEventListener('click', function () { switchDevSub('Mac'); loadMacFilter(); });
       document.getElementById('segDevLimit').addEventListener('click', function () { switchDevSub('Limit'); loadParentControl(); loadSpeedRules(); });
       document.getElementById('btnDevRefresh').addEventListener('click', loadDevicesFull);
-      document.getElementById('btnDevRaw').addEventListener('click', runDevDiag);
       document.getElementById('btnLimitAll').addEventListener('click', function () { openSpeedModal('ALL', 'সব ডিভাইস'); });
       document.getElementById('chkPc').addEventListener('change', onToggleParentControl);
 
