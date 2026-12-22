@@ -6,7 +6,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -42,13 +44,24 @@ public class MainActivity extends Activity {
         CookieHandler.setDefault(new CookieManager());
 
         try {
-            getWindow().setStatusBarColor(Color.parseColor("#0B1120"));
-            getWindow().setNavigationBarColor(Color.parseColor("#0B1120"));
+            getWindow().setStatusBarColor(Color.parseColor("#EEF4FF"));
+            getWindow().setNavigationBarColor(Color.parseColor("#FFFFFF"));
+            int flags = 0;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            if (flags != 0) {
+                View decor = getWindow().getDecorView();
+                decor.setSystemUiVisibility(decor.getSystemUiVisibility() | flags);
+            }
         } catch (Exception ignored) {
         }
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0B1120"));
+        webView.setBackgroundColor(Color.parseColor("#EEF4FF"));
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -177,6 +190,36 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setTheme(final boolean isDark) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        int statusCol = Color.parseColor(isDark ? "#0B1120" : "#EEF4FF");
+                        int navCol = Color.parseColor(isDark ? "#131C2F" : "#FFFFFF");
+                        getWindow().setStatusBarColor(statusCol);
+                        getWindow().setNavigationBarColor(navCol);
+                        if (webView != null) {
+                            webView.setBackgroundColor(statusCol);
+                        }
+                        View decor = getWindow().getDecorView();
+                        int vis = decor.getSystemUiVisibility();
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            if (isDark) vis &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                            else vis |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            if (isDark) vis &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                            else vis |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        }
+                        decor.setSystemUiVisibility(vis);
+                    } catch (Exception ignored) {
+                    }
                 }
             });
         }
