@@ -1575,10 +1575,17 @@
       state.rateSig = sig;
       var iv = state.rateIntervals || [];
       var el = document.getElementById('devChg');
-      if (el && iv.length >= 2) {
-        var sum = 0;
-        for (var c = 0; c < iv.length; c++) sum += iv[c];
-        el.textContent = 'রাউটার স্পিডের মান বদলায় প্রায় ' + (sum / iv.length).toFixed(1) + ' সেকেন্ড পরপর';
+      if (el) {
+        var txt = 'রাউটার এই স্পিড নিজেই কিছুক্ষণ পরপর হিসাব করে';
+        if (iv.length >= 2) {
+          var sum = 0;
+          for (var c = 0; c < iv.length; c++) sum += iv[c];
+          txt = 'রাউটার প্রায় ' + (sum / iv.length).toFixed(0) + ' সেকেন্ডে একবার নতুন মান দেয়';
+        }
+        if (state.rateChangeAt) {
+          txt += ' • শেষ বদল ' + Math.round((now - state.rateChangeAt) / 1000) + ' সেকেন্ড আগে';
+        }
+        el.textContent = txt;
       }
     }
 
