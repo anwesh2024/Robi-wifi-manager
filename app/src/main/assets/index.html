@@ -3,186 +3,257 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RobiWiFi Manager</title>
+  <title>RobiWiFi Manager v2.2</title>
   <style>
     :root {
-      --bg: #F4F6FA;
+      --bg: #F1F5FB;
       --surface: #FFFFFF;
-      --subtle: #F1F5F9;
+      --subtle: #F4F7FC;
       --border: #E2E8F0;
       --text: #0F172A;
       --muted: #64748B;
-      --primary: #0284C7;
+      --primary: #0EA5E9;
+      --primary-dark: #0284C7;
       --primary-soft: #E0F2FE;
       --brand: #E11D48;
-      --green: #16A34A;
-      --green-soft: #DCFCE7;
-      --amber: #D97706;
+      --brand2: #F43F5E;
+      --green: #10B981;
+      --green-dark: #059669;
+      --green-soft: #D1FAE5;
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
       --amber-soft: #FEF3C7;
-      --red: #DC2626;
+      --red: #EF4444;
+      --red-dark: #DC2626;
       --red-soft: #FEE2E2;
-      --purple: #7C3AED;
+      --purple: #8B5CF6;
+      --purple-dark: #7C3AED;
       --purple-soft: #EDE9FE;
-      --radius: 16px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --indigo: #4F46E5;
+      --radius: 18px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
-      background: var(--bg);
+      background: linear-gradient(180deg, #EEF4FF 0%, #F8FAFC 45%, #F1F5F9 100%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
       line-height: 1.4;
     }
 
     /* TOP BAR */
     .topbar {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(255, 255, 255, 0.95);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 11px 16px;
       display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
-    .dot.online { background: var(--green); }
-    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
-    .brand span { font-size: 11px; color: var(--muted); display: block; }
-    .pill {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: var(--primary-soft); color: var(--primary);
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, #E11D48 0%, #F43F5E 60%, #FB7185 100%);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(225, 29, 72, 0.28);
+      position: relative; flex-shrink: 0;
     }
-    .pill.good { background: var(--green-soft); color: var(--green); }
-    .pill.warn { background: var(--amber-soft); color: var(--amber); }
-    .pill.bad { background: var(--red-soft); color: var(--red); }
+    .brand-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--red);
+      border: 2px solid #fff; position: absolute; right: -2px; bottom: -2px;
+    }
+    .dot.online { background: #10B981; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; color: #0F172A; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; font-weight: 500; }
+
+    .pill {
+      font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+      background: linear-gradient(135deg, #0EA5E9, #2563EB); color: #fff;
+      box-shadow: 0 3px 8px rgba(14, 165, 233, 0.28);
+    }
+    .pill.good { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 3px 8px rgba(16, 185, 129, 0.28); }
+    .pill.warn { background: linear-gradient(135deg, #F59E0B, #EA580C); box-shadow: 0 3px 8px rgba(245, 158, 11, 0.28); }
+    .pill.bad { background: linear-gradient(135deg, #EF4444, #E11D48); box-shadow: 0 3px 8px rgba(239, 68, 68, 0.28); }
 
     /* LAYOUT & CARDS */
     .wrap { padding: 14px; max-width: 560px; margin: 0 auto; }
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(226, 232, 240, 0.95);
       border-radius: var(--radius);
       padding: 15px;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
       box-shadow: var(--shadow);
     }
     .card-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin-bottom: 12px;
     }
-    .card-title { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .card-title { font-size: 13px; font-weight: 800; color: #334155; letter-spacing: -0.1px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* PUNCHY HERO SPEED TILES */
+    .speed-tile {
+      border-radius: 14px; padding: 12px; position: relative; overflow: hidden;
+      border: 1px solid transparent;
+    }
+    .speed-tile.dl {
+      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+      border-color: #A7F3D0;
+    }
+    .speed-tile.ul {
+      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+      border-color: #BFDBFE;
+    }
+    .speed-tile .lbl { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+    .speed-tile.dl .lbl { color: #047857; }
+    .speed-tile.ul .lbl { color: #1D4ED8; }
+    .speed-tile .val { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; }
+    .speed-tile.dl .val { color: #059669; }
+    .speed-tile.ul .val { color: #2563EB; }
 
     /* STAT TILES */
     .tile {
       background: var(--subtle);
-      border-radius: 12px;
+      border: 1px solid rgba(226, 232, 240, 0.7);
+      border-radius: 13px;
       padding: 11px;
     }
-    .tile .lbl { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    .tile .val { font-size: 15px; font-weight: 700; color: var(--text); word-break: break-word; }
-    .tile .val.big { font-size: 20px; letter-spacing: -0.3px; }
-    .tile .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .c-good { color: var(--green) !important; }
-    .c-info { color: var(--primary) !important; }
-    .c-warn { color: var(--amber) !important; }
-    .c-bad { color: var(--red) !important; }
-    .c-purp { color: var(--purple) !important; }
+    .tile .lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .tile .val { font-size: 15px; font-weight: 800; color: var(--text); word-break: break-word; }
+    .tile .sub { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+    .c-good { color: #059669 !important; }
+    .c-info { color: #0284C7 !important; }
+    .c-warn { color: #D97706 !important; }
+    .c-bad { color: #E11D48 !important; }
+    .c-purp { color: #7C3AED !important; }
 
     /* SIGNAL BARS */
-    .sig-bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-    .sig-bars i { width: 4px; background: #CBD5E1; border-radius: 2px; display: block; }
-    .sig-bars i.on { background: var(--green); }
+    .sig-bars { display: flex; align-items: flex-end; gap: 3px; height: 19px; }
+    .sig-bars i { width: 4.5px; background: #CBD5E1; border-radius: 3px; display: block; }
+    .sig-bars i.on { background: linear-gradient(180deg, #34D399, #059669); }
     .sig-bars i:nth-child(1) { height: 5px; }
     .sig-bars i:nth-child(2) { height: 8px; }
     .sig-bars i:nth-child(3) { height: 11px; }
-    .sig-bars i:nth-child(4) { height: 14px; }
-    .sig-bars i:nth-child(5) { height: 18px; }
+    .sig-bars i:nth-child(4) { height: 15px; }
+    .sig-bars i:nth-child(5) { height: 19px; }
 
-    /* BAND STRIP */
+    /* VIVID BAND STRIP */
     .band-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--primary-soft);
-      border-radius: 12px; padding: 10px 12px; margin: 10px 0;
+      background: linear-gradient(135deg, #0284C7 0%, #2563EB 55%, #4F46E5 100%);
+      border-radius: 14px; padding: 11px 13px; margin: 11px 0;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.24);
     }
-    .band-strip .b-lbl { font-size: 10px; color: #0369A1; font-weight: 600; }
-    .band-strip .b-val { font-size: 13px; font-weight: 700; color: #0C4A6E; margin-top: 1px; }
+    .band-strip .b-lbl { font-size: 10px; color: rgba(255, 255, 255, 0.85); font-weight: 600; }
+    .band-strip .b-val { font-size: 14px; font-weight: 800; color: #FFFFFF; margin-top: 1px; letter-spacing: -0.2px; }
+    .band-strip .b-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff; font-size: 12px; font-weight: 700;
+      padding: 7px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .band-strip .b-btn:active { background: rgba(255, 255, 255, 0.32); }
+
+    /* LIVE COLORFUL GRAPHS */
+    .graph-box {
+      background: linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%);
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 10px 10px 8px;
+      margin-top: 10px;
+    }
+    .graph-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 6px; flex-wrap: wrap;
+    }
+    .graph-legend { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; }
+    .lg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .graph-meta { font-size: 10px; font-weight: 700; color: var(--muted); background: #F1F5F9; padding: 2px 7px; border-radius: 999px; }
+    .chart-svg { width: 100%; height: 108px; display: block; overflow: visible; }
+    .chart-svg.sinr-svg { height: 104px; }
 
     /* NOISE FOOT */
     .noise-foot {
-      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-      background: var(--subtle);
+      margin-top: 10px; padding: 10px 12px; border-radius: 13px;
+      background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+      border: 1px solid #E2E8F0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .noise-foot .nh { font-size: 12px; font-weight: 700; }
-    .noise-foot .nb { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .noise-foot .nh { font-size: 12px; font-weight: 800; }
+    .noise-foot .nb { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
     /* BADGES */
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
     .badge {
-      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
       background: var(--subtle); color: var(--muted);
     }
-    .badge.on { background: var(--green-soft); color: var(--green); }
-    .badge.off { background: var(--red-soft); color: var(--red); }
-    .badge.b5g { background: var(--purple-soft); color: var(--purple); }
-    .badge.b24g { background: var(--primary-soft); color: var(--primary); }
-    .badge.lim { background: var(--amber-soft); color: var(--amber); }
+    .badge.on { background: #D1FAE5; color: #047857; }
+    .badge.off { background: #FFE4E6; color: #BE123C; }
+    .badge.b5g { background: #EDE9FE; color: #6D28D9; }
+    .badge.b24g { background: #E0F2FE; color: #0369A1; }
+    .badge.lim { background: #FEF3C7; color: #B45309; }
 
     /* PROGRESS BAR */
-    .bar-bg { width: 100%; height: 6px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+    .bar-bg { width: 100%; height: 7px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 7px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0EA5E9, #2563EB); border-radius: 99px; }
+    .bar-fill.ram { background: linear-gradient(90deg, #A855F7, #6366F1); }
 
     /* SEGMENTED CONTROL */
     .seg {
-      display: flex; background: #E2E8F0; padding: 3px; border-radius: 12px;
-      margin-bottom: 12px; gap: 3px;
+      display: flex; background: #E2E8F0; padding: 4px; border-radius: 13px;
+      margin-bottom: 12px; gap: 4px;
     }
     .seg button {
-      flex: 1; border: none; background: transparent; color: var(--muted);
-      font-size: 12px; font-weight: 700; padding: 8px 6px; border-radius: 9px;
+      flex: 1; border: none; background: transparent; color: #475569;
+      font-size: 12px; font-weight: 700; padding: 8px 6px; border-radius: 10px;
       cursor: pointer;
     }
     .seg button.active {
-      background: var(--surface); color: var(--text);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      background: var(--surface); color: #0F172A;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
     /* MAC FILTER MODE CARDS */
     .mode-card {
       background: var(--subtle);
       border: 1.5px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 11px;
       text-align: left;
       cursor: pointer;
       width: 100%;
     }
     .mode-card.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
+      background: linear-gradient(135deg, #E0F2FE, #EFF6FF);
+      border-color: #0EA5E9;
     }
     .mode-card.active.wl {
-      background: var(--green-soft);
-      border-color: var(--green);
+      background: linear-gradient(135deg, #D1FAE5, #ECFDF5);
+      border-color: #10B981;
     }
-    .mode-card .mt { font-size: 13px; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+    .mode-card .mt { font-size: 13px; font-weight: 800; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
     .mode-card .md { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
     .mode-card .chk-dot {
-      width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #94A3B8;
+      width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid #94A3B8;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 700; color: transparent; flex-shrink: 0;
+      font-size: 10px; font-weight: 800; color: transparent; flex-shrink: 0;
     }
-    .mode-card.active .chk-dot { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .mode-card.active.wl .chk-dot { background: var(--green); border-color: var(--green); color: #fff; }
+    .mode-card.active .chk-dot { background: #0284C7; border-color: #0284C7; color: #fff; }
+    .mode-card.active.wl .chk-dot { background: #059669; border-color: #059669; color: #fff; }
 
     /* INPUTS & FORMS */
-    .field-lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; display: block; }
+    .field-lbl { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; display: block; }
     input[type="text"], input[type="password"], input[type="number"] {
-      width: 100%; padding: 11px 12px; border-radius: 11px;
-      border: 1px solid var(--border); background: var(--subtle); color: var(--text);
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--subtle); color: var(--text);
       font-size: 14px; margin-bottom: 11px; outline: none;
     }
     input:focus { border-color: var(--primary); background: var(--surface); }
@@ -190,14 +261,14 @@
     .pwd-wrap input { padding-right: 68px; }
     .pwd-eye {
       position: absolute; right: 7px; top: 7px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--primary);
+      background: var(--surface); border: 1px solid var(--border); color: var(--primary-dark);
       font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 8px; cursor: pointer;
     }
     label.chk {
       display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted);
-      margin-bottom: 14px; cursor: pointer;
+      margin-bottom: 14px; cursor: pointer; font-weight: 600;
     }
-    label.chk input { width: 17px; height: 17px; accent-color: var(--primary); }
+    label.chk input { width: 17px; height: 17px; accent-color: var(--primary-dark); }
 
     /* IOS SWITCH */
     .sw-row {
@@ -206,67 +277,68 @@
     }
     .sw-row:last-child { border-bottom: none; padding-bottom: 2px; }
     .sw-row:first-child { padding-top: 2px; }
-    .sw-title { font-size: 14px; font-weight: 600; color: var(--text); }
-    .sw-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .switch { position: relative; display: inline-block; width: 44px; height: 25px; flex-shrink: 0; }
+    .sw-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .sw-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute; cursor: pointer; inset: 0;
       background: #CBD5E1; border-radius: 999px; transition: 0.2s;
     }
     .slider:before {
-      position: absolute; content: ""; height: 19px; width: 19px; left: 3px; bottom: 3px;
+      position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
       background: #fff; border-radius: 50%; transition: 0.2s;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
     }
-    .switch input:checked + .slider { background: var(--green); }
-    .switch input:checked + .slider:before { transform: translateX(19px); }
+    .switch input:checked + .slider { background: linear-gradient(135deg, #10B981, #059669); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
     .switch input:disabled + .slider { opacity: 0.5; }
 
-    /* BUTTONS */
+    /* PUNCHY BUTTONS */
     .btn {
-      width: 100%; padding: 11px 14px; border: none; border-radius: 11px;
+      width: 100%; padding: 11px 14px; border: none; border-radius: 12px;
       font-size: 13px; font-weight: 700; cursor: pointer;
-      background: var(--primary); color: #fff;
+      background: linear-gradient(135deg, #0EA5E9, #2563EB); color: #fff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
     }
-    .btn:active { opacity: 0.85; }
-    .btn:disabled { opacity: 0.5; }
-    .btn.brand { background: var(--brand); }
-    .btn.green { background: var(--green); }
-    .btn.warn { background: var(--amber); }
-    .btn.danger { background: var(--red); }
-    .btn.soft { background: var(--subtle); color: var(--text); border: 1px solid var(--border); }
-    .btn.soft-blue { background: var(--primary-soft); color: var(--primary); }
-    .btn.soft-red { background: var(--red-soft); color: var(--red); }
-    .btn.soft-green { background: var(--green-soft); color: var(--green); }
-    .btn.soft-amber { background: var(--amber-soft); color: var(--amber); }
-    .btn.sm { width: auto; padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn:active { opacity: 0.88; transform: scale(0.99); }
+    .btn:disabled { opacity: 0.5; box-shadow: none; }
+    .btn.brand { background: linear-gradient(135deg, #E11D48, #F43F5E); box-shadow: 0 4px 10px rgba(225, 29, 72, 0.25); }
+    .btn.green { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25); }
+    .btn.warn { background: linear-gradient(135deg, #F59E0B, #EA580C); box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25); }
+    .btn.danger { background: linear-gradient(135deg, #EF4444, #DC2626); box-shadow: 0 4px 10px rgba(239, 68, 68, 0.24); }
+    .btn.soft { background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0; box-shadow: none; }
+    .btn.soft-blue { background: #E0F2FE; color: #0369A1; box-shadow: none; }
+    .btn.soft-red { background: #FFE4E6; color: #BE123C; box-shadow: none; }
+    .btn.soft-green { background: #D1FAE5; color: #047857; box-shadow: none; }
+    .btn.soft-amber { background: #FEF3C7; color: #B45309; box-shadow: none; }
+    .btn.sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 10px; box-shadow: none; }
 
     /* DEVICE CARDS & ICONS */
     .dev-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px; margin-bottom: 10px;
-      box-shadow: var(--shadow);
+      border-radius: 16px; padding: 13px; margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
     }
-    .dev-card.blocked { border-color: #FECACA; background: #FFF5F5; }
-    .dev-card.allowed { border-color: #BBF7D0; }
-    .dev-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .dev-card.blocked { border-color: #FECDD3; background: #FFF5F6; }
+    .dev-card.allowed { border-color: #A7F3D0; }
+    .dev-head { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
     .dev-ico {
-      width: 38px; height: 38px; border-radius: 11px;
+      width: 40px; height: 40px; border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; background: var(--primary-soft); color: var(--primary);
+      flex-shrink: 0; background: linear-gradient(135deg, #E0F2FE, #DBEAFE); color: #0284C7;
     }
-    .dev-ico.t-laptop { background: var(--purple-soft); color: var(--purple); }
-    .dev-ico.t-tablet { background: var(--amber-soft); color: var(--amber); }
-    .dev-ico.t-other { background: var(--subtle); color: var(--muted); }
-    .dev-ico svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .dev-ico.t-laptop { background: linear-gradient(135deg, #EDE9FE, #E0E7FF); color: #6D28D9; }
+    .dev-ico.t-tablet { background: linear-gradient(135deg, #FEF3C7, #FFEDD5); color: #D97706; }
+    .dev-ico.t-other { background: #F1F5F9; color: #64748B; }
+    .dev-ico svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .dev-info { flex: 1; min-width: 0; }
-    .dev-name { font-size: 14px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .dev-name { font-size: 14px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .dev-meta { font-size: 11px; color: var(--muted); font-family: monospace; margin-top: 2px; word-break: break-all; cursor: pointer; }
     .dev-spd {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--subtle); border-radius: 10px; padding: 8px 11px;
-      font-size: 12px; font-weight: 700; margin-bottom: 9px;
+      font-size: 12px; font-weight: 800; margin-bottom: 9px;
     }
     .dev-acts { display: flex; gap: 7px; }
     .dev-acts .btn.sm { flex: 1; text-align: center; }
@@ -285,75 +357,77 @@
       padding: 8px 4px; font-size: 11px; font-weight: 700; color: var(--muted);
       cursor: pointer; text-align: center;
     }
-    .type-opt.sel { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .type-opt.sel { background: #E0F2FE; border-color: #0284C7; color: #0369A1; }
 
     /* SMS */
     .sms-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px; margin-bottom: 9px;
-      box-shadow: var(--shadow);
+      border-radius: 15px; padding: 13px; margin-bottom: 9px;
+      box-shadow: var(--shadow-sm);
     }
-    .sms-card.unread { border-left: 3px solid var(--brand); }
+    .sms-card.unread { border-left: 4px solid var(--brand); }
     .sms-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
-    .sms-sender { font-size: 13px; font-weight: 700; color: var(--text); }
-    .sms-time { font-size: 11px; color: var(--muted); }
+    .sms-sender { font-size: 13px; font-weight: 800; color: var(--text); }
+    .sms-time { font-size: 11px; color: var(--muted); font-weight: 600; }
     .sms-body { font-size: 13px; color: #334155; line-height: 1.5; word-break: break-word; }
 
     /* CHIPS */
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
     .chip {
-      background: var(--subtle); border: 1px solid var(--border); color: var(--primary);
+      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8;
       font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 9px; cursor: pointer;
     }
 
     /* ALERTS */
-    .msg { font-size: 12px; padding: 10px 12px; border-radius: 11px; margin-bottom: 11px; line-height: 1.45; }
-    .msg.err { background: var(--red-soft); color: #991B1B; }
-    .msg.ok { background: var(--green-soft); color: #166534; }
-    .msg.warn { background: var(--amber-soft); color: #92400E; }
+    .msg { font-size: 12px; padding: 10px 12px; border-radius: 12px; margin-bottom: 11px; line-height: 1.45; font-weight: 600; }
+    .msg.err { background: #FFE4E6; color: #9F1239; }
+    .msg.ok { background: #D1FAE5; color: #065F46; }
+    .msg.warn { background: #FEF3C7; color: #92400E; }
 
     /* MODAL */
     .modal-bg {
       position: fixed; inset: 0; z-index: 100;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.5);
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-card {
       width: 100%; max-width: 400px; background: var(--surface);
-      border-radius: 18px; padding: 18px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      border-radius: 20px; padding: 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
     }
 
     /* LOGIN HERO */
-    .login-box { margin-top: 28px; }
+    .login-box { margin-top: 24px; }
     .login-logo {
-      width: 48px; height: 48px; border-radius: 14px;
-      background: var(--brand); color: #fff;
+      width: 54px; height: 54px; border-radius: 16px;
+      background: linear-gradient(135deg, #E11D48, #F43F5E, #FB7185); color: #fff;
       display: flex; align-items: center; justify-content: center;
       margin: 0 auto 12px;
+      box-shadow: 0 8px 18px rgba(225, 29, 72, 0.28);
     }
     .login-head { text-align: center; margin-bottom: 18px; }
-    .login-head h2 { font-size: 19px; font-weight: 700; }
+    .login-head h2 { font-size: 20px; font-weight: 800; }
     .login-head p { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     /* BOTTOM NAV */
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.97);
       border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 7px 4px 10px;
+      padding: 6px 6px 9px;
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.05);
     }
     .nav button {
-      background: none; border: none; color: var(--muted);
-      font-size: 10px; font-weight: 600; padding: 4px 2px;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: none; border: none; color: #64748B;
+      font-size: 10px; font-weight: 700; padding: 5px 2px; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
       cursor: pointer;
     }
     .nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .nav button.active { color: var(--primary); }
+    .nav button.active { color: #0284C7; background: #E0F2FE; }
 
-    .empty { text-align: center; padding: 20px 10px; font-size: 13px; color: var(--muted); }
+    .empty { text-align: center; padding: 20px 10px; font-size: 13px; color: var(--muted); font-weight: 500; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -362,7 +436,15 @@
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
-      <div id="statusDot" class="dot"></div>
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <circle cx="12" cy="20" r="1"></circle>
+        </svg>
+        <div id="statusDot" class="dot"></div>
+      </div>
       <div>
         <h1>RobiWiFi</h1>
         <span id="subTitle">ZLT S50 • 192.168.0.1</span>
@@ -376,7 +458,7 @@
     <div class="card">
       <div class="login-head">
         <div class="login-logo">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
             <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
             <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
@@ -411,14 +493,46 @@
           <div id="sigBars" class="sig-bars"><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="grid2">
-          <div class="tile">
-            <div class="lbl">ডাউনলোড</div>
-            <div id="vDlSpeed" class="val big c-good">0 KB/s</div>
+          <div class="speed-tile dl">
+            <div class="lbl">↓ লাইভ ডাউনলোড</div>
+            <div id="vDlSpeed" class="val">0 KB/s</div>
           </div>
-          <div class="tile">
-            <div class="lbl">আপলোড</div>
-            <div id="vUlSpeed" class="val big c-info">0 KB/s</div>
+          <div class="speed-tile ul">
+            <div class="lbl">↑ লাইভ আপলোড</div>
+            <div id="vUlSpeed" class="val">0 KB/s</div>
           </div>
+        </div>
+
+        <!-- COLORFUL LIVE SPEED GRAPH -->
+        <div class="graph-box">
+          <div class="graph-top">
+            <div class="graph-legend">
+              <span class="lg-item" style="color:#059669;"><i class="lg-dot" style="background:#10B981;"></i>ডাউনলোড</span>
+              <span class="lg-item" style="color:#2563EB;"><i class="lg-dot" style="background:#3B82F6;"></i>আপলোড</span>
+            </div>
+            <span id="spdPeakLbl" class="graph-meta">সর্বোচ্চ: 0 KB/s</span>
+          </div>
+          <svg id="svgSpeed" class="chart-svg" viewBox="0 0 320 100" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gradDl" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.40" />
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0.02" />
+              </linearGradient>
+              <linearGradient id="gradUl" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="20" x2="320" y2="20" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="0" y1="55" x2="320" y2="55" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="0" y1="90" x2="320" y2="90" stroke="#CBD5E1" stroke-width="1" />
+            <path id="pUlArea" d="" fill="url(#gradUl)" />
+            <path id="pDlArea" d="" fill="url(#gradDl)" />
+            <path id="pUlLine" d="" fill="none" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path id="pDlLine" d="" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle id="dotUl" cx="-10" cy="-10" r="3.5" fill="#3B82F6" stroke="#fff" stroke-width="1.5" />
+            <circle id="dotDl" cx="-10" cy="-10" r="4" fill="#10B981" stroke="#fff" stroke-width="1.8" />
+          </svg>
         </div>
 
         <div class="band-strip">
@@ -426,7 +540,7 @@
             <div class="b-lbl">অ্যাক্টিভ LTE ব্যান্ড</div>
             <div id="vBandFull" class="b-val">লোড হচ্ছে...</div>
           </div>
-          <button id="btnHomeRefreshNet" class="btn sm" type="button">নেট রিফ্রেশ</button>
+          <button id="btnHomeRefreshNet" class="b-btn" type="button">নেট রিফ্রেশ</button>
         </div>
 
         <div class="grid2">
@@ -451,7 +565,7 @@
         </div>
       </div>
 
-      <!-- SIGNAL & NOISE CARD -->
+      <!-- SIGNAL & COLORFUL NOISE GRAPH CARD -->
       <div class="card">
         <div class="card-head">
           <span class="card-title">সিগন্যাল ও নয়েজ মিটার</span>
@@ -467,6 +581,45 @@
           <div class="tile"><div class="lbl">PCI / CQI</div><div id="vPci" class="val" style="font-size:13px;">-</div></div>
           <div class="tile"><div class="lbl">RSSI</div><div id="vRssi" class="val" style="font-size:13px;">-</div></div>
         </div>
+
+        <!-- COLORFUL LIVE SINR NOISE GRAPH -->
+        <div class="graph-box">
+          <div class="graph-top">
+            <div class="graph-legend">
+              <span class="lg-item" style="color:#334155;"><i id="sinrLgDot" class="lg-dot" style="background:#EF4444;"></i>লাইভ নয়েজ (SINR dB)</span>
+            </div>
+            <span id="sinrRangeLbl" class="graph-meta">0 dB লাইন = নয়েজ সীমা</span>
+          </div>
+          <svg id="svgSinr" class="chart-svg sinr-svg" viewBox="0 0 320 100" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gradSinrStroke" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="45%" stop-color="#0EA5E9" />
+                <stop offset="62%" stop-color="#F59E0B" />
+                <stop offset="100%" stop-color="#EF4444" />
+              </linearGradient>
+              <linearGradient id="gradSinrFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.34" />
+                <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#EF4444" stop-opacity="0.06" />
+              </linearGradient>
+            </defs>
+            <!-- Soft color quality zones -->
+            <rect x="0" y="6" width="320" height="32" fill="#ECFDF5" opacity="0.7" />
+            <rect x="0" y="38" width="320" height="22" fill="#FEFCE8" opacity="0.7" />
+            <rect x="0" y="60" width="320" height="32" fill="#FFF1F2" opacity="0.8" />
+            <!-- 0 dB reference line (y=60 maps to 0 dB in range -15 to +25) -->
+            <line x1="0" y1="60" x2="320" y2="60" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="4,3" />
+            <text x="4" y="16" font-size="8" font-weight="700" fill="#059669">+20 dB (ক্লিন)</text>
+            <text x="4" y="57" font-size="8" font-weight="700" fill="#D97706">0 dB</text>
+            <text x="4" y="89" font-size="8" font-weight="700" fill="#E11D48">-15 dB (নয়েজ)</text>
+            <path id="pSinrArea" d="" fill="url(#gradSinrFill)" />
+            <path id="pSinrLine" d="" fill="none" stroke="url(#gradSinrStroke)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+            <circle id="dotSinrHalo" cx="-10" cy="-10" r="7" fill="#EF4444" opacity="0.22" />
+            <circle id="dotSinr" cx="-10" cy="-10" r="4" fill="#EF4444" stroke="#fff" stroke-width="1.8" />
+          </svg>
+        </div>
+
         <div class="noise-foot">
           <div>
             <div id="noiseHint" class="nh">সিগন্যাল চেক হচ্ছে...</div>
@@ -480,7 +633,7 @@
       <div class="card">
         <div class="card-head">
           <span class="card-title">রাউটার স্ট্যাটাস</span>
-          <span id="vFw" class="badge">FW -</span>
+          <span id="vFw" class="badge b24g">FW -</span>
         </div>
         <div class="grid2">
           <div class="tile">
@@ -491,7 +644,7 @@
           <div class="tile">
             <div class="lbl">RAM</div>
             <div id="vRam" class="val c-purp">-</div>
-            <div class="bar-bg"><div id="barRam" class="bar-fill" style="width:0%;background:var(--purple);"></div></div>
+            <div class="bar-bg"><div id="barRam" class="bar-fill ram" style="width:0%"></div></div>
           </div>
         </div>
         <div class="tile" style="margin-top:8px;">
@@ -524,7 +677,7 @@
         <div id="devList"><div class="empty">লোড হচ্ছে...</div></div>
       </div>
 
-      <!-- SUB-VIEW 2: MAC FILTERING (BLACKLIST & WHITELIST) -->
+      <!-- SUB-VIEW 2: MAC FILTERING -->
       <div id="subDevMac" class="hidden">
         <div class="card">
           <div class="card-head">
@@ -700,7 +853,7 @@
   <div id="speedModal" class="modal-bg hidden">
     <div class="modal-card">
       <div class="card-head">
-        <span id="smTitle" style="font-size:15px;font-weight:700;">স্পিড লিমিট</span>
+        <span id="smTitle" style="font-size:15px;font-weight:800;">স্পিড লিমিট</span>
         <button id="btnSmClose" class="btn soft sm" type="button">বন্ধ</button>
       </div>
       <div id="smTarget" class="dev-meta" style="margin-bottom:10px;">MAC: -</div>
@@ -721,7 +874,7 @@
           <input id="inpSmUl" type="number" min="1" max="1000" placeholder="1" />
         </div>
       </div>
-      <div id="smPreview" class="tile" style="margin-bottom:12px;font-size:12px;font-weight:600;color:var(--primary);">
+      <div id="smPreview" class="tile" style="margin-bottom:12px;font-size:12px;font-weight:700;color:var(--primary-dark);">
         কার্যকরী স্পিড: -
       </div>
       <div class="grid2">
@@ -735,7 +888,7 @@
   <div id="renameModal" class="modal-bg hidden">
     <div class="modal-card">
       <div class="card-head">
-        <span style="font-size:15px;font-weight:700;">ডিভাইসের নাম ও ধরন</span>
+        <span style="font-size:15px;font-weight:800;">ডিভাইসের নাম ও ধরন</span>
         <button id="btnRnClose" class="btn soft sm" type="button">বন্ধ</button>
       </div>
       <div id="rnMeta" class="dev-meta" style="margin-bottom:10px;">MAC: -</div>
@@ -759,7 +912,7 @@
   <div id="addMacModal" class="modal-bg hidden">
     <div class="modal-card">
       <div class="card-head">
-        <span style="font-size:15px;font-weight:700;">নতুন MAC রুল যোগ করুন</span>
+        <span style="font-size:15px;font-weight:800;">নতুন MAC রুল যোগ করুন</span>
         <button id="btnAmClose" class="btn soft sm" type="button">বন্ধ</button>
       </div>
       <label class="field-lbl">MAC এড্রেস</label>
@@ -779,7 +932,7 @@
   <div id="wlSafetyModal" class="modal-bg hidden">
     <div class="modal-card">
       <div class="card-head">
-        <span style="font-size:15px;font-weight:700;">Whitelist মোড চালু করবেন?</span>
+        <span style="font-size:15px;font-weight:800;">Whitelist মোড চালু করবেন?</span>
         <button id="btnWlClose" class="btn soft sm" type="button">বাতিল</button>
       </div>
       <div class="msg warn" style="margin-bottom:12px;">
@@ -828,6 +981,8 @@
       other: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>'
     };
 
+    var HIST_MAX = 26;
+
     var state = {
       ip: '192.168.0.1',
       user: 'admin',
@@ -842,6 +997,9 @@
       keepAliveTimer: null,
       bestSinr: null,
       bestSinrInfo: '',
+      dlHist: [],
+      ulHist: [],
+      sinrHist: [],
       flightOn: false,
       dialOn: true,
       flightBusy: false,
@@ -904,10 +1062,6 @@
         return 'other';
       }
       if (band === 'LAN') return 'laptop';
-
-      // Modern Android/iOS phones use locally-administered (randomized) Wi-Fi MACs
-      var firstByte = parseInt(String(mac || '').slice(0, 2), 16);
-      if (!isNaN(firstByte) && (firstByte & 2) !== 0) return 'phone';
       return 'phone';
     }
 
@@ -920,6 +1074,106 @@
       var s = String(name || '').replace(/[^\x20-\x7E]/g, '').trim();
       if (!s) s = String(mac || 'DEV').replace(/:/g, '').slice(-8);
       return s.slice(0, 24);
+    }
+
+    // ============ SMOOTH COLORFUL SVG GRAPHS ============
+    function buildSmoothPath(pts) {
+      if (!pts || !pts.length) return '';
+      if (pts.length === 1) return 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
+      var d = 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[i];
+        var p1 = pts[i + 1];
+        var mx = (p0.x + p1.x) / 2;
+        d += ' C' + mx.toFixed(1) + ',' + p0.y.toFixed(1) + ' ' + mx.toFixed(1) + ',' + p1.y.toFixed(1) + ' ' + p1.x.toFixed(1) + ',' + p1.y.toFixed(1);
+      }
+      return d;
+    }
+
+    function renderSpeedGraph() {
+      var dl = state.dlHist;
+      var ul = state.ulHist;
+      var n = dl.length;
+      if (!n) return;
+
+      var maxVal = 51200; // minimum 50 KB/s scale
+      var peakVal = 0;
+      for (var i = 0; i < n; i++) {
+        if (dl[i] > peakVal) peakVal = dl[i];
+        if (ul[i] > peakVal) peakVal = ul[i];
+      }
+      if (peakVal * 1.18 > maxVal) maxVal = peakVal * 1.18;
+      document.getElementById('spdPeakLbl').textContent = 'সর্বোচ্চ: ' + formatBytesPerSec(peakVal);
+
+      var W = 312, xStart = 4, yTop = 10, yBot = 90, H = yBot - yTop;
+      var step = (n > 1) ? (W / (HIST_MAX - 1)) : 0;
+      var xOff = xStart + (HIST_MAX - n) * (W / (HIST_MAX - 1));
+      var dlPts = [], ulPts = [];
+
+      for (var j = 0; j < n; j++) {
+        var x = (n > 1) ? (xOff + j * step) : (xStart + W);
+        var yDl = yBot - Math.min(1, dl[j] / maxVal) * H;
+        var yUl = yBot - Math.min(1, ul[j] / maxVal) * H;
+        dlPts.push({ x: x, y: yDl });
+        ulPts.push({ x: x, y: yUl });
+      }
+
+      var dlLine = buildSmoothPath(dlPts);
+      var ulLine = buildSmoothPath(ulPts);
+      var firstX = dlPts[0].x.toFixed(1);
+      var lastX = dlPts[n - 1].x.toFixed(1);
+
+      document.getElementById('pDlLine').setAttribute('d', dlLine);
+      document.getElementById('pUlLine').setAttribute('d', ulLine);
+      document.getElementById('pDlArea').setAttribute('d', dlLine + ' L' + lastX + ',' + yBot + ' L' + firstX + ',' + yBot + ' Z');
+      document.getElementById('pUlArea').setAttribute('d', ulLine + ' L' + lastX + ',' + yBot + ' L' + firstX + ',' + yBot + ' Z');
+
+      var lastDl = dlPts[n - 1];
+      var lastUl = ulPts[n - 1];
+      document.getElementById('dotDl').setAttribute('cx', lastDl.x.toFixed(1));
+      document.getElementById('dotDl').setAttribute('cy', lastDl.y.toFixed(1));
+      document.getElementById('dotUl').setAttribute('cx', lastUl.x.toFixed(1));
+      document.getElementById('dotUl').setAttribute('cy', lastUl.y.toFixed(1));
+    }
+
+    function renderSinrGraph() {
+      var arr = state.sinrHist;
+      var n = arr.length;
+      if (!n) return;
+
+      // Range: -15 dB (y=92) to +25 dB (y=6), so 0 dB sits at y=60
+      var minS = -15, maxS = 25;
+      var W = 312, xStart = 4, yTop = 6, yBot = 92, H = yBot - yTop;
+      var step = (n > 1) ? (W / (HIST_MAX - 1)) : 0;
+      var xOff = xStart + (HIST_MAX - n) * (W / (HIST_MAX - 1));
+      var pts = [];
+
+      for (var i = 0; i < n; i++) {
+        var clamped = Math.max(minS, Math.min(maxS, arr[i]));
+        var ratio = (clamped - minS) / (maxS - minS);
+        var x = (n > 1) ? (xOff + i * step) : (xStart + W);
+        var y = yBot - ratio * H;
+        pts.push({ x: x, y: y });
+      }
+
+      var line = buildSmoothPath(pts);
+      var firstX = pts[0].x.toFixed(1);
+      var lastX = pts[n - 1].x.toFixed(1);
+
+      document.getElementById('pSinrLine').setAttribute('d', line);
+      document.getElementById('pSinrArea').setAttribute('d', line + ' L' + lastX + ',' + yBot + ' L' + firstX + ',' + yBot + ' Z');
+
+      var lastVal = arr[n - 1];
+      var col = (lastVal >= 10) ? '#10B981' : (lastVal >= 3 ? '#0EA5E9' : (lastVal >= 0 ? '#F59E0B' : '#EF4444'));
+      var lastPt = pts[n - 1];
+      document.getElementById('dotSinr').setAttribute('cx', lastPt.x.toFixed(1));
+      document.getElementById('dotSinr').setAttribute('cy', lastPt.y.toFixed(1));
+      document.getElementById('dotSinr').setAttribute('fill', col);
+      document.getElementById('dotSinrHalo').setAttribute('cx', lastPt.x.toFixed(1));
+      document.getElementById('dotSinrHalo').setAttribute('cy', lastPt.y.toFixed(1));
+      document.getElementById('dotSinrHalo').setAttribute('fill', col);
+      document.getElementById('sinrLgDot').style.background = col;
+      document.getElementById('sinrRangeLbl').textContent = 'এখন: ' + lastVal + ' dB';
     }
 
     var pendingCallbacks = {};
@@ -1067,23 +1321,26 @@
       return out.length ? (out.join(' + ') + ' MHz') : String(bandStr);
     }
 
-    function routerSpeedToMBs(speedStr) {
-      if (!speedStr) return '0 KB/s';
+    function routerSpeedToBytes(speedStr) {
+      if (!speedStr) return 0;
       var s = String(speedStr).trim();
       var m = s.match(/^([0-9]+(?:\.[0-9]+)?)\s*([A-Za-z\/]+)$/);
-      if (!m) return s;
+      if (!m) return 0;
       var num = parseFloat(m[1]);
-      if (isNaN(num)) return '0 KB/s';
+      if (isNaN(num) || num < 0) return 0;
       var unit = m[2];
-      var bps = 0;
-      if (/^GB/i.test(unit) && unit.indexOf('B') >= 0) bps = num * 1073741824;
-      else if (/^MB/i.test(unit) && unit.indexOf('B') >= 0) bps = num * 1048576;
-      else if (/^KB/i.test(unit) && unit.indexOf('B') >= 0) bps = num * 1024;
-      else if (/^Gb/i.test(unit)) bps = (num * 1000000000) / 8;
-      else if (/^Mb/i.test(unit)) bps = (num * 1000000) / 8;
-      else if (/^Kb/i.test(unit)) bps = (num * 1000) / 8;
-      else bps = num / 8;
-      return formatBytesPerSec(bps);
+      if (/^GB/i.test(unit) && unit.indexOf('B') >= 0) return num * 1073741824;
+      if (/^MB/i.test(unit) && unit.indexOf('B') >= 0) return num * 1048576;
+      if (/^KB/i.test(unit) && unit.indexOf('B') >= 0) return num * 1024;
+      if (/^Gb/i.test(unit)) return (num * 1000000000) / 8;
+      if (/^Mb/i.test(unit)) return (num * 1000000) / 8;
+      if (/^Kb/i.test(unit)) return (num * 1000) / 8;
+      return num / 8;
+    }
+
+    function routerSpeedToMBs(speedStr) {
+      if (!speedStr) return '0 KB/s';
+      return formatBytesPerSec(routerSpeedToBytes(speedStr));
     }
 
     function encodeBase64Utf8(str) {
@@ -1226,6 +1483,23 @@
     var cache = { sys: {}, rtr: {}, flow: {}, dev: {} };
     var devState = { dhcp: [], w24: [], w5: [] };
 
+    function pushGraphSample(rtr) {
+      var dlB = routerSpeedToBytes(rtr.dlSpeed);
+      var ulB = routerSpeedToBytes(rtr.ulSpeed);
+      state.dlHist.push(dlB);
+      state.ulHist.push(ulB);
+      if (state.dlHist.length > HIST_MAX) state.dlHist.shift();
+      if (state.ulHist.length > HIST_MAX) state.ulHist.shift();
+      renderSpeedGraph();
+
+      var sinr = parseInt(rtr.SINR, 10);
+      if (!isNaN(sinr)) {
+        state.sinrHist.push(sinr);
+        if (state.sinrHist.length > HIST_MAX) state.sinrHist.shift();
+        renderSinrGraph();
+      }
+    }
+
     function refreshFast() {
       if (state.activeTab === 'Home') {
         apiCall({ cmd: 133 }, function (rtr) {
@@ -1234,10 +1508,12 @@
             return;
           }
           cache.rtr = rtr;
+          pushGraphSample(rtr);
           renderDashboard();
         }, function () {
           document.getElementById('statusDot').classList.remove('online');
           document.getElementById('netPill').textContent = 'অফলাইন';
+          document.getElementById('netPill').className = 'pill bad';
         });
         apiCall({ cmd: 18 }, function (fl) { cache.flow = fl; renderDashboard(); }, null);
       } else if (state.activeTab === 'Devices' && state.devSubTab === 'Active') {
@@ -1383,7 +1659,7 @@
       chk.disabled = false;
       var sub = document.getElementById('pcSub');
       sub.textContent = state.parentControlOn ? 'চালু আছে • স্পিড লিমিট কার্যকর' : 'বন্ধ আছে • লিমিট কাজ করতে চালু রাখুন';
-      sub.style.color = state.parentControlOn ? 'var(--green)' : 'var(--amber)';
+      sub.style.color = state.parentControlOn ? '#059669' : '#D97706';
     }
 
     function onToggleParentControl() {
@@ -1401,7 +1677,7 @@
       });
     }
 
-    // ============ DEVICES & MAC FILTERING (BLACKLIST / WHITELIST) ============
+    // ============ DEVICES & MAC FILTERING ============
     function getMergedDeviceList() {
       var map = {};
       var i, item, mac;
@@ -1551,7 +1827,7 @@
           '<div class="dev-acts">' +
             actBtnHtml +
             '<button class="btn sm soft-amber act-limit" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">লিমিট</button>' +
-            '<button class="btn sm soft act-rename" type="button" data-mac="' + escapeHtml(d.mac) + '" data-orig="' + escapeHtml(d.origName) + '">নাম</button>' +
+            '<button class="btn sm soft-blue act-rename" type="button" data-mac="' + escapeHtml(d.mac) + '" data-orig="' + escapeHtml(d.origName) + '">নাম</button>' +
           '</div>' +
         '</div>';
       }
@@ -1582,10 +1858,8 @@
     }
 
     function renderMacModeUI() {
-      var bBtn = document.getElementById('btnModeBlacklist');
-      var wBtn = document.getElementById('btnModeWhitelist');
-      bBtn.className = 'mode-card' + (state.macAcceptAllV4 ? ' active' : '');
-      wBtn.className = 'mode-card' + (!state.macAcceptAllV4 ? ' active wl' : '');
+      document.getElementById('btnModeBlacklist').className = 'mode-card' + (state.macAcceptAllV4 ? ' active' : '');
+      document.getElementById('btnModeWhitelist').className = 'mode-card' + (!state.macAcceptAllV4 ? ' active wl' : '');
     }
 
     function applyMacPolicy(acceptAllBool, okMsg) {
@@ -1597,13 +1871,8 @@
         ]
       }, function (res) {
         if (res && res.success) {
-          applyRouterFilter(function () {
-            toast(okMsg);
-            loadMacFilter();
-          });
-        } else {
-          toast('মোড পরিবর্তন ব্যর্থ হয়েছে');
-        }
+          applyRouterFilter(function () { toast(okMsg); loadMacFilter(); });
+        } else { toast('মোড পরিবর্তন ব্যর্থ হয়েছে'); }
       }, function () { toast('কানেকশন ত্রুটি'); });
     }
 
@@ -1632,9 +1901,8 @@
           if (idx >= 0) rules[idx] = { enableLink: true, remark: rules[idx].remark || rem, ippro: 'IPV4', mac: m, enableRule: false };
           saveMacRulesToRouter(rules, name + ' এর অনুমতি সরানো হয়েছে');
         } else {
-          if (idx >= 0) {
-            rules[idx] = { enableLink: true, remark: rules[idx].remark || rem, ippro: 'IPV4', mac: m, enableRule: true };
-          } else {
+          if (idx >= 0) rules[idx] = { enableLink: true, remark: rules[idx].remark || rem, ippro: 'IPV4', mac: m, enableRule: true };
+          else {
             if (rules.length >= 32) { toast('সর্বোচ্চ ৩২টি MAC রুল পূর্ণ'); return; }
             rules.push({ enableLink: true, remark: rem, ippro: 'IPV4', mac: m, enableRule: true });
           }
@@ -1647,9 +1915,8 @@
           saveMacRulesToRouter(rules, name + ' আনব্লক করা হয়েছে');
         } else {
           if (!confirm('"' + name + '" কে ব্লক করতে চান?')) return;
-          if (idx >= 0) {
-            rules[idx] = { enableLink: false, remark: rules[idx].remark || rem, ippro: 'IPV4', mac: m, enableRule: true };
-          } else {
+          if (idx >= 0) rules[idx] = { enableLink: false, remark: rules[idx].remark || rem, ippro: 'IPV4', mac: m, enableRule: true };
+          else {
             if (rules.length >= 32) { toast('সর্বোচ্চ ৩২টি MAC রুল পূর্ণ'); return; }
             rules.push({ enableLink: false, remark: rem, ippro: 'IPV4', mac: m, enableRule: true });
           }
@@ -1727,9 +1994,7 @@
       document.getElementById('addMacModal').classList.remove('hidden');
     }
 
-    function closeAddMacModal() {
-      document.getElementById('addMacModal').classList.add('hidden');
-    }
+    function closeAddMacModal() { document.getElementById('addMacModal').classList.add('hidden'); }
 
     function setAddMacAction(isAllow) {
       state.amAllow = !!isAllow;
@@ -1748,13 +2013,7 @@
       }
       var rules = state.macRules.slice();
       var idx = findMacRuleIndex(mac);
-      var obj = {
-        enableLink: state.amAllow,
-        remark: safeAsciiRemark(name, mac),
-        ippro: 'IPV4',
-        mac: mac,
-        enableRule: true
-      };
+      var obj = { enableLink: state.amAllow, remark: safeAsciiRemark(name, mac), ippro: 'IPV4', mac: mac, enableRule: true };
       if (idx >= 0) rules[idx] = obj;
       else {
         if (rules.length >= 32) { toast('সর্বোচ্চ ৩২টি MAC রুল পূর্ণ'); return; }
@@ -1775,9 +2034,7 @@
       document.getElementById('renameModal').classList.remove('hidden');
     }
 
-    function closeRenameModal() {
-      document.getElementById('renameModal').classList.add('hidden');
-    }
+    function closeRenameModal() { document.getElementById('renameModal').classList.add('hidden'); }
 
     function selectRenameType(t) {
       state.rnType = t || 'auto';
@@ -1789,16 +2046,11 @@
 
     function saveRenameModal() {
       var name = document.getElementById('inpRnName').value.trim();
-      if (!name && state.rnType === 'auto') {
-        delete state.customDevs[state.rnMac];
-      } else {
-        state.customDevs[state.rnMac] = { name: name, type: state.rnType };
-      }
+      if (!name && state.rnType === 'auto') delete state.customDevs[state.rnMac];
+      else state.customDevs[state.rnMac] = { name: name, type: state.rnType };
       persistCustomDevs();
       closeRenameModal();
-      renderDevices();
-      renderMacList();
-      renderSpeedRules();
+      renderDevices(); renderMacList(); renderSpeedRules();
       toast('ডিভাইসের তথ্য সেভ হয়েছে');
     }
 
@@ -1806,9 +2058,7 @@
       delete state.customDevs[state.rnMac];
       persistCustomDevs();
       closeRenameModal();
-      renderDevices();
-      renderMacList();
-      renderSpeedRules();
+      renderDevices(); renderMacList(); renderSpeedRules();
       toast('আসল নাম ফিরিয়ে আনা হয়েছে');
     }
 
@@ -1816,8 +2066,7 @@
     function loadSpeedRules() {
       apiCall({ cmd: 382, method: 'GET', getfun: true }, function (res) {
         state.speedRules = (res && res.datas) ? res.datas : [];
-        renderSpeedRules();
-        renderDevices();
+        renderSpeedRules(); renderDevices();
       }, null);
     }
 
@@ -2013,7 +2262,7 @@
       }, function () { box.innerHTML = '<div class="msg err">SMS লোড হয়নি।</div>'; });
     }
 
-    // ============ NETWORK CONTROLS (cmd: 218, 226, 222) & NEIGHBOR TOWERS (cmd: 282) ============
+    // ============ NETWORK CONTROLS & NEIGHBOR TOWERS ============
     function showNetCfgMsg(text, type) {
       var el = document.getElementById('netCfgMsg');
       if (!text) { el.classList.add('hidden'); return; }
@@ -2132,7 +2381,7 @@
               '<div class="sw-sub">EARFCN: ' + escapeHtml(freq) + ' • ' + escapeHtml(bandLbl) + '</div>' +
             '</div>' +
             '<div style="text-align:right;">' +
-              '<div style="font-size:13px;font-weight:700;">' + escapeHtml(rsrp) + ' dBm</div>' +
+              '<div style="font-size:13px;font-weight:800;">' + escapeHtml(rsrp) + ' dBm</div>' +
               '<div class="sw-sub">RSRQ: ' + escapeHtml(rsrq) + ' dB</div>' +
             '</div>' +
           '</div>';
@@ -2205,7 +2454,10 @@
       document.getElementById('btnHomeRefreshNet').addEventListener('click', pulseFlightRefresh);
       document.getElementById('btnResetBest').addEventListener('click', function () {
         state.bestSinr = null; state.bestSinrInfo = '';
+        state.sinrHist = [];
         document.getElementById('bestSinrText').textContent = 'সেরা SINR: -';
+        document.getElementById('pSinrLine').setAttribute('d', '');
+        document.getElementById('pSinrArea').setAttribute('d', '');
         toast('রিসেট হয়েছে');
       });
 
@@ -2264,9 +2516,7 @@
       document.getElementById('btnRnReset').addEventListener('click', resetRenameModal);
       document.getElementById('rnTypeGrid').addEventListener('click', function (e) {
         var t = e.target;
-        if (t && t.classList && t.classList.contains('type-opt')) {
-          selectRenameType(t.getAttribute('data-type'));
-        }
+        if (t && t.classList && t.classList.contains('type-opt')) selectRenameType(t.getAttribute('data-type'));
       });
 
       // Speed limit
@@ -2342,10 +2592,8 @@
           var copy = state.macRules.slice();
           var r = copy[idx];
           copy[idx] = {
-            enableLink: !!r.enableLink,
-            remark: r.remark || '',
-            ippro: r.ippro || 'IPV4',
-            mac: String(r.mac || '').toUpperCase(),
+            enableLink: !!r.enableLink, remark: r.remark || '',
+            ippro: r.ippro || 'IPV4', mac: String(r.mac || '').toUpperCase(),
             enableRule: !r.enableRule
           };
           saveMacRulesToRouter(copy, copy[idx].enableRule ? 'রুল চালু হয়েছে' : 'রুল বন্ধ হয়েছে');
