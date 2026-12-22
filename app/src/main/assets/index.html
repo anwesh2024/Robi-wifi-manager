@@ -990,6 +990,96 @@
     html[data-theme="dark"] .am-pick-item { background: #1B2740; border-color: #2E3F5E; }
     html[data-theme="dark"] .am-pick-item.sel { background: #13284A; border-color: #3B82F6; }
 
+    /* DIAGNOSTICS: PING MONITOR & SPEED TEST */
+    .diag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .diag-btn {
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px 12px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.12s ease;
+    }
+    .diag-btn:active { transform: scale(0.96); }
+    .diag-btn.ping {
+      background: linear-gradient(135deg, #ECFDF5 0%, #E0F2FE 100%);
+      border-color: #A7F3D0;
+    }
+    .diag-btn.speed {
+      background: linear-gradient(135deg, #EFF6FF 0%, #EDE9FE 100%);
+      border-color: #BFDBFE;
+    }
+    .diag-btn .db-ico {
+      width: 34px; height: 34px; border-radius: 11px;
+      display: inline-flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .diag-btn.ping .db-ico { background: linear-gradient(135deg, #10B981, #0EA5E9); box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
+    .diag-btn.speed .db-ico { background: linear-gradient(135deg, #2563EB, #8B5CF6); box-shadow: 0 5px 12px rgba(37, 99, 235, 0.28); }
+    .diag-btn .db-ico svg { width: 17px; height: 17px; stroke: #fff; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .diag-btn .db-title { font-size: 13px; font-weight: 800; color: #0F172A; }
+    .diag-btn .db-sub { font-size: 10.5px; font-weight: 600; color: #475569; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+    .target-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .t-pill {
+      background: var(--subtle); border: 1.5px solid var(--border);
+      border-radius: 11px; padding: 8px 5px; text-align: center; cursor: pointer;
+      font-size: 11px; font-weight: 800; color: var(--muted); line-height: 1.25;
+    }
+    .t-pill span { display: block; font-size: 9.5px; font-weight: 600; opacity: 0.85; font-family: monospace; margin-top: 1px; }
+    .t-pill.sel { background: linear-gradient(135deg, #E0F2FE, #EFF6FF); border-color: #2563EB; color: #1D4ED8; }
+
+    .ping-hero {
+      border-radius: 18px; padding: 14px 16px; margin-bottom: 11px;
+      background: linear-gradient(135deg, #F0FDF9 0%, #EFF6FF 100%);
+      border: 1px solid #BAE6FD;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ping-num { font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
+    .ping-unit { font-size: 13px; font-weight: 700; color: var(--muted); margin-left: 3px; }
+    .ping-host { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 4px; font-family: monospace; }
+
+    /* SPEED TEST GAUGE */
+    .spd-gauge-wrap {
+      position: relative; width: 224px; height: 152px;
+      margin: 4px auto 8px;
+    }
+    .spd-gauge-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .spd-gauge-center {
+      position: absolute; left: 0; right: 0; bottom: 16px;
+      text-align: center; pointer-events: none;
+    }
+    .spd-gauge-val {
+      font-size: 36px; font-weight: 800; letter-spacing: -1px;
+      color: var(--text); line-height: 1; font-variant-numeric: tabular-nums;
+    }
+    .spd-gauge-unit { font-size: 12px; font-weight: 800; color: #2563EB; margin-top: 3px; }
+    .spd-gauge-sub { font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .st-prog {
+      width: 100%; height: 6px; border-radius: 99px;
+      background: #E2E8F0; overflow: hidden; margin-bottom: 12px;
+    }
+    .st-prog-fill {
+      height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(90deg, #0EA5E9, #6366F1, #10B981);
+      transition: width 0.18s linear;
+    }
+    .st-hist { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .st-hist-head { font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .st-hist-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 0; border-bottom: 1px dashed var(--border);
+      font-size: 11.5px; font-variant-numeric: tabular-nums;
+    }
+    .st-hist-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* DARK MODE OVERRIDES FOR DIAGNOSTICS */
+    html[data-theme="dark"] .diag-btn.ping { background: linear-gradient(135deg, #0C2E25 0%, #102542 100%); border-color: #065F46; }
+    html[data-theme="dark"] .diag-btn.speed { background: linear-gradient(135deg, #132542 0%, #241A42 100%); border-color: #1E40AF; }
+    html[data-theme="dark"] .diag-btn .db-title { color: #F1F5F9; }
+    html[data-theme="dark"] .diag-btn .db-sub { color: #94A3B8; }
+    html[data-theme="dark"] .t-pill.sel { background: linear-gradient(135deg, #102A43, #172554); border-color: #3B82F6; color: #93C5FD; }
+    html[data-theme="dark"] .ping-hero { background: linear-gradient(135deg, #0D2D26 0%, #132542 100%); border-color: #1E3A5F; }
+    html[data-theme="dark"] .st-prog { background: #26334D; }
+    html[data-theme="dark"] #stGaugeTrack { stroke: #26334D; }
+
     /* DARK MODE COMPONENT POLISH */
     html[data-theme="dark"] .topbar {
       background: rgba(19, 28, 47, 0.88);
@@ -1390,6 +1480,27 @@
           </span>
         </div>
 
+        <div class="diag-grid" style="margin-top:10px;">
+          <button id="btnHomePing" class="diag-btn ping" type="button" style="padding:10px 11px;flex-direction:row;align-items:center;gap:9px;">
+            <span class="db-ico" style="width:30px;height:30px;border-radius:9px;">
+              <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </span>
+            <div style="min-width:0;">
+              <div class="db-title" style="font-size:12px;">Ping Monitor</div>
+              <div id="homePingMini" class="db-sub">লাইভ লেটেন্সি</div>
+            </div>
+          </button>
+          <button id="btnHomeSpeed" class="diag-btn speed" type="button" style="padding:10px 11px;flex-direction:row;align-items:center;gap:9px;">
+            <span class="db-ico" style="width:30px;height:30px;border-radius:9px;">
+              <svg viewBox="0 0 24 24"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>
+            </span>
+            <div style="min-width:0;">
+              <div class="db-title" style="font-size:12px;">Speed Test</div>
+              <div id="homeSpeedMini" class="db-sub">দ্রুত স্পিড চেক</div>
+            </div>
+          </button>
+        </div>
+
         <div class="badges">
           <span id="bSim" class="badge">SIM: -</span>
           <span id="b24g" class="badge click">2.4G: -</span>
@@ -1673,6 +1784,37 @@
       <div class="card">
         <div class="card-head">
           <div class="card-title-wrap">
+            <span class="sec-ico emerald">
+              <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </span>
+            <span class="card-title">স্পিড টেস্ট ও পিং মনিটর</span>
+          </div>
+        </div>
+        <div class="diag-grid">
+          <button id="btnOpenPing" class="diag-btn ping" type="button">
+            <span class="db-ico">
+              <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </span>
+            <div>
+              <div class="db-title">Ping Monitor</div>
+              <div id="setPingMini" class="db-sub">Router • 1.1.1.1 • 8.8.8.8</div>
+            </div>
+          </button>
+          <button id="btnOpenSpeed" class="diag-btn speed" type="button">
+            <span class="db-ico">
+              <svg viewBox="0 0 24 24"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>
+            </span>
+            <div>
+              <div class="db-title">Speed Test</div>
+              <div id="setSpeedMini" class="db-sub">5 / 10 / 25 MB টেস্ট</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
             <span class="sec-ico blue">
               <svg viewBox="0 0 24 24"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
             </span>
@@ -1887,6 +2029,122 @@
       <div class="grid2">
         <button id="btnQrCopyPw" class="btn" type="button">পাসওয়ার্ড কপি</button>
         <button id="btnQrCopySsid" class="btn soft" type="button">নাম কপি</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: PING MONITOR & SPEED TEST -->
+  <div id="diagModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <span style="font-size:16px;font-weight:800;">Network Diagnostics</span>
+        <button id="btnDiagClose" class="btn soft sm" type="button">Close</button>
+      </div>
+
+      <div class="seg" style="margin-bottom:13px;">
+        <button id="segDiagPing" class="active" type="button">Ping Monitor</button>
+        <button id="segDiagSpeed" type="button">Speed Test</button>
+      </div>
+
+      <!-- SUB: PING MONITOR -->
+      <div id="paneDiagPing">
+        <div class="target-pills" id="pingTargets">
+          <button class="t-pill sel" type="button" data-host="1.1.1.1" data-port="53" data-lbl="Cloudflare">Cloudflare<span>1.1.1.1</span></button>
+          <button class="t-pill" type="button" data-host="8.8.8.8" data-port="53" data-lbl="Google DNS">Google<span>8.8.8.8</span></button>
+          <button id="tPillRouter" class="t-pill" type="button" data-host="192.168.0.1" data-port="80" data-lbl="Router">Router<span id="tPillRouterIp">192.168.0.1</span></button>
+        </div>
+
+        <div class="ping-hero">
+          <div>
+            <div><span id="vPingCur" class="ping-num">--</span><span class="ping-unit">ms</span></div>
+            <div id="vPingHost" class="ping-host">Cloudflare • 1.1.1.1:53</div>
+          </div>
+          <span id="pingQualityPill" class="pill soft-info">Ready</span>
+        </div>
+
+        <div class="grid3" style="margin-bottom:10px;">
+          <div class="tile"><div class="lbl">Avg</div><div id="vPingAvg" class="val c-info">-</div></div>
+          <div class="tile"><div class="lbl">Jitter</div><div id="vPingJit" class="val c-purp">-</div></div>
+          <div class="tile"><div class="lbl">Loss</div><div id="vPingLoss" class="val c-good">0%</div></div>
+        </div>
+
+        <div class="graph-box" style="margin-top:0;margin-bottom:12px;">
+          <div class="graph-top">
+            <span class="lg-item" style="font-size:11px;font-weight:700;color:#334155;"><i class="lg-dot" style="background:#10B981;"></i>Live Latency (ms)</span>
+            <span id="pingMinMax" class="graph-meta">Min - / Max -</span>
+          </div>
+          <svg id="svgPing" class="chart-svg" style="height:90px;" viewBox="0 0 320 90" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gradPingFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.02" />
+              </linearGradient>
+              <linearGradient id="gradPingLine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0EA5E9" />
+                <stop offset="100%" stop-color="#10B981" />
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="20" x2="320" y2="20" stroke="#CBD5E1" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="0" y1="50" x2="320" y2="50" stroke="#CBD5E1" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="0" y1="80" x2="320" y2="80" stroke="#CBD5E1" stroke-opacity="0.7" stroke-width="1" />
+            <path id="pPingArea" d="" fill="url(#gradPingFill)" />
+            <path id="pPingLine" d="" fill="none" stroke="url(#gradPingLine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle id="dotPing" cx="-10" cy="-10" r="4" fill="#10B981" stroke="#fff" stroke-width="1.8" />
+          </svg>
+        </div>
+
+        <div class="grid2">
+          <button id="btnPingToggle" class="btn green" type="button">Start Ping</button>
+          <button id="btnPingReset" class="btn soft" type="button">Reset</button>
+        </div>
+      </div>
+
+      <!-- SUB: SPEED TEST -->
+      <div id="paneDiagSpeed" class="hidden">
+        <div class="chips" id="stSizeChips" style="justify-content:center;margin-bottom:8px;">
+          <button class="chip" type="button" data-mb="5">5 MB (Quick)</button>
+          <button class="chip" type="button" data-mb="10" style="background:linear-gradient(135deg,#2563EB,#4F46E5);color:#fff;border-color:transparent;">10 MB (Standard)</button>
+          <button class="chip" type="button" data-mb="25">25 MB (Accurate)</button>
+        </div>
+
+        <div class="spd-gauge-wrap">
+          <svg class="spd-gauge-svg" viewBox="0 0 220 140">
+            <defs>
+              <linearGradient id="gradGauge" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0EA5E9" />
+                <stop offset="48%" stop-color="#6366F1" />
+                <stop offset="78%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#E11D48" />
+              </linearGradient>
+            </defs>
+            <path id="stGaugeTrack" d="M 24 122 A 86 86 0 1 1 196 122" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round" />
+            <path id="stGaugeFill" d="M 24 122 A 86 86 0 1 1 196 122" fill="none" stroke="url(#gradGauge)" stroke-width="14" stroke-linecap="round" stroke-dasharray="270" stroke-dashoffset="270" />
+          </svg>
+          <div class="spd-gauge-center">
+            <div id="vStMbps" class="spd-gauge-val">0.0</div>
+            <div class="spd-gauge-unit">Mbps</div>
+            <div id="vStSub" class="spd-gauge-sub">Tap Start to test download</div>
+          </div>
+        </div>
+
+        <div class="st-prog"><div id="stProgFill" class="st-prog-fill"></div></div>
+
+        <div class="grid3" style="margin-bottom:12px;">
+          <div class="tile"><div class="lbl">Ping</div><div id="vStPing" class="val c-good">-</div></div>
+          <div class="tile"><div class="lbl">Peak</div><div id="vStPeak" class="val c-purp">-</div></div>
+          <div class="tile"><div class="lbl">Used</div><div id="vStUsed" class="val c-info">-</div></div>
+        </div>
+
+        <button id="btnStToggle" class="btn" type="button">Start Speed Test</button>
+
+        <div id="stHistWrap" class="st-hist hidden">
+          <div class="st-hist-head">
+            <span>Recent Tests</span>
+            <button id="btnStHistClear" style="border:none;background:none;color:#E11D48;font-size:10.5px;font-weight:700;cursor:pointer;" type="button">Clear</button>
+          </div>
+          <div id="stHistList"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3987,6 +4245,346 @@
       document.getElementById('qrModal').classList.add('hidden');
     }
 
+    // ============ ANDROID BACK BUTTON HANDLER ============
+    window.__handleAndroidBack = function () {
+      var modals = document.querySelectorAll('.modal-bg');
+      for (var i = modals.length - 1; i >= 0; i--) {
+        if (!modals[i].classList.contains('hidden')) {
+          if (modals[i].id === 'diagModal') closeDiagModal();
+          else modals[i].classList.add('hidden');
+          return true;
+        }
+      }
+      if (state.loggedIn && state.activeTab !== 'Home') {
+        switchTab('Home');
+        return true;
+      }
+      return false;
+    };
+
+    // ============ NETWORK DIAGNOSTICS: PING MONITOR & SPEED TEST ============
+    var GAUGE_LEN = 270;
+    var pingState = {
+      running: false,
+      timer: null,
+      host: '1.1.1.1',
+      port: 53,
+      lbl: 'Cloudflare',
+      samples: [], // numeric RTT ms or null for loss
+      sent: 0,
+      lost: 0
+    };
+    var speedState = {
+      running: false,
+      sizeMb: 10,
+      testId: '',
+      pingMs: null,
+      hist: []
+    };
+    try {
+      var savedHist = localStorage.getItem('rw_speed_hist');
+      if (savedHist) speedState.hist = JSON.parse(savedHist) || [];
+    } catch (e) {}
+
+    function pingHostNative(host, port, timeoutMs, cb) {
+      if (window.AndroidBridge && window.AndroidBridge.pingHost) {
+        var id = 'p_' + (cbSeq++);
+        pendingCallbacks[id] = cb;
+        try { window.AndroidBridge.pingHost(String(host), port || 53, timeoutMs || 2500, id); }
+        catch (e) { delete pendingCallbacks[id]; cb({ ok: false, error: 'Bridge error' }); }
+      } else {
+        cb({ ok: false, error: 'Native app required' });
+      }
+    }
+
+    function openDiagModal(tab) {
+      var rIp = state.ip || '192.168.0.1';
+      var rPill = document.getElementById('tPillRouter');
+      var rSpan = document.getElementById('tPillRouterIp');
+      if (rPill) rPill.setAttribute('data-host', rIp);
+      if (rSpan) rSpan.textContent = rIp;
+      if (pingState.lbl === 'Router') pingState.host = rIp;
+      switchDiagSub(tab || 'Ping');
+      renderSpeedHistory();
+      document.getElementById('diagModal').classList.remove('hidden');
+    }
+
+    function closeDiagModal() {
+      stopPingMonitor();
+      if (speedState.running) stopSpeedTest();
+      document.getElementById('diagModal').classList.add('hidden');
+    }
+
+    function switchDiagSub(sub) {
+      var isSpeed = (sub === 'Speed');
+      document.getElementById('segDiagPing').classList.toggle('active', !isSpeed);
+      document.getElementById('segDiagSpeed').classList.toggle('active', isSpeed);
+      document.getElementById('paneDiagPing').classList.toggle('hidden', isSpeed);
+      document.getElementById('paneDiagSpeed').classList.toggle('hidden', isSpeed);
+      if (isSpeed) stopPingMonitor();
+    }
+
+    function renderPingGraph() {
+      var arr = pingState.samples;
+      var n = arr.length;
+      var lineEl = document.getElementById('pPingLine');
+      var areaEl = document.getElementById('pPingArea');
+      var dotEl = document.getElementById('dotPing');
+      if (!n) {
+        lineEl.setAttribute('d', '');
+        areaEl.setAttribute('d', '');
+        dotEl.setAttribute('cx', '-10');
+        dotEl.setAttribute('cy', '-10');
+        return;
+      }
+
+      var valid = arr.filter(function (v) { return v !== null; });
+      if (!valid.length) return;
+      var maxV = 60;
+      for (var i = 0; i < valid.length; i++) if (valid[i] * 1.25 > maxV) maxV = valid[i] * 1.25;
+
+      var W = 312, xStart = 4, yTop = 8, yBot = 80, H = yBot - yTop;
+      var maxPts = 24;
+      var step = W / (maxPts - 1);
+      var xOff = xStart + (maxPts - n) * step;
+      var pts = [];
+      for (var j = 0; j < n; j++) {
+        if (arr[j] === null) continue;
+        var x = xOff + j * step;
+        var y = yBot - Math.min(1, arr[j] / maxV) * H;
+        pts.push({ x: x, y: y, v: arr[j] });
+      }
+      if (!pts.length) return;
+      var dLine = buildSmoothPath(pts);
+      lineEl.setAttribute('d', dLine);
+      areaEl.setAttribute('d', dLine + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + yBot + ' L' + pts[0].x.toFixed(1) + ',' + yBot + ' Z');
+      var last = pts[pts.length - 1];
+      dotEl.setAttribute('cx', last.x.toFixed(1));
+      dotEl.setAttribute('cy', last.y.toFixed(1));
+      dotEl.setAttribute('fill', last.v < 50 ? '#10B981' : (last.v < 110 ? '#F59E0B' : '#EF4444'));
+    }
+
+    function updatePingStats(lastRtt, lostNow) {
+      var curEl = document.getElementById('vPingCur');
+      var qPill = document.getElementById('pingQualityPill');
+      if (lostNow) {
+        curEl.textContent = 'Loss';
+        qPill.textContent = 'Timeout';
+        qPill.className = 'pill soft-bad';
+      } else if (lastRtt !== null) {
+        curEl.textContent = lastRtt.toFixed(0);
+        if (lastRtt < 45) { qPill.textContent = 'Excellent'; qPill.className = 'pill soft-good'; }
+        else if (lastRtt < 85) { qPill.textContent = 'Good'; qPill.className = 'pill soft-info'; }
+        else if (lastRtt < 150) { qPill.textContent = 'Fair'; qPill.className = 'pill soft-warn'; }
+        else { qPill.textContent = 'High'; qPill.className = 'pill soft-bad'; }
+        var mini = document.getElementById('homePingMini');
+        if (mini) mini.textContent = lastRtt.toFixed(0) + ' ms • ' + pingState.lbl;
+        var sMini = document.getElementById('setPingMini');
+        if (sMini) sMini.textContent = 'সর্বশেষ: ' + lastRtt.toFixed(0) + ' ms';
+      }
+
+      var valid = pingState.samples.filter(function (v) { return v !== null; });
+      if (valid.length) {
+        var sum = 0, mn = valid[0], mx = valid[0], jitSum = 0;
+        for (var i = 0; i < valid.length; i++) {
+          sum += valid[i];
+          if (valid[i] < mn) mn = valid[i];
+          if (valid[i] > mx) mx = valid[i];
+          if (i > 0) jitSum += Math.abs(valid[i] - valid[i - 1]);
+        }
+        var avg = sum / valid.length;
+        var jit = valid.length > 1 ? (jitSum / (valid.length - 1)) : 0;
+        document.getElementById('vPingAvg').textContent = avg.toFixed(1) + ' ms';
+        document.getElementById('vPingJit').textContent = jit.toFixed(1) + ' ms';
+        document.getElementById('pingMinMax').textContent = 'Min ' + mn.toFixed(0) + ' / Max ' + mx.toFixed(0) + ' ms';
+      }
+      var lossPct = pingState.sent > 0 ? Math.round((pingState.lost / pingState.sent) * 100) : 0;
+      var lossEl = document.getElementById('vPingLoss');
+      lossEl.textContent = lossPct + '%';
+      lossEl.className = 'val ' + (lossPct === 0 ? 'c-good' : (lossPct < 15 ? 'c-warn' : 'c-bad'));
+      renderPingGraph();
+    }
+
+    function sendOnePing() {
+      if (!pingState.running) return;
+      var targetHost = pingState.host;
+      var targetPort = pingState.port;
+      pingState.sent++;
+      pingHostNative(targetHost, targetPort, 2500, function (res) {
+        if (!pingState.running || targetHost !== pingState.host) return;
+        if (res && res.ok && typeof res.rttMs === 'number') {
+          pingState.samples.push(res.rttMs);
+          if (pingState.samples.length > 24) pingState.samples.shift();
+          updatePingStats(res.rttMs, false);
+        } else {
+          pingState.lost++;
+          pingState.samples.push(null);
+          if (pingState.samples.length > 24) pingState.samples.shift();
+          updatePingStats(null, true);
+        }
+        if (pingState.running) {
+          pingState.timer = setTimeout(sendOnePing, 1000);
+        }
+      });
+    }
+
+    function startPingMonitor() {
+      stopPingMonitor();
+      pingState.running = true;
+      var btn = document.getElementById('btnPingToggle');
+      btn.textContent = 'Stop Ping';
+      btn.className = 'btn danger';
+      document.getElementById('vPingHost').textContent = pingState.lbl + ' • ' + pingState.host + ':' + pingState.port;
+      document.getElementById('pingQualityPill').textContent = 'Pinging...';
+      document.getElementById('pingQualityPill').className = 'pill soft-info';
+      sendOnePing();
+    }
+
+    function stopPingMonitor() {
+      pingState.running = false;
+      if (pingState.timer) { clearTimeout(pingState.timer); pingState.timer = null; }
+      var btn = document.getElementById('btnPingToggle');
+      if (btn) { btn.textContent = 'Start Ping'; btn.className = 'btn green'; }
+    }
+
+    function resetPingMonitor() {
+      pingState.samples = [];
+      pingState.sent = 0;
+      pingState.lost = 0;
+      document.getElementById('vPingCur').textContent = '--';
+      document.getElementById('vPingAvg').textContent = '-';
+      document.getElementById('vPingJit').textContent = '-';
+      document.getElementById('vPingLoss').textContent = '0%';
+      document.getElementById('vPingLoss').className = 'val c-good';
+      document.getElementById('pingMinMax').textContent = 'Min - / Max -';
+      document.getElementById('pingQualityPill').textContent = pingState.running ? 'Pinging...' : 'Ready';
+      document.getElementById('pingQualityPill').className = 'pill soft-info';
+      renderPingGraph();
+    }
+
+    // ---- SPEED TEST ----
+    function setGaugeMbps(mbps) {
+      var val = Math.max(0, Number(mbps) || 0);
+      document.getElementById('vStMbps').textContent = val >= 100 ? val.toFixed(0) : val.toFixed(1);
+      // Smooth non-linear scale: 0->0%, 10->28%, 25->52%, 50->74%, 100+->100%
+      var ratio = Math.min(1, Math.log10(1 + val / 8) / Math.log10(1 + 100 / 8));
+      var off = GAUGE_LEN * (1 - ratio);
+      document.getElementById('stGaugeFill').setAttribute('stroke-dashoffset', off.toFixed(1));
+    }
+
+    function renderSpeedHistory() {
+      var wrap = document.getElementById('stHistWrap');
+      var list = document.getElementById('stHistList');
+      if (!wrap || !list) return;
+      if (!speedState.hist.length) {
+        wrap.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      var last = speedState.hist[0];
+      var hMini = document.getElementById('homeSpeedMini');
+      if (hMini && last) hMini.textContent = last.mbps.toFixed(1) + ' Mbps';
+      var sMini = document.getElementById('setSpeedMini');
+      if (sMini && last) sMini.textContent = 'সর্বশেষ: ' + last.mbps.toFixed(1) + ' Mbps';
+
+      var html = '';
+      for (var i = 0; i < speedState.hist.length; i++) {
+        var it = speedState.hist[i];
+        html += '<div class="st-hist-row">' +
+          '<span style="color:var(--muted);font-weight:600;">' + escapeHtml(it.time) + ' • ' + it.sizeMb + 'MB</span>' +
+          '<span><b class="c-info">' + Number(it.mbps).toFixed(1) + ' Mbps</b>' +
+          (it.ping !== null && it.ping !== undefined ? (' <span style="color:var(--muted);">(' + Math.round(it.ping) + ' ms)</span>') : '') +
+          '</span></div>';
+      }
+      list.innerHTML = html;
+      wrap.classList.remove('hidden');
+    }
+
+    function resetSpeedBtnUI() {
+      speedState.running = false;
+      var btn = document.getElementById('btnStToggle');
+      if (btn) { btn.textContent = 'Start Speed Test'; btn.className = 'btn'; btn.disabled = false; }
+    }
+
+    window.__onSpeedTestEvent = function (testId, rawJson) {
+      if (testId !== speedState.testId) return;
+      var ev;
+      try { ev = JSON.parse(rawJson); } catch (e) { return; }
+      if (ev.type === 'progress') {
+        setGaugeMbps(ev.mbps);
+        document.getElementById('vStSub').textContent = (ev.mbps / 8).toFixed(2) + ' MB/s • Testing...';
+        document.getElementById('vStPeak').textContent = Number(ev.peakMbps || 0).toFixed(1) + ' M';
+        document.getElementById('vStUsed').textContent = formatBytes(ev.totalBytes || 0);
+        document.getElementById('stProgFill').style.width = Math.round((ev.progress || 0) * 100) + '%';
+      } else if (ev.type === 'done') {
+        setGaugeMbps(ev.mbps);
+        document.getElementById('vStSub').textContent = Number(ev.mbPerSec || 0).toFixed(2) + ' MB/s • Done in ' + (ev.elapsedMs / 1000).toFixed(1) + 's';
+        document.getElementById('vStPeak').textContent = Number(ev.peakMbps || 0).toFixed(1) + ' M';
+        document.getElementById('vStUsed').textContent = formatBytes(ev.totalBytes || 0);
+        document.getElementById('stProgFill').style.width = '100%';
+        resetSpeedBtnUI();
+        var now = new Date();
+        var tStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        speedState.hist.unshift({ mbps: Number(ev.mbps || 0), peak: Number(ev.peakMbps || 0), ping: speedState.pingMs, sizeMb: speedState.sizeMb, time: tStr });
+        if (speedState.hist.length > 6) speedState.hist.length = 6;
+        try { localStorage.setItem('rw_speed_hist', JSON.stringify(speedState.hist)); } catch (e) {}
+        renderSpeedHistory();
+        toast('Speed test done: ' + Number(ev.mbps || 0).toFixed(1) + ' Mbps');
+      } else if (ev.type === 'cancelled') {
+        document.getElementById('vStSub').textContent = 'Cancelled';
+        resetSpeedBtnUI();
+      } else if (ev.type === 'error') {
+        document.getElementById('vStSub').textContent = 'Error: ' + (ev.error || 'Failed');
+        resetSpeedBtnUI();
+        toast('Speed test failed');
+      }
+    };
+
+    function startSpeedTest() {
+      if (!(window.AndroidBridge && window.AndroidBridge.runSpeedTest)) {
+        toast('Speed test requires the Android app');
+        return;
+      }
+      stopPingMonitor();
+      speedState.running = true;
+      speedState.pingMs = null;
+      var myId = 'st_' + Date.now();
+      speedState.testId = myId;
+
+      var btn = document.getElementById('btnStToggle');
+      btn.textContent = 'Stop Test';
+      btn.className = 'btn danger';
+      setGaugeMbps(0);
+      document.getElementById('vStPing').textContent = '...';
+      document.getElementById('vStPeak').textContent = '-';
+      document.getElementById('vStUsed').textContent = '0 B';
+      document.getElementById('stProgFill').style.width = '4%';
+      document.getElementById('vStSub').textContent = 'Checking latency...';
+
+      pingHostNative('1.1.1.1', 53, 2500, function (pRes) {
+        if (!speedState.running || speedState.testId !== myId) return;
+        if (pRes && pRes.ok && typeof pRes.rttMs === 'number') {
+          speedState.pingMs = pRes.rttMs;
+          document.getElementById('vStPing').textContent = Math.round(pRes.rttMs) + ' ms';
+        } else {
+          document.getElementById('vStPing').textContent = 'Timeout';
+        }
+        document.getElementById('vStSub').textContent = 'Connecting to test server...';
+        var maxBytes = speedState.sizeMb * 1024 * 1024;
+        var url = 'https://speed.cloudflare.com/__down?bytes=' + maxBytes;
+        window.AndroidBridge.runSpeedTest(url, maxBytes, 15000, myId);
+      });
+    }
+
+    function stopSpeedTest() {
+      speedState.running = false;
+      speedState.testId = '';
+      if (window.AndroidBridge && window.AndroidBridge.cancelSpeedTest) {
+        try { window.AndroidBridge.cancelSpeedTest(); } catch (e) {}
+      }
+      resetSpeedBtnUI();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('btnLogin').addEventListener('click', function () { doLogin(false); });
       document.getElementById('eyeLogin').addEventListener('click', function () { toggleEye('inpPass', 'eyeLogin'); });
@@ -4162,6 +4760,65 @@
       document.getElementById('btnNbScan').addEventListener('click', scanNeighborTowers);
       document.getElementById('btnReboot').addEventListener('click', rebootRouter);
       document.getElementById('btnLogout').addEventListener('click', doLogout);
+
+      // Diagnostics: Ping Monitor & Speed Test
+      document.getElementById('btnHomePing').addEventListener('click', function () { openDiagModal('Ping'); });
+      document.getElementById('btnHomeSpeed').addEventListener('click', function () { openDiagModal('Speed'); });
+      document.getElementById('btnOpenPing').addEventListener('click', function () { openDiagModal('Ping'); });
+      document.getElementById('btnOpenSpeed').addEventListener('click', function () { openDiagModal('Speed'); });
+      document.getElementById('btnDiagClose').addEventListener('click', closeDiagModal);
+      document.getElementById('diagModal').addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'diagModal') closeDiagModal();
+      });
+      document.getElementById('segDiagPing').addEventListener('click', function () { switchDiagSub('Ping'); });
+      document.getElementById('segDiagSpeed').addEventListener('click', function () { switchDiagSub('Speed'); });
+      document.getElementById('pingTargets').addEventListener('click', function (e) {
+        var raw = e.target;
+        if (!raw || !raw.closest) return;
+        var pill = raw.closest('.t-pill');
+        if (!pill) return;
+        var all = document.querySelectorAll('#pingTargets .t-pill');
+        for (var i = 0; i < all.length; i++) all[i].classList.remove('sel');
+        pill.classList.add('sel');
+        pingState.host = pill.getAttribute('data-host') || '1.1.1.1';
+        pingState.port = parseInt(pill.getAttribute('data-port'), 10) || 53;
+        pingState.lbl = pill.getAttribute('data-lbl') || pingState.host;
+        document.getElementById('vPingHost').textContent = pingState.lbl + ' • ' + pingState.host + ':' + pingState.port;
+        resetPingMonitor();
+        if (pingState.running) startPingMonitor();
+      });
+      document.getElementById('btnPingToggle').addEventListener('click', function () {
+        if (pingState.running) stopPingMonitor();
+        else startPingMonitor();
+      });
+      document.getElementById('btnPingReset').addEventListener('click', resetPingMonitor);
+      document.getElementById('stSizeChips').addEventListener('click', function (e) {
+        var raw = e.target;
+        if (!raw || !raw.closest) return;
+        var chip = raw.closest('.chip');
+        if (!chip || speedState.running) return;
+        var mb = parseInt(chip.getAttribute('data-mb'), 10) || 10;
+        speedState.sizeMb = mb;
+        var all = document.querySelectorAll('#stSizeChips .chip');
+        for (var i = 0; i < all.length; i++) {
+          var active = (all[i] === chip);
+          all[i].style.background = active ? 'linear-gradient(135deg,#2563EB,#4F46E5)' : '';
+          all[i].style.color = active ? '#fff' : '';
+          all[i].style.borderColor = active ? 'transparent' : '';
+        }
+      });
+      document.getElementById('btnStToggle').addEventListener('click', function () {
+        if (speedState.running) stopSpeedTest();
+        else startSpeedTest();
+      });
+      document.getElementById('btnStHistClear').addEventListener('click', function () {
+        speedState.hist = [];
+        try { localStorage.removeItem('rw_speed_hist'); } catch (e) {}
+        document.getElementById('homeSpeedMini').textContent = 'দ্রুত স্পিড চেক';
+        document.getElementById('setSpeedMini').textContent = '5 / 10 / 25 MB টেস্ট';
+        renderSpeedHistory();
+      });
+      renderSpeedHistory();
 
       // Bottom Nav
       document.getElementById('navHome').addEventListener('click', function () { switchTab('Home'); });
