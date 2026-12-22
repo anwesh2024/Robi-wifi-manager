@@ -19,7 +19,6 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -101,14 +100,16 @@ public class MainActivity extends Activity {
                 public void run() {
                     JSONObject result = new JSONObject();
                     HttpURLConnection conn = null;
+                    boolean okRead = false;
                     try {
                         URL url = new URL(urlStr);
                         conn = (HttpURLConnection) url.openConnection();
                         conn.setRequestMethod("POST");
-                        conn.setConnectTimeout(8000);
-                        conn.setReadTimeout(8000);
+                        conn.setConnectTimeout(3500);
+                        conn.setReadTimeout(4500);
                         conn.setDoOutput(true);
                         conn.setUseCaches(false);
+                        conn.setRequestProperty("Connection", "keep-alive");
                         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
                         conn.setRequestProperty("Accept", "text/plain, application/json, */*");
                         conn.setRequestProperty("Referer", url.getProtocol() + "://" + url.getHost() + "/");
@@ -122,14 +123,16 @@ public class MainActivity extends Activity {
 
                         int code = conn.getResponseCode();
                         InputStream is = (code >= 200 && code < 400) ? conn.getInputStream() : conn.getErrorStream();
-                        StringBuilder sb = new StringBuilder();
+                        StringBuilder sb = new StringBuilder(512);
                         if (is != null) {
-                            try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
-                                String line;
-                                while ((line = br.readLine()) != null) {
-                                    sb.append(line);
+                            char[] cbuf = new char[2048];
+                            try (InputStreamReader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
+                                int rLen;
+                                while ((rLen = reader.read(cbuf)) != -1) {
+                                    sb.append(cbuf, 0, rLen);
                                 }
                             }
+                            okRead = true;
                         }
 
                         result.put("ok", code >= 200 && code < 400);
@@ -143,19 +146,13 @@ public class MainActivity extends Activity {
                         } catch (Exception ignored) {
                         }
                     } finally {
-                        if (conn != null) {
+                        // Only disconnect on failure so Android can reuse the keep-alive TCP socket
+                        if (conn != null && !okRead) {
                             conn.disconnect();
                         }
                     }
 
-                    final String cbJson = JSONObject.quote(callbackId);
-                    final String resJson = JSONObject.quote(result.toString());
-                    webView.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            webView.evaluateJavascript("window.__onNativeResponse(" + cbJson + "," + resJson + ");", null);
-                        }
-                    });
+                    postNativeResponse(callbackId, result.toString());
                 }
             });
         }
