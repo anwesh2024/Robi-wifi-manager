@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RobiWiFi Manager v2.2</title>
+  <title>RobiWiFi Manager v2.3</title>
   <style>
     :root {
       --bg: #F1F5FB;
@@ -1466,7 +1466,7 @@
       loadSpeedRules();
       loadSms();
 
-      state.pollTimer = setInterval(refreshFast, 1750);
+      state.pollTimer = setInterval(refreshFast, 1000);
       state.slowTimer = setInterval(refreshSlow, 10000);
       state.keepAliveTimer = setInterval(function () {
         apiCall({ cmd: 233, method: 'GET' }, null, null);
@@ -1500,9 +1500,13 @@
       }
     }
 
+    var fastInFlight = false;
     function refreshFast() {
       if (state.activeTab === 'Home') {
+        if (fastInFlight) return;
+        fastInFlight = true;
         apiCall({ cmd: 133 }, function (rtr) {
+          fastInFlight = false;
           if (rtr.message === 'NO_AUTH' || rtr.message === 'LOGIN_TIMEOUT') {
             if (state.pass) doLogin(true);
             return;
@@ -1511,6 +1515,7 @@
           pushGraphSample(rtr);
           renderDashboard();
         }, function () {
+          fastInFlight = false;
           document.getElementById('statusDot').classList.remove('online');
           document.getElementById('netPill').textContent = 'অফলাইন';
           document.getElementById('netPill').className = 'pill bad';
