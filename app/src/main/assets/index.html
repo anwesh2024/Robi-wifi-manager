@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RobiWiFi Manager v1.3</title>
+  <title>RobiWiFi Manager v1.4</title>
   <style>
     :root {
       --bg: #0B1120;
@@ -75,6 +75,20 @@
     .sig-bars i:nth-child(3) { height: 14px; }
     .sig-bars i:nth-child(4) { height: 18px; }
     .sig-bars i:nth-child(5) { height: 22px; }
+    .band-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px; padding: 9px 11px; margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .band-banner .b-lbl { font-size: 10px; color: var(--muted); }
+    .band-banner .b-val { font-size: 13px; font-weight: 700; color: #7DD3FC; margin-top: 2px; }
+    .band-banner .b-go {
+      font-size: 11px; font-weight: 700; color: var(--accent2);
+      background: var(--card2); border: 1px solid var(--border);
+      padding: 4px 8px; border-radius: 8px; white-space: nowrap;
+    }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .badge {
       font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
@@ -147,6 +161,28 @@
       background: var(--card2); border: 1px solid var(--border); color: var(--accent2);
       font-size: 11px; font-weight: 700; padding: 6px 9px; border-radius: 8px; cursor: pointer;
     }
+    .band-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0;
+    }
+    .band-btn {
+      background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 10px; padding: 9px 8px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .band-btn .bn { font-size: 13px; font-weight: 700; color: var(--text); display: block; }
+    .band-btn .bm { font-size: 10px; color: var(--muted); display: block; margin-top: 1px; }
+    .band-btn .bk {
+      width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+      color: transparent; flex-shrink: 0;
+    }
+    .band-btn.sel {
+      border-color: var(--accent2); background: rgba(56, 189, 248, 0.14);
+    }
+    .band-btn.sel .bn { color: #7DD3FC; }
+    .band-btn.sel .bk {
+      background: var(--accent2); border-color: var(--accent2); color: #0B1120;
+    }
     .modal-bg {
       position: fixed; inset: 0; z-index: 100;
       background: rgba(0, 0, 0, 0.72);
@@ -206,7 +242,7 @@
   <!-- LOGIN VIEW -->
   <div id="loginView" class="wrap">
     <div class="card">
-      <div class="card-title"><span>রাউটার লগইন</span><span class="info">v1.3</span></div>
+      <div class="card-title"><span>রাউটার লগইন</span><span class="info">v1.4</span></div>
       <div id="loginMsg" class="msg err hidden"></div>
       <input id="inpIp" type="text" placeholder="Router IP (যেমন: 192.168.0.1)" value="192.168.0.1" />
       <input id="inpUser" type="text" placeholder="Username" value="admin" />
@@ -246,7 +282,7 @@
           <div class="stat">
             <div class="lbl">↓ লাইভ ডাউনলোড</div>
             <div id="vDlSpeed" class="val big good">0 KB/s</div>
-            <div id="vBand" class="sub">Band: -</div>
+            <div id="vBandMini" class="sub">Band: -</div>
           </div>
           <div class="stat">
             <div class="lbl">↑ লাইভ আপলোড</div>
@@ -254,6 +290,16 @@
             <div id="vUsersMini" class="sub">ইউজার: - জন</div>
           </div>
         </div>
+
+        <!-- PROMINENT ACTIVE LTE BAND BANNER -->
+        <div id="bandBanner" class="band-banner">
+          <div>
+            <div class="b-lbl">বর্তমান অ্যাক্টিভ LTE ব্যান্ড (ফ্রিকোয়েন্সি)</div>
+            <div id="vBandFull" class="b-val">লোড হচ্ছে...</div>
+          </div>
+          <span class="b-go">ব্যান্ড লক →</span>
+        </div>
+
         <div class="grid2">
           <div class="stat">
             <div class="lbl">সেশন মোট ডেটা</div>
@@ -409,8 +455,38 @@
       </div>
     </section>
 
-    <!-- TAB 5: TOOLS (PARENTAL CONTROL + MAC FILTER + SPEED RULES + SCANNER) -->
+    <!-- TAB 5: TOOLS (LTE BAND LOCK + PARENTAL CONTROL + MAC FILTER + SPEED RULES + SCANNER) -->
     <section id="tabTools" class="hidden">
+
+      <!-- LTE BAND LOCK CARD (cmd: 161) -->
+      <div id="bandLockCard" class="card">
+        <div class="card-title">
+          <span>LTE ব্যান্ড লক (cmd: 161)</span>
+          <button id="btnBandRefresh" class="btn sec sm" type="button">রিফ্রেশ</button>
+        </div>
+        <div id="bandMsg" class="msg warn hidden"></div>
+        <div class="stat" style="margin-bottom:9px;">
+          <div class="row">
+            <div>
+              <div class="lbl">ব্যান্ড লক স্ট্যাটাস</div>
+              <div id="bandLockStat" class="val" style="font-size:13px;">লোড হচ্ছে...</div>
+            </div>
+            <span id="bandActivePill" class="pill">-</span>
+          </div>
+        </div>
+
+        <div id="bandQuickWrap" class="chips hidden"></div>
+        <div id="bandGrid" class="band-grid"></div>
+
+        <div class="grid2" style="margin-top:8px;">
+          <button id="btnBandSave" class="btn blue" type="button">ব্যান্ড লক করুন</button>
+          <button id="btnBandAuto" class="btn green" type="button">অটো (সব ব্যান্ড)</button>
+        </div>
+        <div class="sub" style="margin-top:7px;font-size:11px;color:var(--muted);line-height:1.4;">
+          টিপ: ভুল ব্যান্ড লক করলে নেট চলে যেতে পারে (Wi-Fi চালু থাকবে)। সেক্ষেত্রে শুধু <b>অটো (সব ব্যান্ড)</b> বাটনে চাপলেই আবার আগের মতো ঠিক হয়ে যাবে।
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>প্যারেন্টাল কন্ট্রোল মাস্টার সুইচ (cmd: 391)</span>
@@ -465,7 +541,7 @@
           <button id="btnScan" class="btn blue" type="button">API স্ক্যান করুন</button>
           <button id="btnCopyScan" class="btn sec" type="button">JSON কপি করুন</button>
         </div>
-        <pre id="scanOut" class="json-box">প্রয়োজনে Wi-Fi/Filter/Parental API চেক করতে স্ক্যান করুন।</pre>
+        <pre id="scanOut" class="json-box">প্রয়োজনে Band Lock / Wi-Fi / Filter API চেক করতে স্ক্যান করুন।</pre>
       </div>
     </section>
   </div>
@@ -524,6 +600,39 @@
       logMsg('JS ERROR: ' + msg + ' (L' + line + ')');
     };
 
+    var LTE_BAND_MHZ = {
+      1: '2100 MHz',
+      2: '1900 MHz',
+      3: '1800 MHz',
+      4: '1700 MHz',
+      5: '850 MHz',
+      7: '2600 MHz',
+      8: '900 MHz',
+      20: '800 MHz',
+      28: '700 MHz',
+      34: '2000 MHz',
+      38: '2600 MHz',
+      39: '1900 MHz',
+      40: '2300 MHz',
+      41: '2600 MHz',
+      42: '3500 MHz',
+      43: '3700 MHz'
+    };
+
+    var HEX_TO_BIN = {
+      '0': '0000', '1': '0001', '2': '0010', '3': '0011',
+      '4': '0100', '5': '0101', '6': '0110', '7': '0111',
+      '8': '1000', '9': '1001', 'a': '1010', 'b': '1011',
+      'c': '1100', 'd': '1101', 'e': '1110', 'f': '1111'
+    };
+
+    var BIN_TO_HEX = {
+      '0000': '0', '0001': '1', '0010': '2', '0011': '3',
+      '0100': '4', '0101': '5', '0110': '6', '0111': '7',
+      '1000': '8', '1001': '9', '1010': 'a', '1011': 'b',
+      '1100': 'c', '1101': 'd', '1110': 'e', '1111': 'f'
+    };
+
     var state = {
       ip: '192.168.0.1',
       user: 'admin',
@@ -543,7 +652,13 @@
       wifi24Raw: null,
       wifi5Raw: null,
       modalMac: '',
-      modalName: ''
+      modalName: '',
+      bandLoaded: false,
+      band3gRadio: false,
+      band4gRadio: false,
+      lock3gBits: [],
+      support4gBands: [],
+      lock4gBits: []
     };
 
     try {
@@ -665,13 +780,27 @@
       return Math.round(n) + ' B/s';
     }
 
-    // Format integer Mbps into human KB/s or MB/s (1 Mbps = 125 KB/s = 0.125 MB/s)
     function mbpsToByteLabel(mbpsVal) {
       var m = parseFloat(mbpsVal);
       if (isNaN(m) || m <= 0) return '0 KB/s';
       var kb = m * 125;
       if (kb >= 1000) return (m / 8).toFixed(2) + ' MB/s';
       return Math.round(kb) + ' KB/s';
+    }
+
+    function formatBandMHz(bandStr) {
+      if (!bandStr) return 'পাওয়া যায়নি';
+      var parts = String(bandStr).split(/[^0-9]+/);
+      var out = [];
+      for (var i = 0; i < parts.length; i++) {
+        if (!parts[i]) continue;
+        var num = parseInt(parts[i], 10);
+        if (isNaN(num) || num <= 0) continue;
+        var mhz = LTE_BAND_MHZ[num];
+        out.push(mhz ? ('B' + num + ' (' + mhz.replace(' MHz', '') + ')') : ('B' + num));
+      }
+      if (!out.length) return String(bandStr);
+      return out.join(' + ') + ' MHz';
     }
 
     function routerSpeedToMBs(speedStr) {
@@ -740,6 +869,40 @@
       el.className = 'badge ' + (isOn ? 'on' : 'off');
     }
 
+    // ============ HEX BITMASK HELPERS (EXACT lockBand.js LOGIC) ============
+    function createZeroBits(len) {
+      var arr = [];
+      for (var i = 0; i < len; i++) arr.push('0');
+      return arr;
+    }
+
+    function parseHexToLsbBits(hexStr) {
+      if (!hexStr) return [];
+      var s = String(hexStr).trim().toLowerCase();
+      if (s.indexOf('0x') === 0) s = s.substring(2);
+      var binMsb = '';
+      for (var i = 0; i < s.length; i++) {
+        binMsb += (HEX_TO_BIN[s.charAt(i)] || '0000');
+      }
+      return binMsb.split('').reverse();
+    }
+
+    function lsbBitsToHex(bitsArr) {
+      if (!bitsArr || !bitsArr.length) return '';
+      var binMsb = bitsArr.join('').split('').reverse().join('').replace(/^0+/, '');
+      if (!binMsb) return '';
+      var rem = binMsb.length % 4;
+      if (rem !== 0) {
+        binMsb = '0000'.substring(0, 4 - rem) + binMsb;
+      }
+      var hex = '';
+      for (var i = 0; i < binMsb.length; i += 4) {
+        hex += (BIN_TO_HEX[binMsb.substring(i, i + 4)] || '0');
+      }
+      return hex;
+    }
+
+    // ============ PUBLIC STATUS & LOGIN ============
     function fetchPublicStatus() {
       state.ip = document.getElementById('inpIp').value.trim() || '192.168.0.1';
       document.getElementById('subTitle').textContent = 'ZLT S50 UPS50A • ' + state.ip;
@@ -836,6 +999,7 @@
       stopPolling();
       refreshFast();
       refreshSlow();
+      loadBandLock();
       loadParentControl();
       loadMacFilter();
       loadSpeedRules();
@@ -877,6 +1041,11 @@
       } else if (state.activeTab === 'Devices') {
         apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; renderDevices(); }, null);
         apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; renderDevices(); }, null);
+      } else if (state.activeTab === 'Tools') {
+        apiCall({ cmd: 133 }, function (rtr) {
+          cache.rtr = rtr;
+          document.getElementById('bandActivePill').textContent = rtr.currentband ? ('চলছে: B' + String(rtr.currentband).replace(/-/g, '+B')) : '-';
+        }, null);
       }
     }
 
@@ -918,7 +1087,9 @@
 
       document.getElementById('vDlSpeed').textContent = routerSpeedToMBs(rtr.dlSpeed);
       document.getElementById('vUlSpeed').textContent = routerSpeedToMBs(rtr.ulSpeed);
-      document.getElementById('vBand').textContent = 'Band: ' + (rtr.currentband || '-');
+      document.getElementById('vBandMini').textContent = 'Band: ' + (rtr.currentband || '-');
+      document.getElementById('vBandFull').textContent = formatBandMHz(rtr.currentband);
+      document.getElementById('bandActivePill').textContent = rtr.currentband ? ('চলছে: B' + String(rtr.currentband).replace(/-/g, '+B')) : '-';
 
       if (flow.rxBytes !== undefined) {
         var rxB = Number(flow.rxBytes) || 0;
@@ -983,6 +1154,189 @@
       setBadge('b24g', '2.4G: ' + (w24 ? 'ON' : 'OFF'), w24);
       setBadge('b5g', '5G: ' + (w5 ? 'ON' : 'OFF'), w5);
       setBadge('bData', 'Data: ' + (sys.data_switch == '1' ? 'ON' : 'OFF'), sys.data_switch == '1');
+    }
+
+    // ============ LTE BAND LOCK (cmd: 161, EXACT lockBand.js PROTOCOL) ============
+    function showBandMsg(text, type) {
+      var el = document.getElementById('bandMsg');
+      if (!text) { el.classList.add('hidden'); return; }
+      el.textContent = text;
+      el.className = 'msg ' + (type || 'warn');
+      el.classList.remove('hidden');
+    }
+
+    function loadBandLock() {
+      showBandMsg('', 'warn');
+      apiCall({ cmd: 161, method: 'GET' }, function (data) {
+        if (!data || data.success === false || (!data.all_band_4g && data.band_4g_switch === undefined)) {
+          state.bandLoaded = false;
+          document.getElementById('bandLockStat').textContent = 'অ্যাক্সেস নেই বা সাপোর্ট করেনি';
+          document.getElementById('bandLockStat').className = 'val warn';
+          showBandMsg('রাউটার থেকে ব্যান্ড ডেটা আসেনি (' + (data && data.message ? data.message : 'Admin লেভেল সীমাবদ্ধ হতে পারে') + ')। নিচের API স্ক্যানার থেকে LOCK_BAND_161 চেক করুন।', 'err');
+          document.getElementById('bandGrid').innerHTML = '';
+          document.getElementById('bandQuickWrap').classList.add('hidden');
+          return;
+        }
+
+        state.bandLoaded = true;
+        state.band3gRadio = (String(data.band_3g_switch) === '1');
+        state.band4gRadio = (String(data.band_4g_switch) === '1');
+
+        // Preserve existing 3G lock mask untouched
+        state.lock3gBits = createZeroBits(128);
+        if (data.band_3g_mask) {
+          var l3 = parseHexToLsbBits(data.band_3g_mask);
+          for (var a = 0; a < l3.length && a < 128; a++) {
+            if (l3[a] === '1') state.lock3gBits[a] = '1';
+          }
+        }
+
+        // Parse 4G supported bands & current 4G lock mask
+        var sup4Bits = parseHexToLsbBits(data.all_band_4g || '');
+        var supList = [];
+        for (var i = 0; i < sup4Bits.length; i++) {
+          if (sup4Bits[i] === '1') supList.push(i + 1);
+        }
+        state.support4gBands = supList;
+
+        state.lock4gBits = createZeroBits(128);
+        if (data.band_4g_mask) {
+          var l4 = parseHexToLsbBits(data.band_4g_mask);
+          for (var b = 0; b < l4.length && b < 128; b++) {
+            if (l4[b] === '1') state.lock4gBits[b] = '1';
+          }
+        }
+
+        renderBandLockUI();
+      }, function (err) {
+        state.bandLoaded = false;
+        document.getElementById('bandLockStat').textContent = 'লোড ব্যর্থ';
+        showBandMsg('ব্যান্ড লক লোড ব্যর্থ: ' + err, 'err');
+      });
+    }
+
+    function getSelected4gBands() {
+      var arr = [];
+      for (var i = 0; i < state.support4gBands.length; i++) {
+        var bNum = state.support4gBands[i];
+        if (state.lock4gBits[bNum - 1] === '1') arr.push(bNum);
+      }
+      return arr;
+    }
+
+    function hasBandSupport(bNum) {
+      for (var i = 0; i < state.support4gBands.length; i++) {
+        if (state.support4gBands[i] === bNum) return true;
+      }
+      return false;
+    }
+
+    function renderBandLockUI() {
+      var statEl = document.getElementById('bandLockStat');
+      var selBands = getSelected4gBands();
+
+      if (state.band4gRadio && selBands.length > 0) {
+        var names = [];
+        for (var x = 0; x < selBands.length; x++) names.push('B' + selBands[x]);
+        statEl.textContent = 'লক চালু: ' + names.join(' + ');
+        statEl.className = 'val info';
+      } else {
+        statEl.textContent = 'অটো মোড (সব সাপোর্টেড ব্যান্ড চালু)';
+        statEl.className = 'val good';
+      }
+
+      // Quick preset combos (only show those supported by hardware)
+      var presets = [
+        { label: 'B1 + B41 (2100+2600)', bands: [1, 41] },
+        { label: 'B3 + B41 (1800+2600)', bands: [3, 41] },
+        { label: 'শুধু B41 (2600)', bands: [41] },
+        { label: 'শুধু B1 (2100)', bands: [1] },
+        { label: 'শুধু B3 (1800)', bands: [3] }
+      ];
+      var qHtml = '';
+      for (var p = 0; p < presets.length; p++) {
+        var ok = true;
+        for (var q = 0; q < presets[p].bands.length; q++) {
+          if (!hasBandSupport(presets[p].bands[q])) { ok = false; break; }
+        }
+        if (ok) {
+          qHtml += '<button class="chip band-preset" type="button" data-bands="' + presets[p].bands.join(',') + '">' + escapeHtml(presets[p].label) + '</button>';
+        }
+      }
+      var qWrap = document.getElementById('bandQuickWrap');
+      if (qHtml) {
+        qWrap.innerHTML = qHtml;
+        qWrap.classList.remove('hidden');
+      } else {
+        qWrap.classList.add('hidden');
+      }
+
+      // Render supported 4G band grid
+      var gHtml = '';
+      for (var i = 0; i < state.support4gBands.length; i++) {
+        var bNum = state.support4gBands[i];
+        var isSel = (state.lock4gBits[bNum - 1] === '1');
+        var mhz = LTE_BAND_MHZ[bNum] || 'LTE Band';
+        gHtml += '<button class="band-btn ' + (isSel ? 'sel' : '') + '" type="button" data-band="' + bNum + '">' +
+          '<div><span class="bn">Band ' + bNum + '</span><span class="bm">' + escapeHtml(mhz) + '</span></div>' +
+          '<span class="bk">✓</span>' +
+        '</button>';
+      }
+      document.getElementById('bandGrid').innerHTML = gHtml || '<div class="stat">কোনো 4G ব্যান্ড পাওয়া যায়নি।</div>';
+    }
+
+    function saveBandLock(enable4gLock) {
+      if (!state.bandLoaded) {
+        toast('আগে ব্যান্ড লিস্ট লোড করুন!');
+        return;
+      }
+      var lock4gHex = lsbBitsToHex(state.lock4gBits);
+      var lock3gHex = lsbBitsToHex(state.lock3gBits);
+
+      if (enable4gLock && !lock4gHex) {
+        toast('কমপক্ষে একটি 4G ব্যান্ড সিলেক্ট করুন!');
+        return;
+      }
+
+      var confirmMsg = enable4gLock
+        ? ('সিলেক্ট করা ব্যান্ড (' + getSelected4gBands().map(function (b) { return 'B' + b; }).join(' + ') + ') লক করবেন? নেটওয়ার্ক ৫–১৫ সেকেন্ডের জন্য রিকানেক্ট হবে।')
+        : 'ব্যান্ড লক বন্ধ করে অটো মোডে (সব ব্যান্ড) ফিরিয়ে নেবেন?';
+      if (!confirm(confirmMsg)) return;
+
+      var btnSave = document.getElementById('btnBandSave');
+      var btnAuto = document.getElementById('btnBandAuto');
+      btnSave.disabled = true;
+      btnAuto.disabled = true;
+      showBandMsg('রাউটারে ব্যান্ড সেটিংস পাঠানো হচ্ছে...', 'warn');
+
+      apiCall({
+        cmd: 161,
+        method: 'POST',
+        band3gRadio: state.band3gRadio ? '1' : '0',
+        band4gRadio: enable4gLock ? '1' : '0',
+        lock3gBand: lock3gHex,
+        lock4gBand: lock4gHex
+      }, function (res) {
+        btnSave.disabled = false;
+        btnAuto.disabled = false;
+        if (res && (String(res.message) === '0' || res.success === true)) {
+          showBandMsg(enable4gLock ? 'ব্যান্ড লক সফল হয়েছে! ৫–১০ সেকেন্ডে নতুন ব্যান্ডে কানেক্ট হবে।' : 'অটো মোড চালু হয়েছে! রাউটার সেরা ব্যান্ডে কানেক্ট হচ্ছে।', 'ok');
+          toast(enable4gLock ? 'ব্যান্ড লক সেভ হয়েছে!' : 'অটো ব্যান্ড চালু হয়েছে!');
+          setTimeout(function () {
+            loadBandLock();
+            refreshFast();
+          }, 2500);
+        } else {
+          showBandMsg('রাউটার এই পরিবর্তন গ্রহণ করেনি (' + (res && res.message ? res.message : 'Permission Denied / Error') + ')।', 'err');
+          toast('ব্যান্ড লক ব্যর্থ হয়েছে!');
+          loadBandLock();
+        }
+      }, function (err) {
+        btnSave.disabled = false;
+        btnAuto.disabled = false;
+        showBandMsg('ত্রুটি: ' + err, 'err');
+        toast('ত্রুটি: ' + err);
+      });
     }
 
     // ============ PARENTAL CONTROL MASTER SWITCH (cmd: 391) ============
@@ -1055,6 +1409,7 @@
       });
     }
 
+    // ============ USERS, MAC FILTER & SPEED LIMIT ============
     function findMacRuleIndex(mac) {
       var m = String(mac || '').toUpperCase();
       for (var i = 0; i < state.macRules.length; i++) {
@@ -1180,7 +1535,6 @@
       apiCall({ cmd: 225 }, function (res) { devState.w5 = res.wlan5g_wifi_info || []; renderDevices(); }, null);
     }
 
-    // ============ MAC FILTER (ONE-TAP BLOCK / UNBLOCK) ============
     function loadMacFilter() {
       apiCall({ cmd: 30, method: 'GET' }, function (pol) {
         if (pol && pol.datas && pol.datas.length >= 2) {
@@ -1327,7 +1681,6 @@
       box.innerHTML = html;
     }
 
-    // ============ PARENTAL SPEED LIMIT (cmd: 382, BGD767 MAC + DL/UL in Mbps) ============
     function loadSpeedRules() {
       apiCall({ cmd: 382, method: 'GET', getfun: true }, function (res) {
         state.speedRules = (res && res.datas) ? res.datas : [];
@@ -1616,6 +1969,7 @@
       var out = document.getElementById('scanOut');
       out.textContent = 'স্ক্যান চলছে...';
       var cmds = [
+        { name: 'LOCK_BAND', payload: { cmd: 161 } },
         { name: 'PARENT_MODEL', payload: { cmd: 391 } },
         { name: 'SPEED_LIMIT', payload: { cmd: 382, getfun: true } },
         { name: 'MAC_FILTER', payload: { cmd: 23, getfun: true } },
@@ -1684,16 +2038,51 @@
       if (name === 'Devices') { loadParentControl(); loadDevicesFull(); loadMacFilter(); loadSpeedRules(); }
       if (name === 'Wifi') { loadWifi24(); loadWifi5(); }
       if (name === 'Controls') loadSms();
-      if (name === 'Tools') { loadParentControl(); loadMacFilter(); loadSpeedRules(); }
+      if (name === 'Tools') { loadBandLock(); loadParentControl(); loadMacFilter(); loadSpeedRules(); }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
       var hasBridge = !!(window.AndroidBridge && window.AndroidBridge.postRouter);
       document.getElementById('bridgeStat').textContent = hasBridge ? 'Bridge OK' : 'No Bridge';
-      logMsg('v1.3 চালু • Bridge: ' + (hasBridge ? 'OK' : 'MISSING'));
+      logMsg('v1.4 চালু • Bridge: ' + (hasBridge ? 'OK' : 'MISSING'));
 
       document.getElementById('btnLogin').addEventListener('click', function () { doLogin(false); });
       document.getElementById('btnPubRefresh').addEventListener('click', fetchPublicStatus);
+      document.getElementById('bandBanner').addEventListener('click', function () {
+        switchTab('Tools');
+        window.scrollTo(0, 0);
+      });
+
+      document.getElementById('btnBandRefresh').addEventListener('click', loadBandLock);
+      document.getElementById('btnBandSave').addEventListener('click', function () { saveBandLock(true); });
+      document.getElementById('btnBandAuto').addEventListener('click', function () { saveBandLock(false); });
+
+      document.getElementById('bandGrid').addEventListener('click', function (e) {
+        var el = e.target;
+        while (el && el !== this && (!el.classList || !el.classList.contains('band-btn'))) {
+          el = el.parentNode;
+        }
+        if (!el || el === this) return;
+        var bNum = parseInt(el.getAttribute('data-band'), 10);
+        if (isNaN(bNum) || bNum < 1 || bNum > 128) return;
+        state.lock4gBits[bNum - 1] = (state.lock4gBits[bNum - 1] === '1') ? '0' : '1';
+        renderBandLockUI();
+      });
+
+      document.getElementById('bandQuickWrap').addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.classList || !t.classList.contains('band-preset')) return;
+        var raw = t.getAttribute('data-bands') || '';
+        var nums = raw.split(',');
+        state.lock4gBits = createZeroBits(128);
+        for (var i = 0; i < nums.length; i++) {
+          var n = parseInt(nums[i], 10);
+          if (!isNaN(n) && n >= 1 && n <= 128) state.lock4gBits[n - 1] = '1';
+        }
+        renderBandLockUI();
+        toast('ব্যান্ড সিলেক্ট হয়েছে — এবার "ব্যান্ড লক করুন" বাটনে চাপুন');
+      });
+
       document.getElementById('btnDevRefresh').addEventListener('click', loadDevicesFull);
       document.getElementById('btnLimitAll').addEventListener('click', function () { openSpeedModal('ALL', 'সব ডিভাইস'); });
       document.getElementById('btnPcToggleUsers').addEventListener('click', toggleParentControl);
