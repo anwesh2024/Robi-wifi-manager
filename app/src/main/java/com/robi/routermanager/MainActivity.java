@@ -782,12 +782,23 @@ public class MainActivity extends Activity {
                                 "true", "false", "null", "undefined", "function", "return", "style", "class",
                                 "width", "height", "color", "value", "label", "title", "default", "success");
 
-                        int maxFiles = 14;
+                        int maxFiles = 55;
+                        int skippedLibs = 0;
                         int idx = 0;
+                        Pattern skipLibPat = Pattern.compile("(?i)(jquery|vue(\\.min)?\\.js|md5\\.js|json2\\.js|underscore|bootstrap|echarts|chart\\.js|polyfill|qrcode|language_list|language\\.js|/language/|/i18n/|font|css$|\\.css\\?|\\.map$)");
+                        Pattern htmlRefPat = Pattern.compile("[\"']((?:\\./|/)?(?:html|pages|views|tpl|template|module)/[A-Za-z0-9_./\\-]{2,60}\\.html?(?:\\?[^\"']*)?)[\"']", Pattern.CASE_INSENSITIVE);
+                        Pattern cmdConstPat = Pattern.compile("\\b(CMD_[A-Z0-9_]{2,40})\\s*[:=]\\s*[\"']?(\\d{1,4})\\b");
+                        Map<String, Integer> cmdConsts = new TreeMap<>();
+
                         while (idx < queue.size() && scannedFiles.size() < maxFiles) {
                             String urlStr = queue.get(idx++);
                             if (visited.contains(urlStr)) continue;
                             visited.add(urlStr);
+
+                            if (skipLibPat.matcher(urlStr).find()) {
+                                skippedLibs++;
+                                continue;
+                            }
 
                             String body = httpGetText(urlStr, 4 * 1024 * 1024);
                             if (body == null || body.isEmpty()) continue;
@@ -796,12 +807,13 @@ public class MainActivity extends Activity {
                             if (shortPath.isEmpty()) shortPath = "/";
                             scannedFiles.add(shortPath);
 
-                            // Queue referenced local JS files from HTML
-                            if (shortPath.equals("/") || shortPath.endsWith(".html")) {
+                            // Queue referenced local JS files from HTML (skipping vendor/language libs)
+                            if (shortPath.equals("/") || shortPath.contains(".html") || shortPath.contains(".htm")) {
                                 Matcher sm = srcPat.matcher(body);
                                 while (sm.find()) {
                                     String src = sm.group(1).trim();
                                     if (src.isEmpty() || src.startsWith("data:") || src.endsWith(".map")) continue;
+                                    if (skipLibPat.matcher(src).find()) { skippedLibs++; continue; }
                                     if (src.startsWith("http://") || src.startsWith("https://")) {
                                         if (!src.startsWith(baseUrl)) continue;
                                     } else if (src.startsWith("//")) {
@@ -811,16 +823,25 @@ public class MainActivity extends Activity {
                                     } else {
                                         src = baseUrl + "/" + src.replaceFirst("^\\./", "");
                                     }
-                                    if (!visited.contains(src) && !queue.contains(src) && queue.size() < 24) {
+                                    if (!visited.contains(src) && !queue.contains(src) && queue.size() < 90) {
                                         queue.add(src);
                                     }
                                 }
                             }
 
-                            // Also detect webpack/vite chunk filenames mentioned inline (e.g. "static/js/app.1234.js")
-                            Matcher cmChunk = Pattern.compile("[\"']((?:static/|assets/)?js/[A-Za-z0-9_./\\-]{2,60}\\.js)[\"']").matcher(body);
-                            while (cmChunk.find() && queue.size() < 28) {
-                                String rel = cmChunk.group(1).replaceFirst("^/+", "");
+                            // Also detect referenced local JS files inline (e.g. "js/network.js", "static/js/app.js")
+                            Matcher cmChunk = Pattern.compile("[\"']((?:\\./|/)?(?:static/|assets/)?js/[A-Za-z0-9_./\\-]{2,60}\\.js(?:\\?[^\"']*)?)[\"']").matcher(body);
+                            while (cmChunk.find() && queue.size() < 90) {
+                                String rel = cmChunk.group(1).replaceFirst("^\\./", "").replaceFirst("^/+", "");
+                                if (skipLibPat.matcher(rel).find()) continue;
+                                String full = baseUrl + "/" + rel;
+                                if (!visited.contains(full) && !queue.contains(full)) queue.add(full);
+                            }
+
+                            // Also detect referenced local HTML sub-pages (classic ZLT/Tozed multi-page UI)
+                            Matcher hm = htmlRefPat.matcher(body);
+                            while (hm.find() && queue.size() < 90) {
+                                String rel = hm.group(1).replaceFirst("^\\./", "").replaceFirst("^/+", "");
                                 String full = baseUrl + "/" + rel;
                                 if (!visited.contains(full) && !queue.contains(full)) queue.add(full);
                             }
@@ -840,6 +861,15 @@ public class MainActivity extends Activity {
                                     String k = featPatterns[fi][0];
                                     featCounts.put(k, (featCounts.containsKey(k) ? featCounts.get(k) : 0) + c);
                                 }
+                            }
+
+                            // Scan named CMD_* constants
+                            Matcher ccm = cmdConstPat.matcher(body);
+                            while (ccm.find() && cmdConsts.size() < 150) {
+                                try {
+                                    int cid = Integer.parseInt(ccm.group(2));
+                                    if (cid > 0 && cid <= 2000) cmdConsts.put(ccm.group(1), cid);
+                                } catch (Exception ignored) {}
                             }
 
                             // Scan cmd numbers & surrounding metadata keys (NO literal values!)
@@ -893,11 +923,18 @@ public class MainActivity extends Activity {
                             featJson.put(e.getKey(), e.getValue());
                         }
 
+                        JSONObject constJson = new JSONObject();
+                        for (Map.Entry<String, Integer> e : cmdConsts.entrySet()) {
+                            constJson.put(e.getKey(), e.getValue());
+                        }
+
                         out.put("ok", true);
                         out.put("filesScanned", scannedFiles.size());
+                        out.put("skippedLibs", skippedLibs);
                         out.put("fileList", new JSONArray(scannedFiles));
                         out.put("routes", new JSONArray(routes));
                         out.put("featureHits", featJson);
+                        out.put("cmdConstants", constJson);
                         out.put("cmds", cmdsJson);
                     } catch (Exception e) {
                         try {
