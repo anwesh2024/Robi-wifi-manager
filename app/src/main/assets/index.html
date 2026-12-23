@@ -1290,6 +1290,16 @@
       font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px; cursor: pointer;
     }
     .lang-seg button.active { background: var(--primary); color: #fff; }
+
+    /* ROUTER FEATURE SCANNER */
+    .probe-feats { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 10px; }
+    .probe-chip {
+      font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      background: #DCFCE7; color: #047857; border: 1px solid #86EFAC;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    html[data-theme="dark"] .probe-chip { background: #0C3227; color: #6EE7B7; border-color: #059669; }
+    .probe-status { font-size: 11.5px; font-weight: 700; color: var(--text-soft); margin: 4px 0 6px; }
   </style>
 </head>
 <body>
@@ -2105,7 +2115,11 @@
             <button id="btnSaveQuota" class="btn soft-blue sm" type="button" data-i18n="save_short">সেভ</button>
           </div>
         </div>
-        <div class="grid2" style="margin-top:10px;">
+        <button id="btnOpenProbe" class="btn soft-purp btn-ico" style="margin-top:10px;" type="button">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+          <span data-i18n="probe_btn">রাউটার ফিচার স্ক্যানার</span>
+        </button>
+        <div class="grid2" style="margin-top:8px;">
           <button id="btnOpenBackup" class="btn soft btn-ico" type="button">
             <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
             <span data-i18n="backup_btn">ব্যাকআপ / রিস্টোর</span>
@@ -2582,6 +2596,41 @@
     </div>
   </div>
 
+  <!-- MODAL 11B: ROUTER FEATURE SCANNER (READ-ONLY) -->
+  <div id="probeModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <span style="font-size:15.5px;font-weight:800;" data-i18n="probe_title">রাউটার ফিচার স্ক্যানার</span>
+        <button id="btnProbeClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
+      </div>
+      <div class="msg ok" style="margin-bottom:9px;" data-i18n="probe_safe_note">
+        শুধু Read-Only (GET) স্ক্যান — রাউটারের কোনো সেটিংস বদলাবে না এবং পাসওয়ার্ড, IMEI, MAC ও ফোন নম্বর স্বয়ংক্রিয়ভাবে লুকানো থাকবে।
+      </div>
+      <div class="grid3" style="margin-bottom:8px;">
+        <div class="tile compact tint-info"><div class="lbl" data-i18n="probe_files">JS ফাইল</div><div id="vProbeFiles" class="val c-info">0</div></div>
+        <div class="tile compact tint-purp"><div class="lbl" data-i18n="probe_cmds">UI Cmds</div><div id="vProbeCmds" class="val c-purp">0</div></div>
+        <div class="tile compact tint-good"><div class="lbl" data-i18n="probe_apis">GET APIs</div><div id="vProbeApis" class="val c-good">0</div></div>
+      </div>
+      <div id="probeStatus" class="probe-status" data-i18n="probe_ready">স্ক্যান শুরু করতে নিচে ট্যাপ করুন।</div>
+      <div class="st-prog" style="margin-bottom:10px;"><div id="probeProgFill" class="st-prog-fill"></div></div>
+      <div id="probeFeatChips" class="probe-feats"></div>
+      <div class="grid2" style="margin-bottom:9px;">
+        <button id="btnProbeStart" class="btn purple" type="button" data-i18n="probe_start">সব ফিচার স্ক্যান করুন</button>
+        <button id="btnProbeCopy" class="btn green" type="button" disabled data-i18n="probe_copy">রিপোর্ট কপি করুন</button>
+      </div>
+      <div class="collapse-wrap" id="probeJsonWrap" style="margin-top:0;">
+        <button id="btnProbeJsonToggle" class="collapse-toggle" type="button">
+          <span data-i18n="probe_view_json">নিরাপদ JSON রিপোর্ট দেখুন</span>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div id="probeJsonBody" class="collapse-body hidden">
+          <textarea id="txtProbeJson" readonly style="margin-top:8px;min-height:130px;" placeholder="{}"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 12: CUSTOM CONFIRM BOTTOM SHEET -->
   <div id="confirmModal" class="modal-bg confirm-layer hidden">
     <div class="modal-card">
@@ -2760,6 +2809,16 @@
         data_backup: 'ডেটা বাজেট ও ব্যাকআপ',
         daily_budget_lbl: 'দৈনিক ডেটা বাজেট (GB)',
         daily_budget_sub: '৮০% পার হলে সতর্কবার্তা দেখাবে',
+        probe_btn: 'রাউটার ফিচার স্ক্যানার',
+        probe_title: 'রাউটার ফিচার স্ক্যানার',
+        probe_safe_note: 'শুধু Read-Only (GET) স্ক্যান — রাউটারের কোনো সেটিংস বদলাবে না এবং পাসওয়ার্ড, IMEI, MAC ও ফোন নম্বর স্বয়ংক্রিয়ভাবে লুকানো থাকবে।',
+        probe_files: 'JS ফাইল',
+        probe_cmds: 'UI Cmds',
+        probe_apis: 'GET APIs',
+        probe_ready: 'স্ক্যান শুরু করতে নিচে ট্যাপ করুন।',
+        probe_start: 'সব ফিচার স্ক্যান করুন',
+        probe_copy: 'রিপোর্ট কপি করুন',
+        probe_view_json: 'নিরাপদ JSON রিপোর্ট দেখুন',
         backup_btn: 'ব্যাকআপ / রিস্টোর',
         reset_today: 'আজকের রিসেট',
         app_router: 'অ্যাপ ও রাউটার',
@@ -2988,6 +3047,16 @@
         data_backup: 'Data Budget & Backup',
         daily_budget_lbl: 'Daily Data Budget (GB)',
         daily_budget_sub: 'Warns when usage hits 80%',
+        probe_btn: 'Router Feature Scanner',
+        probe_title: 'Router Feature Scanner',
+        probe_safe_note: 'Strictly Read-Only (GET) scan — changes zero settings and automatically redacts passwords, IMEI, MAC, and phone numbers.',
+        probe_files: 'JS Files',
+        probe_cmds: 'UI Cmds',
+        probe_apis: 'GET APIs',
+        probe_ready: 'Tap below to start a full read-only scan.',
+        probe_start: 'Scan All Features',
+        probe_copy: 'Copy Report',
+        probe_view_json: 'View Safe JSON Report',
         backup_btn: 'Backup / Restore',
         reset_today: 'Reset Today',
         app_router: 'App & Router',
@@ -5630,6 +5699,163 @@
       resetSpeedBtnUI();
     }
 
+
+    // ============ READ-ONLY ROUTER FEATURE SCANNER ============
+    var PROBE_BLOCKLIST = {
+      6:1, 7:1, 8:1, 9:1, 10:1, 11:1, 13:1, 14:1, 15:1, 16:1, 17:1,
+      20:1, 22:1, 24:1, 25:1, 26:1, 27:1, 100:1, 101:1, 102:1, 103:1,
+      104:1, 105:1, 106:1, 107:1, 108:1, 109:1, 222:1, 226:1, 232:1, 233:1
+    };
+    var PROBE_SEED_CMDS = [
+      1,2,3,4,5,12,18,23,28,30,31,32,33,35,40,42,50,60,80,82,90,95,99,
+      113,115,118,120,125,130,133,134,135,140,145,150,155,160,162,163,165,166,167,168,169,170,
+      175,180,190,200,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,
+      223,224,225,227,228,229,230,231,234,235,240,245,250,260,270,280,281,282,283,284,285,
+      290,300,310,320,330,340,350,360,370,380,381,382,385,390,391,392,395,400
+    ];
+    var PROBE_SECRET_RE = /(pass|pwd|key|secret|token|session|imei|imsi|iccid|serial|^sn$|mac|bssid|phone|msisdn|sms_list|pin|puk|ssid|wan_ip|ipv4|ipv6|user|account|auth|cert|priv|cookie|meid|eid|host_name|hostname|client_ip|ip_addr)/i;
+    var probeRunning = false;
+
+    function sanitizeProbeVal(key, val, depth) {
+      if (PROBE_SECRET_RE.test(String(key || ''))) return '<redacted>';
+      if (val === null || val === undefined) return null;
+      if (typeof val === 'boolean' || typeof val === 'number') return val;
+      if (typeof val === 'string') {
+        if (val.length > 48) return '<str:' + val.length + '>';
+        if (/^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$/.test(val)) return '<mac>';
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(val)) return '<ip>';
+        if (/^\d{10,}$/.test(val)) return '<num>';
+        return val;
+      }
+      if (depth >= 3) return Array.isArray(val) ? ('<arr:' + val.length + '>') : '<obj>';
+      if (Array.isArray(val)) {
+        if (!val.length) return [];
+        return { _len: val.length, _sample: sanitizeProbeVal('', val[0], depth + 1) };
+      }
+      if (typeof val === 'object') {
+        var o = {}, ks = Object.keys(val).slice(0, 25);
+        for (var i = 0; i < ks.length; i++) o[ks[i]] = sanitizeProbeVal(ks[i], val[ks[i]], depth + 1);
+        return o;
+      }
+      return String(typeof val);
+    }
+
+    function openProbeModal() {
+      document.getElementById('probeModal').classList.remove('hidden');
+      haptic(false);
+    }
+
+    function runFullRouterProbe() {
+      if (probeRunning) return;
+      probeRunning = true;
+      var btnStart = document.getElementById('btnProbeStart');
+      var btnCopy = document.getElementById('btnProbeCopy');
+      var statusEl = document.getElementById('probeStatus');
+      var progEl = document.getElementById('probeProgFill');
+      var chipsEl = document.getElementById('probeFeatChips');
+      btnStart.disabled = true; btnCopy.disabled = true;
+      chipsEl.innerHTML = '';
+      progEl.style.width = '8%';
+      document.getElementById('vProbeFiles').textContent = '...';
+      document.getElementById('vProbeCmds').textContent = '...';
+      document.getElementById('vProbeApis').textContent = '0';
+      statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের Web UI JS ফাইল পড়া হচ্ছে...' : 'Step 1/2: Reading router Web UI JS files...';
+
+      var report = {
+        v: '4.2-probe',
+        board: (cache.sys && cache.sys.board_type) || 'ZLT S50',
+        fw: (cache.dev && cache.dev.real_fwversion) || '',
+        uiScan: null,
+        apiSchemas: {}
+      };
+
+      function startApiProbes(extraCmds) {
+        var set = {}, list = [];
+        PROBE_SEED_CMDS.forEach(function (c) { set[c] = true; });
+        (extraCmds || []).forEach(function (c) { var n = parseInt(c, 10); if (n > 0 && n <= 2000) set[n] = true; });
+        for (var k in set) {
+          var id = parseInt(k, 10);
+          if (!PROBE_BLOCKLIST[id]) list.push(id);
+        }
+        list.sort(function (a, b) { return a - b; });
+        var total = list.length, done = 0, found = 0, cursor = 0, active = 0;
+
+        statusEl.textContent = state.lang === 'bn' ? ('ধাপ ২/২: ' + total + 'টি নিরাপদ GET API চেক হচ্ছে...') : ('Step 2/2: Probing ' + total + ' safe GET APIs...');
+
+        function finish() {
+          probeRunning = false;
+          btnStart.disabled = false;
+          btnCopy.disabled = false;
+          progEl.style.width = '100%';
+          document.getElementById('vProbeApis').textContent = found;
+          document.getElementById('txtProbeJson').value = JSON.stringify(report, null, 2);
+          statusEl.textContent = state.lang === 'bn'
+            ? ('সম্পন্ন! ' + found + 'টি GET API ও ' + Object.keys((report.uiScan && report.uiScan.cmds) || {}).length + 'টি UI cmd পাওয়া গেছে।')
+            : ('Done! Found ' + found + ' GET APIs & ' + Object.keys((report.uiScan && report.uiScan.cmds) || {}).length + ' UI commands.');
+          haptic(true);
+          toast(state.lang === 'bn' ? 'ফিচার স্ক্যান সম্পন্ন! এখন কপি করুন।' : 'Feature scan complete! Tap Copy.');
+        }
+
+        function pump() {
+          while (active < 4 && cursor < total) {
+            (function (cmdId) {
+              active++;
+              apiCall({ cmd: cmdId, method: 'GET' }, function (res) {
+                active--; done++;
+                if (res && typeof res === 'object' && res.message !== 'NO_AUTH' && res.message !== 'LOGIN_TIMEOUT' && res.message !== 'CMD_ERROR' && res.success !== false) {
+                  var keys = Object.keys(res);
+                  if (keys.length > 0 && !(keys.length === 1 && keys[0] === 'raw')) {
+                    report.apiSchemas[String(cmdId)] = sanitizeProbeVal('', res, 0);
+                    found++;
+                    document.getElementById('vProbeApis').textContent = found;
+                  }
+                }
+                progEl.style.width = Math.round(35 + (done / total) * 65) + '%';
+                if (done >= total) finish(); else pump();
+              }, function () {
+                active--; done++;
+                progEl.style.width = Math.round(35 + (done / total) * 65) + '%';
+                if (done >= total) finish(); else pump();
+              });
+            })(list[cursor++]);
+          }
+        }
+        if (!total) finish(); else pump();
+      }
+
+      if (window.AndroidBridge && window.AndroidBridge.scanRouterWebUI) {
+        var cbId = 'probe_' + (cbSeq++);
+        pendingCallbacks[cbId] = function (uiRes) {
+          var extras = [];
+          if (uiRes && uiRes.ok) {
+            report.uiScan = uiRes;
+            var cmdKeys = Object.keys(uiRes.cmds || {});
+            document.getElementById('vProbeFiles').textContent = uiRes.filesScanned || 0;
+            document.getElementById('vProbeCmds').textContent = cmdKeys.length;
+            var fh = uiRes.featureHits || {}, fHtml = '';
+            Object.keys(fh).forEach(function (fk) {
+              fHtml += '<span class="probe-chip">✓ ' + escapeHtml(fk) + ' (' + fh[fk] + ')</span>';
+            });
+            chipsEl.innerHTML = fHtml || '<span class="empty" style="padding:4px 0;">No JS features matched</span>';
+            cmdKeys.forEach(function (cid) {
+              var info = uiRes.cmds[cid];
+              if (info && Array.isArray(info.methods) && info.methods.indexOf('GET') >= 0) extras.push(cid);
+            });
+          } else {
+            document.getElementById('vProbeFiles').textContent = '0';
+            document.getElementById('vProbeCmds').textContent = '0';
+          }
+          progEl.style.width = '35%';
+          startApiProbes(extras);
+        };
+        window.AndroidBridge.scanRouterWebUI(state.ip || '192.168.0.1', cbId);
+      } else {
+        document.getElementById('vProbeFiles').textContent = '-';
+        document.getElementById('vProbeCmds').textContent = '-';
+        startApiProbes([]);
+      }
+    }
+
     // ============ INITIALIZE EVENTS ============
     document.addEventListener('DOMContentLoaded', function () {
       // Set Eye icons
@@ -5879,6 +6105,17 @@
       });
       document.getElementById('btnResetQuotaToday').addEventListener('click', function () {
         state.quotaState.usedBytes = 0; state.quotaState.warned80 = false; persistQuotaState(); renderQuotaBar(); toast(t('reset') + ' ✓');
+      });
+      document.getElementById('btnOpenProbe').addEventListener('click', openProbeModal);
+      document.getElementById('btnProbeClose').addEventListener('click', function () { document.getElementById('probeModal').classList.add('hidden'); });
+      document.getElementById('btnProbeStart').addEventListener('click', runFullRouterProbe);
+      document.getElementById('btnProbeCopy').addEventListener('click', function () {
+        var txt = document.getElementById('txtProbeJson').value || '';
+        if (txt) { copySimple(txt); toast(state.lang === 'bn' ? 'নিরাপদ রিপোর্ট কপি হয়েছে!' : 'Safe report copied!'); }
+      });
+      document.getElementById('btnProbeJsonToggle').addEventListener('click', function () {
+        var b = document.getElementById('probeJsonBody');
+        this.classList.toggle('open', !b.classList.toggle('hidden'));
       });
       document.getElementById('btnOpenBackup').addEventListener('click', openBackupModal);
       document.getElementById('btnBackupClose').addEventListener('click', function () { document.getElementById('backupModal').classList.add('hidden'); });
