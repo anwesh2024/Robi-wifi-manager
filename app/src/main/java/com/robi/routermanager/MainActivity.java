@@ -32,10 +32,17 @@ import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class MainActivity extends Activity {
 
@@ -276,7 +283,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void runSpeedTest(final String urlStr, final int maxBytes, final int maxMs, final String testId) {
+        public void runSpeedTestPro(final int durationMs, final int streams, final boolean includeUpload, final String testId) {
             if (activeSpeedCancel != null) {
                 activeSpeedCancel.set(true);
             }
@@ -286,117 +293,358 @@ public class MainActivity extends Activity {
             executor.execute(new Runnable() {
                 @Override
                 public void run() {
-                    HttpURLConnection conn = null;
-                    InputStream is = null;
-                    try {
-                        int safeMaxBytes = Math.max(1048576, Math.min(52428800, maxBytes));
-                        int safeMaxMs = Math.max(3000, Math.min(25000, maxMs));
-                        URL url = new URL(urlStr);
-                        conn = (HttpURLConnection) url.openConnection();
-                        conn.setRequestMethod("GET");
-                        conn.setConnectTimeout(6000);
-                        conn.setReadTimeout(8000);
-                        conn.setUseCaches(false);
-                        conn.setRequestProperty("Accept-Encoding", "identity");
-                        conn.setRequestProperty("User-Agent", "RobiWiFiManager/3.0");
+                    final int safeDlMs = Math.max(4000, Math.min(20000, durationMs));
+                    final int safeUlMs = includeUpload ? Math.max(3500, Math.min(12000, (int) (safeDlMs * 0.7))) : 0;
+                    final int safeDlStreams = Math.max(2, Math.min(6, streams > 0 ? streams : 4));
+                    final int safeUlStreams = Math.max(2, Math.min(4, safeDlStreams - 1));
+                    final long maxDlSafetyBytes = 262_144_000L; // 250 MB safety cap
+                    final long maxUlSafetyBytes = 125_829_120L; // 120 MB safety cap
 
-                        int code = conn.getResponseCode();
-                        if (code < 200 || code >= 400) {
-                            sendSpeedEvent(testId, errEvent("HTTP " + code));
+                    try {
+                        // Phase 1: Ping & Jitter (5 quick TCP probes)
+                        double pingMs = -1.0;
+                        double jitterMs = 0.0;
+                        List<Double> rtts = new ArrayList<>();
+                        for (int p = 0; p < 5; p++) {
+                            if (cancelFlag.get()) { sendCancelled(testId); return; }
+                            double rtt = measureTcpRtt("1.1.1.1", 53, 2000);
+                            if (rtt < 0) rtt = measureTcpRtt("8.8.8.8", 53, 2000);
+                            if (rtt >= 0) rtts.add(rtt);
+                        }
+                        if (!rtts.isEmpty()) {
+                            double sum = 0.0, jitSum = 0.0;
+                            for (int i = 0; i < rtts.size(); i++) {
+                                sum += rtts.get(i);
+                                if (i > 0) jitSum += Math.abs(rtts.get(i) - rtts.get(i - 1));
+                            }
+                            pingMs = Math.round((sum / rtts.size()) * 10.0) / 10.0;
+                            jitterMs = rtts.size() > 1 ? Math.round((jitSum / (rtts.size() - 1)) * 10.0) / 10.0 : 0.0;
+                        }
+                        JSONObject pEv = new JSONObject();
+                        pEv.put("type", "ping");
+                        pEv.put("pingMs", pingMs >= 0 ? pingMs : JSONObject.NULL);
+                        pEv.put("jitterMs", jitterMs);
+                        sendSpeedEvent(testId, pEv.toString());
+
+                        // Phase 2: Multi-stream time-based Download
+                        JSONObject dlPhaseEv = new JSONObject();
+                        dlPhaseEv.put("type", "phase");
+                        dlPhaseEv.put("phase", "dl");
+                        dlPhaseEv.put("streams", safeDlStreams);
+                        dlPhaseEv.put("durationMs", safeDlMs);
+                        sendSpeedEvent(testId, dlPhaseEv.toString());
+
+                        final AtomicLong dlBytes = new AtomicLong(0L);
+                        final AtomicBoolean dlDone = new AtomicBoolean(false);
+                        final AtomicInteger dlErrCount = new AtomicInteger(0);
+                        final AtomicBoolean useFallback = new AtomicBoolean(false);
+                        final CountDownLatch dlLatch = new CountDownLatch(safeDlStreams);
+
+                        for (int s = 0; s < safeDlStreams; s++) {
+                            final int workerId = s;
+                            executor.execute(new Runnable() {
+                                @Override
+                                public void run() {
+                                    byte[] buf = new byte[16384];
+                                    int consecutiveFail = 0;
+                                    try {
+                                        while (!cancelFlag.get() && !dlDone.get() && dlBytes.get() < maxDlSafetyBytes) {
+                                            HttpURLConnection conn = null;
+                                            InputStream is = null;
+                                            try {
+                                                long nonce = System.nanoTime() + workerId;
+                                                String urlStr = useFallback.get()
+                                                        ? "https://ash-speed.hetzner.com/100MB.bin"
+                                                        : "https://speed.cloudflare.com/__down?bytes=50000000&r=" + nonce;
+                                                URL url = new URL(urlStr);
+                                                conn = (HttpURLConnection) url.openConnection();
+                                                conn.setRequestMethod("GET");
+                                                conn.setConnectTimeout(5000);
+                                                conn.setReadTimeout(6000);
+                                                conn.setUseCaches(false);
+                                                conn.setRequestProperty("Accept-Encoding", "identity");
+                                                conn.setRequestProperty("Cache-Control", "no-cache");
+                                                conn.setRequestProperty("User-Agent", "RobiWiFiManager/4.1");
+
+                                                int code = conn.getResponseCode();
+                                                if (code < 200 || code >= 400) {
+                                                    consecutiveFail++;
+                                                    if (consecutiveFail >= 2) useFallback.set(true);
+                                                    if (consecutiveFail >= 4) { dlErrCount.incrementAndGet(); break; }
+                                                    continue;
+                                                }
+                                                consecutiveFail = 0;
+                                                is = conn.getInputStream();
+                                                int n;
+                                                while ((n = is.read(buf)) != -1) {
+                                                    if (cancelFlag.get() || dlDone.get() || dlBytes.get() >= maxDlSafetyBytes) {
+                                                        break;
+                                                    }
+                                                    dlBytes.addAndGet(n);
+                                                }
+                                            } catch (Exception e) {
+                                                consecutiveFail++;
+                                                if (consecutiveFail >= 2 && !useFallback.get()) useFallback.set(true);
+                                                if (consecutiveFail >= 4) { dlErrCount.incrementAndGet(); break; }
+                                            } finally {
+                                                if (is != null) { try { is.close(); } catch (Exception ignored) {} }
+                                                if (conn != null) conn.disconnect();
+                                            }
+                                        }
+                                    } finally {
+                                        dlLatch.countDown();
+                                    }
+                                }
+                            });
+                        }
+
+                        double[] dlStats = monitorThroughput("dl", safeDlMs, maxDlSafetyBytes, dlBytes, dlDone, cancelFlag, testId);
+                        dlDone.set(true);
+                        try { dlLatch.await(1200, TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) {}
+
+                        if (cancelFlag.get()) { sendCancelled(testId); return; }
+                        if (dlBytes.get() <= 0 && dlErrCount.get() >= safeDlStreams) {
+                            sendSpeedEvent(testId, errEvent("Download server unreachable"));
                             return;
                         }
 
-                        is = conn.getInputStream();
-                        byte[] buf = new byte[16384];
-                        long startNs = System.nanoTime();
-                        long lastReportNs = startNs;
-                        long winStartNs = startNs;
-                        long winBytes = 0L;
-                        long totalBytes = 0L;
-                        double peakMbps = 0.0;
+                        double dlFinalMbps = dlStats[0];
+                        double dlPeakMbps = dlStats[1];
+                        long dlTotalBytes = dlBytes.get();
+                        double dlMbPerSec = dlFinalMbps / 8.0;
 
-                        int n;
-                        while ((n = is.read(buf)) != -1) {
-                            if (cancelFlag.get()) {
-                                JSONObject cObj = new JSONObject();
-                                cObj.put("type", "cancelled");
-                                sendSpeedEvent(testId, cObj.toString());
-                                return;
+                        // Phase 3: Optional Multi-stream time-based Upload
+                        double ulFinalMbps = 0.0;
+                        double ulPeakMbps = 0.0;
+                        long ulTotalBytes = 0L;
+
+                        if (includeUpload && !cancelFlag.get()) {
+                            JSONObject ulPhaseEv = new JSONObject();
+                            ulPhaseEv.put("type", "phase");
+                            ulPhaseEv.put("phase", "ul");
+                            ulPhaseEv.put("dlMbps", round2(dlFinalMbps));
+                            ulPhaseEv.put("dlPeakMbps", round2(dlPeakMbps));
+                            ulPhaseEv.put("dlBytes", dlTotalBytes);
+                            ulPhaseEv.put("streams", safeUlStreams);
+                            ulPhaseEv.put("durationMs", safeUlMs);
+                            sendSpeedEvent(testId, ulPhaseEv.toString());
+
+                            // Brief cooldown so DL sockets drain cleanly
+                            try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+
+                            final AtomicLong ulBytes = new AtomicLong(0L);
+                            final AtomicBoolean ulDone = new AtomicBoolean(false);
+                            final int initChunk = dlFinalMbps >= 15.0 ? 1_048_576 : 524_288;
+                            final CountDownLatch ulLatch = new CountDownLatch(safeUlStreams);
+                            final byte[] payload = new byte[16384];
+                            for (int bi = 0; bi < payload.length; bi++) payload[bi] = (byte) ((bi * 31) & 0xFF);
+
+                            for (int u = 0; u < safeUlStreams; u++) {
+                                executor.execute(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        int fails = 0;
+                                        try {
+                                            while (!cancelFlag.get() && !ulDone.get() && ulBytes.get() < maxUlSafetyBytes) {
+                                                HttpURLConnection conn = null;
+                                                OutputStream os = null;
+                                                InputStream is = null;
+                                                try {
+                                                    URL url = new URL("https://speed.cloudflare.com/__up");
+                                                    conn = (HttpURLConnection) url.openConnection();
+                                                    conn.setRequestMethod("POST");
+                                                    conn.setDoOutput(true);
+                                                    conn.setConnectTimeout(5000);
+                                                    conn.setReadTimeout(7000);
+                                                    conn.setUseCaches(false);
+                                                    conn.setFixedLengthStreamingMode(initChunk);
+                                                    conn.setRequestProperty("Content-Type", "application/octet-stream");
+                                                    conn.setRequestProperty("User-Agent", "RobiWiFiManager/4.1");
+
+                                                    os = conn.getOutputStream();
+                                                    int remaining = initChunk;
+                                                    while (remaining > 0 && !cancelFlag.get() && !ulDone.get()) {
+                                                        int toWrite = Math.min(payload.length, remaining);
+                                                        os.write(payload, 0, toWrite);
+                                                        remaining -= toWrite;
+                                                        ulBytes.addAndGet(toWrite);
+                                                    }
+                                                    if (!cancelFlag.get() && !ulDone.get()) {
+                                                        os.flush();
+                                                        int code = conn.getResponseCode();
+                                                        if (code >= 200 && code < 400) {
+                                                            fails = 0;
+                                                            is = conn.getInputStream();
+                                                            byte[] drain = new byte[512];
+                                                            while (is.read(drain) != -1 && !cancelFlag.get() && !ulDone.get()) {}
+                                                        } else {
+                                                            fails++;
+                                                            if (fails >= 3) break;
+                                                        }
+                                                    }
+                                                } catch (Exception e) {
+                                                    fails++;
+                                                    if (fails >= 3) break;
+                                                } finally {
+                                                    if (is != null) { try { is.close(); } catch (Exception ignored) {} }
+                                                    if (os != null) { try { os.close(); } catch (Exception ignored) {} }
+                                                    if (conn != null) conn.disconnect();
+                                                }
+                                            }
+                                        } finally {
+                                            ulLatch.countDown();
+                                        }
+                                    }
+                                });
                             }
-                            totalBytes += n;
-                            winBytes += n;
-                            long nowNs = System.nanoTime();
-                            long elapsedMs = (nowNs - startNs) / 1_000_000L;
 
-                            if ((nowNs - lastReportNs) >= 180_000_000L) {
-                                double winSec = Math.max(0.05, (nowNs - winStartNs) / 1_000_000_000.0);
-                                double instMbps = (winBytes * 8.0) / winSec / 1_000_000.0;
-                                double avgSec = Math.max(0.1, (nowNs - startNs) / 1_000_000_000.0);
-                                double avgMbps = (totalBytes * 8.0) / avgSec / 1_000_000.0;
-                                if (elapsedMs >= 250 && instMbps > peakMbps) peakMbps = instMbps;
+                            double[] ulStats = monitorThroughput("ul", safeUlMs, maxUlSafetyBytes, ulBytes, ulDone, cancelFlag, testId);
+                            ulDone.set(true);
+                            try { ulLatch.await(1200, TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) {}
+                            if (cancelFlag.get()) { sendCancelled(testId); return; }
 
-                                JSONObject pObj = new JSONObject();
-                                pObj.put("type", "progress");
-                                pObj.put("totalBytes", totalBytes);
-                                pObj.put("elapsedMs", elapsedMs);
-                                pObj.put("progress", Math.min(1.0, Math.max((double) totalBytes / safeMaxBytes, (double) elapsedMs / safeMaxMs)));
-                                pObj.put("mbps", Math.round(instMbps * 100.0) / 100.0);
-                                pObj.put("avgMbps", Math.round(avgMbps * 100.0) / 100.0);
-                                pObj.put("peakMbps", Math.round(peakMbps * 100.0) / 100.0);
-                                sendSpeedEvent(testId, pObj.toString());
-
-                                lastReportNs = nowNs;
-                                winStartNs = nowNs;
-                                winBytes = 0L;
-                            }
-
-                            if (totalBytes >= safeMaxBytes || elapsedMs >= safeMaxMs) {
-                                break;
-                            }
+                            ulFinalMbps = ulStats[0];
+                            ulPeakMbps = ulStats[1];
+                            ulTotalBytes = ulBytes.get();
                         }
-
-                        long totalNs = Math.max(1_000_000L, System.nanoTime() - startNs);
-                        double totalSec = totalNs / 1_000_000_000.0;
-                        double finalMbps = (totalBytes * 8.0) / totalSec / 1_000_000.0;
-                        double mbPerSec = (totalBytes / 1048576.0) / totalSec;
-                        if (finalMbps > peakMbps) peakMbps = finalMbps;
 
                         JSONObject dObj = new JSONObject();
                         dObj.put("type", "done");
-                        dObj.put("totalBytes", totalBytes);
-                        dObj.put("elapsedMs", totalNs / 1_000_000L);
-                        dObj.put("mbps", Math.round(finalMbps * 100.0) / 100.0);
-                        dObj.put("peakMbps", Math.round(peakMbps * 100.0) / 100.0);
-                        dObj.put("mbPerSec", Math.round(mbPerSec * 100.0) / 100.0);
+                        dObj.put("pingMs", pingMs >= 0 ? pingMs : JSONObject.NULL);
+                        dObj.put("jitterMs", jitterMs);
+                        dObj.put("dlMbps", round2(dlFinalMbps));
+                        dObj.put("dlPeakMbps", round2(dlPeakMbps));
+                        dObj.put("dlBytes", dlTotalBytes);
+                        dObj.put("dlMbPerSec", round2(dlMbPerSec));
+                        dObj.put("ulMbps", round2(ulFinalMbps));
+                        dObj.put("ulPeakMbps", round2(ulPeakMbps));
+                        dObj.put("ulBytes", ulTotalBytes);
+                        dObj.put("ulMbPerSec", round2(ulFinalMbps / 8.0));
+                        dObj.put("totalBytes", dlTotalBytes + ulTotalBytes);
+                        dObj.put("mbps", round2(dlFinalMbps));
+                        dObj.put("peakMbps", round2(dlPeakMbps));
+                        dObj.put("mbPerSec", round2(dlMbPerSec));
+                        dObj.put("streams", safeDlStreams);
                         sendSpeedEvent(testId, dObj.toString());
                     } catch (Exception e) {
-                        if (cancelFlag.get()) {
-                            try {
-                                JSONObject cObj = new JSONObject();
-                                cObj.put("type", "cancelled");
-                                sendSpeedEvent(testId, cObj.toString());
-                            } catch (Exception ignored) {
-                            }
-                        } else {
-                            String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-                            sendSpeedEvent(testId, errEvent(String.format(Locale.US, "%s", msg)));
-                        }
+                        if (cancelFlag.get()) sendCancelled(testId);
+                        else sendSpeedEvent(testId, errEvent(e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
                     } finally {
-                        if (is != null) {
-                            try {
-                                is.close();
-                            } catch (Exception ignored) {
-                            }
-                        }
-                        if (conn != null) {
-                            conn.disconnect();
-                        }
                         if (activeSpeedCancel == cancelFlag) {
                             activeSpeedCancel = null;
                         }
                     }
                 }
             });
+        }
+
+        private double[] monitorThroughput(String phase, int durationMs, long safetyCap, AtomicLong counter, AtomicBoolean doneFlag, AtomicBoolean cancelFlag, String testId) throws Exception {
+            long startNs = System.nanoTime();
+            long warmupMs = Math.min(1500L, Math.max(900L, (long) (durationMs * 0.18)));
+            List<Long> tsHist = new ArrayList<>();
+            List<Long> byteHist = new ArrayList<>();
+            tsHist.add(startNs);
+            byteHist.add(0L);
+
+            List<Double> steadySamples = new ArrayList<>();
+            double emaMbps = 0.0;
+            double peakMbps = 0.0;
+            boolean hasEma = false;
+
+            while (!cancelFlag.get()) {
+                try { Thread.sleep(100); } catch (InterruptedException ignored) {}
+                if (cancelFlag.get()) break;
+
+                long nowNs = System.nanoTime();
+                long elapsedMs = (nowNs - startNs) / 1_000_000L;
+                long curBytes = counter.get();
+
+                tsHist.add(nowNs);
+                byteHist.add(curBytes);
+                // Maintain 600ms sliding window for silky-smooth, jitter-free instantaneous rate
+                while (tsHist.size() > 2 && (nowNs - tsHist.get(0)) > 650_000_000L) {
+                    tsHist.remove(0);
+                    byteHist.remove(0);
+                }
+                double winSec = Math.max(0.08, (nowNs - tsHist.get(0)) / 1_000_000_000.0);
+                double winMbps = ((curBytes - byteHist.get(0)) * 8.0) / winSec / 1_000_000.0;
+                if (!hasEma) { emaMbps = winMbps; hasEma = true; }
+                else { emaMbps = emaMbps * 0.65 + winMbps * 0.35; }
+
+                double overallAvg = (elapsedMs > 100) ? ((curBytes * 8.0) / (elapsedMs / 1000.0) / 1_000_000.0) : 0.0;
+
+                if (elapsedMs >= warmupMs && curBytes > 0) {
+                    steadySamples.add(winMbps);
+                    if (emaMbps > peakMbps) peakMbps = emaMbps;
+                    if (winMbps > peakMbps) peakMbps = winMbps;
+                }
+
+                JSONObject ev = new JSONObject();
+                ev.put("type", "progress");
+                ev.put("phase", phase);
+                ev.put("totalBytes", curBytes);
+                ev.put("elapsedMs", elapsedMs);
+                ev.put("progress", Math.min(1.0, (double) elapsedMs / durationMs));
+                ev.put("mbps", round2(emaMbps));
+                ev.put("rawMbps", round2(winMbps));
+                ev.put("avgMbps", round2(overallAvg));
+                ev.put("peakMbps", round2(peakMbps));
+                sendSpeedEvent(testId, ev.toString());
+
+                if (elapsedMs >= durationMs || curBytes >= safetyCap) break;
+            }
+            doneFlag.set(true);
+
+            double totalSec = Math.max(0.1, (System.nanoTime() - startNs) / 1_000_000_000.0);
+            double rawAvg = (counter.get() * 8.0) / totalSec / 1_000_000.0;
+            double finalMbps = rawAvg;
+
+            // Ookla-style trimmed mean of steady-state samples (drops bottom 15% & top 5%)
+            if (steadySamples.size() >= 6) {
+                Collections.sort(steadySamples);
+                int from = (int) Math.floor(steadySamples.size() * 0.15);
+                int to = (int) Math.ceil(steadySamples.size() * 0.95);
+                if (to > from) {
+                    double s = 0.0;
+                    for (int i = from; i < to; i++) s += steadySamples.get(i);
+                    finalMbps = s / (to - from);
+                }
+            }
+            if (finalMbps > peakMbps) peakMbps = finalMbps;
+            return new double[]{ finalMbps, peakMbps };
+        }
+
+        private double measureTcpRtt(String host, int port, int timeoutMs) {
+            Socket socket = null;
+            try {
+                socket = new Socket();
+                long t0 = System.nanoTime();
+                socket.connect(new InetSocketAddress(host, port), timeoutMs);
+                long t1 = System.nanoTime();
+                return (t1 - t0) / 1_000_000.0;
+            } catch (Exception e) {
+                return -1.0;
+            } finally {
+                if (socket != null) { try { socket.close(); } catch (Exception ignored) {} }
+            }
+        }
+
+        private void sendCancelled(String testId) {
+            try {
+                JSONObject cObj = new JSONObject();
+                cObj.put("type", "cancelled");
+                sendSpeedEvent(testId, cObj.toString());
+            } catch (Exception ignored) {}
+        }
+
+        private double round2(double v) {
+            return Math.round(v * 100.0) / 100.0;
+        }
+
+        @JavascriptInterface
+        public void runSpeedTest(final String urlStr, final int maxBytes, final int maxMs, final String testId) {
+            // Legacy bridge forwards to accurate multi-stream time-based test
+            runSpeedTestPro(Math.max(6000, Math.min(15000, maxMs)), 4, false, testId);
         }
 
         @JavascriptInterface
