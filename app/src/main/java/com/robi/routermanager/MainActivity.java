@@ -8,6 +8,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -404,6 +405,39 @@ public class MainActivity extends Activity {
                 activeSpeedCancel.set(true);
             }
         }
+
+        @JavascriptInterface
+        public void hapticTap() {
+            final WebView wv = webView;
+            if (wv == null) return;
+            wv.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        wv.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void hapticStrong() {
+            final WebView wv = webView;
+            if (wv == null) return;
+            wv.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        int type = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                                ? HapticFeedbackConstants.CONFIRM
+                                : HapticFeedbackConstants.LONG_PRESS;
+                        wv.performHapticFeedback(type, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
     }
 
     private void postNativeResponse(final String callbackId, final String jsonStr) {
@@ -441,6 +475,29 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
             return "{\"type\":\"error\",\"error\":\"Network error\"}";
         }
+    }
+
+    private void notifyLifecycle(final boolean isActive) {
+        final WebView wv = webView;
+        if (wv == null) return;
+        wv.post(new Runnable() {
+            @Override
+            public void run() {
+                wv.evaluateJavascript("window.__onAppLifecycle && window.__onAppLifecycle(" + (isActive ? "true" : "false") + ");", null);
+            }
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        notifyLifecycle(false);
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        notifyLifecycle(true);
     }
 
     @Override
