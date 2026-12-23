@@ -18,8 +18,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -34,8 +36,13 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,6 +50,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
 
@@ -685,6 +694,263 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void scanRouterWebUI(final String ipRaw, final String callbackId) {
+            executor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    JSONObject out = new JSONObject();
+                    try {
+                        String host = String.valueOf(ipRaw == null ? "" : ipRaw).trim();
+                        if (!isPrivateLanHost(host)) {
+                            out.put("ok", false);
+                            out.put("error", "Only local LAN router IPs allowed");
+                            postNativeResponse(callbackId, out.toString());
+                            return;
+                        }
+                        String baseUrl = "http://" + host;
+                        Set<String> visited = new LinkedHashSet<>();
+                        List<String> queue = new ArrayList<>();
+                        queue.add(baseUrl + "/");
+                        queue.add(baseUrl + "/index.html");
+                        queue.add(baseUrl + "/js/config.js");
+                        queue.add(baseUrl + "/config.js");
+                        queue.add(baseUrl + "/js/menu.js");
+                        queue.add(baseUrl + "/menu.json");
+                        queue.add(baseUrl + "/data/menu.json");
+
+                        Pattern srcPat = Pattern.compile("<script[^>]+src\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE);
+                        Pattern cmdNumPat = Pattern.compile("\\bcmd\\s*[\"']?\\s*[:=]\\s*[\"']?(\\d{1,4})\\b");
+                        Pattern methodPat = Pattern.compile("\\bmethod\\s*[\"']?\\s*[:=]\\s*[\"'](GET|POST)[\"']", Pattern.CASE_INSENSITIVE);
+                        Pattern keyPat = Pattern.compile("[\"',{\\s]([a-zA-Z_][a-zA-Z0-9_]{2,28})\\s*:");
+                        Pattern routePat = Pattern.compile("\\bpath\\s*[\"']?\\s*:\\s*[\"'](/[a-zA-Z0-9_\\-/]{2,40})[\"']");
+                        Pattern subCmdPat = Pattern.compile("\\bsubcmd\\s*[\"']?\\s*[:=]\\s*[\"']?(\\d{1,3})\\b");
+
+                        String[][] featPatterns = new String[][]{
+                            {"band_lock", "band.?lock|lock.?band|lte.?band|bandlist|support.?band"},
+                            {"cell_lock", "cell.?lock|pci.?lock|earfcn.?lock|lock.?cell|freq.?lock"},
+                            {"nr5g", "\\b5g\\b|nr.?band|nsa|sa.?mode|endc"},
+                            {"guest_wifi", "guest.?wifi|guest.?ssid|wlan.?guest|wifi.?guest|ssid2"},
+                            {"wifi_channel", "channel|bandwidth|htmode|bw.?20|bw.?40|bw.?80"},
+                            {"wifi_txpower", "tx.?power|transmit.?power|wifi.?power"},
+                            {"wps", "\\bwps\\b"},
+                            {"dns_config", "\\bdns\\b|primary.?dns|secondary.?dns|dns.?mode"},
+                            {"apn_config", "\\bapn\\b|pdp.?type|auth.?type"},
+                            {"ussd", "\\bussd\\b|mmi.?code"},
+                            {"sms_send_del", "sms.?send|send.?sms|sms.?del|delete.?sms|sms.?store"},
+                            {"schedule_reboot", "schedule.?reboot|auto.?reboot|timer.?reboot|reboot.?time"},
+                            {"ntp_time", "\\bntp\\b|time.?zone|sntp"},
+                            {"port_forward", "port.?forward|virtual.?server|nat.?forward"},
+                            {"dmz", "\\bdmz\\b"},
+                            {"upnp", "\\bupnp\\b"},
+                            {"vpn", "\\bvpn\\b|pptp|l2tp|ipsec|wireguard|openvpn"},
+                            {"ipv6", "\\bipv6\\b|slaac|dhcpv6"},
+                            {"dhcp_static", "static.?ip|dhcp.?bind|ip.?mac.?bind|reserve"},
+                            {"ip_url_filter", "ip.?filter|url.?filter|domain.?filter|website.?filter"},
+                            {"firewall_dos", "firewall|dos.?protect|spi.?firewall|alg"},
+                            {"parent_qos", "parent.?control|qos|speed.?limit|rate.?limit|bandwidth.?limit"},
+                            {"mac_filter", "mac.?filter|acl|black.?list|white.?list"},
+                            {"tr069", "tr069|cwmp|acs.?url"},
+                            {"antenna", "antenna|ext.?ant|external.?ant"},
+                            {"sim_pin", "sim.?pin|\\bpuk\\b|pin.?lock"},
+                            {"roaming", "roam"},
+                            {"data_limit", "data.?limit|flow.?limit|quota|month.?limit|traffic.?limit"},
+                            {"led_sleep", "led.?switch|led.?ctrl|night.?mode|sleep.?mode"},
+                            {"backup_syslog", "syslog|system.?log|export.?config|backup.?config|import.?config"},
+                            {"diag_ping_trace", "traceroute|trace.?route|ping.?diag|network.?diag"},
+                            {"admin_pwd", "change.?pass|modify.?pass|admin.?pass|user.?manage"},
+                            {"bridge_vlan", "bridge.?mode|\\bvlan\\b|ip.?passthrough"},
+                            {"mesh", "\\bmesh\\b|easymesh"}
+                        };
+                        Pattern[] featPats = new Pattern[featPatterns.length];
+                        Map<String, Integer> featCounts = new TreeMap<>();
+                        for (int i = 0; i < featPatterns.length; i++) {
+                            featPats[i] = Pattern.compile(featPatterns[i][1], Pattern.CASE_INSENSITIVE);
+                        }
+
+                        Map<Integer, Set<String>> cmdMethods = new TreeMap<>();
+                        Map<Integer, Set<String>> cmdKeys = new TreeMap<>();
+                        Map<Integer, Set<String>> cmdSubcmds = new TreeMap<>();
+                        Map<Integer, Integer> cmdHits = new TreeMap<>();
+                        Set<String> routes = new LinkedHashSet<>();
+                        List<String> scannedFiles = new ArrayList<>();
+
+                        Set<String> noiseKeys = new HashSet<>();
+                        Collections.addAll(noiseKeys, "cmd", "method", "language", "sessionId", "http", "https",
+                                "true", "false", "null", "undefined", "function", "return", "style", "class",
+                                "width", "height", "color", "value", "label", "title", "default", "success");
+
+                        int maxFiles = 14;
+                        int idx = 0;
+                        while (idx < queue.size() && scannedFiles.size() < maxFiles) {
+                            String urlStr = queue.get(idx++);
+                            if (visited.contains(urlStr)) continue;
+                            visited.add(urlStr);
+
+                            String body = httpGetText(urlStr, 4 * 1024 * 1024);
+                            if (body == null || body.isEmpty()) continue;
+
+                            String shortPath = urlStr.replace(baseUrl, "");
+                            if (shortPath.isEmpty()) shortPath = "/";
+                            scannedFiles.add(shortPath);
+
+                            // Queue referenced local JS files from HTML
+                            if (shortPath.equals("/") || shortPath.endsWith(".html")) {
+                                Matcher sm = srcPat.matcher(body);
+                                while (sm.find()) {
+                                    String src = sm.group(1).trim();
+                                    if (src.isEmpty() || src.startsWith("data:") || src.endsWith(".map")) continue;
+                                    if (src.startsWith("http://") || src.startsWith("https://")) {
+                                        if (!src.startsWith(baseUrl)) continue;
+                                    } else if (src.startsWith("//")) {
+                                        continue;
+                                    } else if (src.startsWith("/")) {
+                                        src = baseUrl + src;
+                                    } else {
+                                        src = baseUrl + "/" + src.replaceFirst("^\\./", "");
+                                    }
+                                    if (!visited.contains(src) && !queue.contains(src) && queue.size() < 24) {
+                                        queue.add(src);
+                                    }
+                                }
+                            }
+
+                            // Also detect webpack/vite chunk filenames mentioned inline (e.g. "static/js/app.1234.js")
+                            Matcher cmChunk = Pattern.compile("[\"']((?:static/|assets/)?js/[A-Za-z0-9_./\\-]{2,60}\\.js)[\"']").matcher(body);
+                            while (cmChunk.find() && queue.size() < 28) {
+                                String rel = cmChunk.group(1).replaceFirst("^/+", "");
+                                String full = baseUrl + "/" + rel;
+                                if (!visited.contains(full) && !queue.contains(full)) queue.add(full);
+                            }
+
+                            // Scan routes
+                            Matcher rm = routePat.matcher(body);
+                            while (rm.find() && routes.size() < 90) {
+                                routes.add(rm.group(1));
+                            }
+
+                            // Scan feature keyword counts
+                            for (int fi = 0; fi < featPatterns.length; fi++) {
+                                Matcher fm = featPats[fi].matcher(body);
+                                int c = 0;
+                                while (fm.find() && c < 50) c++;
+                                if (c > 0) {
+                                    String k = featPatterns[fi][0];
+                                    featCounts.put(k, (featCounts.containsKey(k) ? featCounts.get(k) : 0) + c);
+                                }
+                            }
+
+                            // Scan cmd numbers & surrounding metadata keys (NO literal values!)
+                            Matcher cm = cmdNumPat.matcher(body);
+                            while (cm.find()) {
+                                int cmdId;
+                                try { cmdId = Integer.parseInt(cm.group(1)); } catch (Exception ignored) { continue; }
+                                if (cmdId <= 0 || cmdId > 2000) continue;
+                                cmdHits.put(cmdId, (cmdHits.containsKey(cmdId) ? cmdHits.get(cmdId) : 0) + 1);
+
+                                int start = Math.max(0, cm.start() - 120);
+                                int end = Math.min(body.length(), cm.end() + 180);
+                                String win = body.substring(start, end);
+
+                                Set<String> mSet = cmdMethods.get(cmdId);
+                                if (mSet == null) { mSet = new LinkedHashSet<>(); cmdMethods.put(cmdId, mSet); }
+                                Matcher mm = methodPat.matcher(win);
+                                while (mm.find()) mSet.add(mm.group(1).toUpperCase(Locale.US));
+
+                                Set<String> sSet = cmdSubcmds.get(cmdId);
+                                if (sSet == null) { sSet = new LinkedHashSet<>(); cmdSubcmds.put(cmdId, sSet); }
+                                Matcher scm = subCmdPat.matcher(win);
+                                while (scm.find() && sSet.size() < 8) sSet.add(scm.group(1));
+
+                                Set<String> kSet = cmdKeys.get(cmdId);
+                                if (kSet == null) { kSet = new LinkedHashSet<>(); cmdKeys.put(cmdId, kSet); }
+                                Matcher km = keyPat.matcher(win);
+                                while (km.find() && kSet.size() < 12) {
+                                    String key = km.group(1);
+                                    if (!noiseKeys.contains(key)) kSet.add(key);
+                                }
+                            }
+                        }
+
+                        JSONObject cmdsJson = new JSONObject();
+                        for (Map.Entry<Integer, Integer> e : cmdHits.entrySet()) {
+                            int id = e.getKey();
+                            JSONObject info = new JSONObject();
+                            info.put("hits", e.getValue());
+                            Set<String> ms = cmdMethods.get(id);
+                            if (ms != null && !ms.isEmpty()) info.put("methods", new JSONArray(ms));
+                            Set<String> ss = cmdSubcmds.get(id);
+                            if (ss != null && !ss.isEmpty()) info.put("subcmds", new JSONArray(ss));
+                            Set<String> ks = cmdKeys.get(id);
+                            if (ks != null && !ks.isEmpty()) info.put("keys", new JSONArray(ks));
+                            cmdsJson.put(String.valueOf(id), info);
+                        }
+
+                        JSONObject featJson = new JSONObject();
+                        for (Map.Entry<String, Integer> e : featCounts.entrySet()) {
+                            featJson.put(e.getKey(), e.getValue());
+                        }
+
+                        out.put("ok", true);
+                        out.put("filesScanned", scannedFiles.size());
+                        out.put("fileList", new JSONArray(scannedFiles));
+                        out.put("routes", new JSONArray(routes));
+                        out.put("featureHits", featJson);
+                        out.put("cmds", cmdsJson);
+                    } catch (Exception e) {
+                        try {
+                            out.put("ok", false);
+                            out.put("error", e.getClass().getSimpleName() + ": " + e.getMessage());
+                        } catch (Exception ignored) {}
+                    }
+                    postNativeResponse(callbackId, out.toString());
+                }
+            });
+        }
+
+        private boolean isPrivateLanHost(String host) {
+            if (host == null || host.isEmpty()) return false;
+            if (host.equalsIgnoreCase("localhost") || host.equals("127.0.0.1")) return true;
+            Matcher m = Pattern.compile("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$").matcher(host);
+            if (!m.matches()) return false;
+            int a = Integer.parseInt(m.group(1));
+            int b = Integer.parseInt(m.group(2));
+            return (a == 192 && b == 168) || (a == 10) || (a == 172 && b >= 16 && b <= 31);
+        }
+
+        private String httpGetText(String urlStr, int maxBytes) {
+            HttpURLConnection conn = null;
+            InputStream is = null;
+            try {
+                URL url = new URL(urlStr);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(3000);
+                conn.setReadTimeout(4500);
+                conn.setUseCaches(false);
+                conn.setRequestProperty("Accept-Encoding", "identity");
+                conn.setRequestProperty("Referer", url.getProtocol() + "://" + url.getHost() + "/");
+                int code = conn.getResponseCode();
+                if (code < 200 || code >= 300) return null;
+                is = conn.getInputStream();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream(8192);
+                byte[] buf = new byte[8192];
+                int n, total = 0;
+                while ((n = is.read(buf)) != -1) {
+                    int take = Math.min(n, maxBytes - total);
+                    if (take <= 0) break;
+                    baos.write(buf, 0, take);
+                    total += take;
+                }
+                return baos.toString("UTF-8");
+            } catch (Exception ignored) {
+                return null;
+            } finally {
+                if (is != null) { try { is.close(); } catch (Exception ignored) {} }
+                if (conn != null) conn.disconnect();
+            }
         }
     }
 
