@@ -802,48 +802,162 @@
     .btn-ico { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; pointer-events: none; }
 
-    /* DEVICE CARDS */
+    /* USERS SUMMARY HERO CARD */
+    .dev-hero {
+      position: relative; overflow: hidden;
+      background: var(--hero-grad);
+      border-radius: 20px; padding: 13px 14px 12px;
+      margin-bottom: 10px; color: #fff;
+      box-shadow: var(--hero-shadow);
+    }
+    .dev-hero::before {
+      content: ""; position: absolute; right: -40px; top: -40px;
+      width: 130px; height: 130px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.20) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .dev-hero-top {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .dev-hero-title {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 14.5px; font-weight: 800; letter-spacing: -0.2px; color: #fff;
+    }
+    .dev-live-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #34D399;
+      box-shadow: 0 0 8px rgba(52,211,153,0.9); animation: pulseOnline 2s infinite; flex-shrink: 0;
+    }
+    .dev-mode-btn {
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.34);
+      color: #fff; font-size: 10.5px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    .dev-mode-btn.priv { background: rgba(16,185,129,0.35); border-color: rgba(110,231,183,0.65); }
+    .dev-hero-bw {
+      position: relative; z-index: 1;
+      display: flex; align-items: baseline; justify-content: flex-start; gap: 14px;
+      margin-bottom: 10px; font-variant-numeric: tabular-nums;
+    }
+    .dev-hero-bw span { font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,0.92); }
+    .dev-hero-bw b { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+    .dev-hero-bw .dl-c { color: #6EE7B7; }
+    .dev-hero-bw .ul-c { color: #7DD3FC; }
+    .dev-hero-chips {
+      position: relative; z-index: 1;
+      display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    }
+    .dev-hero-chips::-webkit-scrollbar { display: none; }
+    .dh-chip {
+      border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.14);
+      color: #fff; font-size: 10.5px; font-weight: 800;
+      padding: 4px 9px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .dh-chip:active { transform: scale(0.95); }
+    .dh-chip.active { background: #FFFFFF; color: #1E3A8A; border-color: #FFFFFF; box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
+    .dh-chip i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+
+    /* CLEAN SLIM USERS TOOLBAR */
+    .dev-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 9px;
+    }
+    .dev-tool-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .ico-btn {
+      width: 31px; height: 31px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-soft); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .ico-btn:active { transform: scale(0.93); }
+    .ico-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .ico-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+    /* SLEEK REDESIGNED DEVICE CARDS */
     .dev-card {
       position: relative; overflow: hidden;
       background: var(--surface); border: 1px solid var(--border-soft);
-      border-left: 4px solid #0EA5E9;
-      border-radius: 17px; padding: 11px 12px 10px 12px; margin-bottom: 10px;
+      border-radius: 18px; padding: 12px 12px 10px; margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .dev-card.band-5g { border-left-color: #8B5CF6; }
-    .dev-card.band-lan { border-left-color: #64748B; }
-    .dev-card.blocked { border-color: #FECDD3; border-left-color: #E11D48; background: linear-gradient(180deg, #FFF5F6 0%, #FFFFFF 100%); }
-    .dev-card.allowed { border-color: #A7F3D0; border-left-color: #10B981; }
-    html[data-theme="dark"] .dev-card.blocked { background: linear-gradient(180deg, #2B1320 0%, #131C2F 100%); border-color: #881337; }
-    html[data-theme="dark"] .dev-card.allowed { border-color: #047857; }
-    .dev-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+    .dev-card.blocked { border-color: rgba(244,63,94,0.45); background: linear-gradient(180deg, #FFF5F6 0%, #FFFFFF 100%); }
+    .dev-card.allowed { border-color: rgba(16,185,129,0.48); }
+    html[data-theme="dark"] .dev-card.blocked { background: linear-gradient(180deg, #2B1320 0%, #131C2F 100%); border-color: rgba(244,63,94,0.5); }
+    html[data-theme="dark"] .dev-card.allowed { border-color: rgba(16,185,129,0.5); }
+    .dev-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .dev-ico {
       width: 40px; height: 40px; border-radius: 12px;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      background: linear-gradient(135deg, #E0F2FE, #DBEAFE); color: #0284C7;
+      color: #fff;
+      background: linear-gradient(135deg, #0EA5E9, #2563EB);
+      box-shadow: 0 5px 12px rgba(37,99,235,0.24);
     }
-    .dev-ico.t-laptop { background: linear-gradient(135deg, #EDE9FE, #E0E7FF); color: #6D28D9; }
-    .dev-ico.t-tablet { background: linear-gradient(135deg, #FEF3C7, #FFEDD5); color: #D97706; }
-    .dev-ico.t-other { background: linear-gradient(135deg, #F1F5F9, #E2E8F0); color: #475569; }
-    html[data-theme="dark"] .dev-ico { background: linear-gradient(135deg, #102A43, #1E3A5F); color: #7DD3FC; }
-    html[data-theme="dark"] .dev-ico.t-laptop { background: linear-gradient(135deg, #2A1E4D, #312E81); color: #C4B5FD; }
-    html[data-theme="dark"] .dev-ico.t-tablet { background: linear-gradient(135deg, #3B280D, #451A03); color: #FCD34D; }
-    html[data-theme="dark"] .dev-ico.t-other { background: #1E293B; color: #94A3B8; }
-    .dev-ico svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dev-ico.b-5g { background: linear-gradient(135deg, #6366F1, #8B5CF6); box-shadow: 0 5px 12px rgba(124,58,237,0.28); }
+    .dev-ico.t-tablet { background: linear-gradient(135deg, #F59E0B, #F97316); box-shadow: 0 5px 12px rgba(249,115,22,0.28); }
+    .dev-ico.t-laptop { background: linear-gradient(135deg, #10B981, #0EA5E9); box-shadow: 0 5px 12px rgba(16,185,129,0.28); }
+    .dev-ico.t-other { background: linear-gradient(135deg, #64748B, #475569); box-shadow: 0 4px 10px rgba(71,85,105,0.24); }
+    .dev-ico svg { width: 19px; height: 19px; stroke: #fff; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
     .dev-info { flex: 1; min-width: 0; }
-    .dev-name { font-size: 13.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .dev-meta { font-size: 10.5px; color: var(--muted); font-family: monospace; margin-top: 2px; word-break: break-all; cursor: pointer; }
-    .dev-spd { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-    .spd-pill {
-      display: flex; align-items: center; justify-content: center; gap: 4px;
-      border-radius: 9px; padding: 5px 7px; font-size: 11px; font-weight: 800;
+    .dev-top-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .dev-name { font-size: 13.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; line-height: 1.25; }
+    .dev-spd-col { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; line-height: 1.3; }
+    .dev-spd-dl { font-size: 11.5px; font-weight: 800; color: #059669; white-space: nowrap; }
+    .dev-spd-ul { font-size: 10.5px; font-weight: 700; color: #0284C7; white-space: nowrap; }
+    html[data-theme="dark"] .dev-spd-dl { color: #34D399; }
+    html[data-theme="dark"] .dev-spd-ul { color: #38BDF8; }
+    .dev-meta { font-size: 10.5px; color: var(--muted); font-family: monospace; margin-top: 2px; word-break: normal; cursor: pointer; }
+    .dev-bw-track {
+      width: 100%; height: 4px; border-radius: 99px;
+      background: var(--subtle2); overflow: hidden; margin-bottom: 9px;
     }
-    .spd-pill.dl { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
-    .spd-pill.ul { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-    html[data-theme="dark"] .spd-pill.dl { background: #0C2E25; color: #6EE7B7; border-color: #065F46; }
-    html[data-theme="dark"] .spd-pill.ul { background: #102542; color: #93C5FD; border-color: #1E40AF; }
-    .dev-acts { display: flex; gap: 6px; }
-    .dev-acts .btn.sm { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 5px; }
+    .dev-bw-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #8B5CF6, #06B6D4, #10B981);
+      transition: width 0.35s ease;
+    }
+    .dev-bw-fill.b24 { background: linear-gradient(90deg, #0EA5E9, #10B981); }
+    .dev-acts {
+      display: flex; gap: 6px; padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .dev-acts .btn.sm {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 7px 6px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
+    }
+
+    /* SPEED TEST PRO PHASE & LIVE CURVE */
+    .st-phases {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;
+    }
+    .st-phase-pill {
+      text-align: center; padding: 5px 4px; border-radius: 10px;
+      background: var(--subtle); border: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 700; color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .st-phase-pill.active-ping { background: #ECFDF5; border-color: #10B981; color: #047857; }
+    .st-phase-pill.active-dl { background: #E0F2FE; border-color: #0EA5E9; color: #0369A1; }
+    .st-phase-pill.active-ul { background: #EDE9FE; border-color: #8B5CF6; color: #6D28D9; }
+    .st-phase-pill.done { background: var(--subtle2); border-color: var(--primary); color: var(--primary); }
+    html[data-theme="dark"] .st-phase-pill.active-ping { background: #0C3227; color: #6EE7B7; }
+    html[data-theme="dark"] .st-phase-pill.active-dl { background: #102A43; color: #7DD3FC; }
+    html[data-theme="dark"] .st-phase-pill.active-ul { background: #2A1E4D; color: #C4B5FD; }
+    .st-live-svg { width: 100%; height: 48px; display: block; overflow: visible; }
+    .st-gauge-smooth { transition: stroke-dashoffset 0.14s linear; }
+    .st-meta-line {
+      text-align: center; font-size: 10px; font-weight: 700; color: var(--muted);
+      margin-bottom: 8px; font-variant-numeric: tabular-nums;
+    }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .grid4 .tile.compact { padding: 6px 5px; text-align: center; }
+    .grid4 .tile .val { font-size: 12.5px; }
 
     /* RULE / PARENTAL CONTROL HIGHLIGHT */
     .pc-card { transition: background 0.25s ease, border-color 0.25s ease; padding: 11px 13px; }
@@ -1179,6 +1293,7 @@
   </style>
 </head>
 <body>
+
 
   <!-- TOP BAR -->
   <div class="topbar-wrap">
@@ -1540,28 +1655,55 @@
       <!-- SUB-VIEW 1: ACTIVE DEVICES -->
       <div id="subDevActive">
         <div id="pcWarnBanner" class="action-banner hidden">
-          <span data-i18n="pc_warn_off">স্পিড লিমিট মাস্টার সুইচ বন্ধ আছে — রুল কাজ করবে না।</span>
+          <span data-i18n="pc_warn_off">স্পিড লিমিট মাস্টার সুইচ বন্ধ — রুল কাজ করবে না।</span>
           <button id="btnPcQuickOn" class="btn warn xs" type="button" data-i18n="turn_on">চালু করুন</button>
         </div>
         <div id="wlActiveNotice" class="msg ok hidden" data-i18n="wl_active_notice">
           প্রাইভেট মোড চালু: শুধুমাত্র অনুমোদিত ডিভাইস ইন্টারনেট পাবে।
         </div>
 
-        <div class="search-box hidden" id="devSearchWrap">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input id="inpDevSearch" type="text" placeholder="নাম, IP বা MAC খুঁজুন..." />
+        <!-- COMPACT GRADIENT USERS SUMMARY HERO CARD -->
+        <div id="devHeroCard" class="dev-hero">
+          <div class="dev-hero-top">
+            <div class="dev-hero-title">
+              <span class="dev-live-dot"></span>
+              <span id="dhOnlineTxt">0টি ডিভাইস অনলাইন</span>
+            </div>
+            <button id="dhModeBtn" class="dev-mode-btn" type="button">নরমাল মোড</button>
+          </div>
+          <div class="dev-hero-bw">
+            <span><b id="dhTotalDl" class="dl-c">↓ 0 KB/s</b></span>
+            <span><b id="dhTotalUl" class="ul-c">↑ 0 KB/s</b></span>
+          </div>
+          <div class="dev-hero-chips" id="devFilterChips">
+            <button class="dh-chip" type="button" data-filter="5g"><i style="background:#C4B5FD;"></i><span id="dhCnt5g">5G: 0</span></button>
+            <button class="dh-chip" type="button" data-filter="24g"><i style="background:#7DD3FC;"></i><span id="dhCnt24g">2.4G: 0</span></button>
+            <button class="dh-chip" type="button" data-filter="blocked"><i style="background:#FDA4AF;"></i><span id="dhCntBlk">ব্লকড: 0</span></button>
+            <button class="dh-chip" type="button" data-filter="limited"><i style="background:#FCD34D;"></i><span id="dhCntLim">লিমিট: 0</span></button>
+          </div>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+        <!-- SLIM UNCLUTTERED TOOLBAR -->
+        <div class="dev-toolbar">
           <div class="filter-row" id="devSortRow" style="margin-bottom:0;">
             <button class="f-pill active" type="button" data-sort="name" data-i18n="sort_name">নাম</button>
             <button class="f-pill" type="button" data-sort="speed" data-i18n="sort_speed">স্পিড</button>
             <button class="f-pill" type="button" data-sort="band" data-i18n="sort_band">ব্যান্ড</button>
           </div>
-          <div style="display:flex;gap:5px;flex-shrink:0;">
+          <div class="dev-tool-acts">
+            <button id="btnDevSearchToggle" class="ico-btn" type="button" aria-label="Search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
+            <button id="btnDevRefresh" class="ico-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            </button>
             <button id="btnLimitAll" class="btn soft-amber sm btn-ico" type="button" data-i18n="limit_all">সবাইকে</button>
-            <button id="btnDevRefresh" class="btn soft sm" type="button" data-i18n="refresh">রিফ্রেশ</button>
           </div>
+        </div>
+
+        <div class="search-box hidden" id="devSearchWrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="inpDevSearch" type="text" placeholder="নাম, IP বা MAC খুঁজুন..." />
         </div>
 
         <div id="devList">
@@ -1876,7 +2018,7 @@
             <span class="db-ico"><svg viewBox="0 0 24 24"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg></span>
             <div>
               <div class="db-title" data-i18n="qa_speed_test">স্পিড টেস্ট</div>
-              <div id="setSpeedMini" class="db-sub">5 / 10 / 25 MB</div>
+              <div id="setSpeedMini" class="db-sub">6s / 10s / 15s • DL+UL</div>
             </div>
           </button>
           <button id="btnOpenPing" class="diag-btn ping" type="button">
@@ -2226,10 +2368,17 @@
 
       <!-- SPEED TEST -->
       <div id="paneDiagSpeed" class="hidden">
-        <div class="chips" id="stSizeChips" style="justify-content:center;margin-bottom:6px;">
-          <button class="chip" type="button" data-mb="5">5 MB</button>
-          <button class="chip active" type="button" data-mb="10">10 MB</button>
-          <button class="chip" type="button" data-mb="25">25 MB</button>
+        <div class="chips" id="stSizeChips" style="justify-content:center;margin-bottom:8px;">
+          <button class="chip" type="button" data-sec="6" data-i18n="st_quick">দ্রুত (6s)</button>
+          <button class="chip active" type="button" data-sec="10" data-i18n="st_std">নির্ভুল (10s)</button>
+          <button class="chip" type="button" data-sec="15" data-i18n="st_pro">প্রো (15s)</button>
+          <button id="btnStUlToggle" class="chip active" type="button">+ Upload</button>
+        </div>
+
+        <div class="st-phases">
+          <div id="stPhPing" class="st-phase-pill">Ping</div>
+          <div id="stPhDl" class="st-phase-pill" data-i18n="download">ডাউনলোড</div>
+          <div id="stPhUl" class="st-phase-pill" data-i18n="upload">আপলোড</div>
         </div>
 
         <div class="spd-gauge-wrap">
@@ -2243,7 +2392,7 @@
               </linearGradient>
             </defs>
             <path id="stGaugeTrack" d="M 24 122 A 86 86 0 1 1 196 122" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round" />
-            <path id="stGaugeFill" d="M 24 122 A 86 86 0 1 1 196 122" fill="none" stroke="url(#gradGauge)" stroke-width="14" stroke-linecap="round" stroke-dasharray="270" stroke-dashoffset="270" />
+            <path id="stGaugeFill" class="st-gauge-smooth" d="M 24 122 A 86 86 0 1 1 196 122" fill="none" stroke="url(#gradGauge)" stroke-width="14" stroke-linecap="round" stroke-dasharray="270" stroke-dashoffset="270" />
           </svg>
           <div class="spd-gauge-center">
             <div id="vStMbps" class="spd-gauge-val">0.0</div>
@@ -2252,13 +2401,34 @@
           </div>
         </div>
 
-        <div class="st-prog"><div id="stProgFill" class="st-prog-fill"></div></div>
-
-        <div class="grid3" style="margin-bottom:10px;">
-          <div class="tile compact"><div class="lbl">Ping</div><div id="vStPing" class="val c-good">-</div></div>
-          <div class="tile compact"><div class="lbl" data-i18n="peak">পিক</div><div id="vStPeak" class="val c-purp">-</div></div>
-          <div class="tile compact"><div class="lbl" data-i18n="used">ব্যবহার</div><div id="vStUsed" class="val c-info">-</div></div>
+        <div class="graph-box no-click" style="margin-top:0;margin-bottom:7px;padding:4px 6px;">
+          <svg id="svgStLive" class="st-live-svg" viewBox="0 0 320 48" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gradStCurve" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0EA5E9" />
+                <stop offset="55%" stop-color="#6366F1" />
+                <stop offset="100%" stop-color="#10B981" />
+              </linearGradient>
+              <linearGradient id="gradStFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#6366F1" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="44" x2="320" y2="44" stroke="var(--chart-grid)" stroke-width="1" />
+            <path id="pStArea" d="" fill="url(#gradStFill)" />
+            <path id="pStLine" d="" fill="none" stroke="url(#gradStCurve)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
+
+        <div class="st-prog" style="margin-bottom:8px;"><div id="stProgFill" class="st-prog-fill"></div></div>
+
+        <div class="grid4" style="margin-bottom:6px;">
+          <div class="tile compact"><div class="lbl">Ping</div><div id="vStPing" class="val c-good">-</div></div>
+          <div class="tile compact"><div class="lbl" data-i18n="dl_short">DL</div><div id="vStDl" class="val c-info">-</div></div>
+          <div class="tile compact"><div class="lbl" data-i18n="ul_short">UL</div><div id="vStUl" class="val c-purp">-</div></div>
+          <div class="tile compact"><div class="lbl" data-i18n="peak">পিক</div><div id="vStPeak" class="val c-warn">-</div></div>
+        </div>
+        <div id="vStMeta" class="st-meta-line">4 Streams • Time-based • Cloudflare</div>
 
         <button id="btnStToggle" class="btn" type="button" data-i18n="start_speed">স্পিড টেস্ট শুরু করুন</button>
 
@@ -2453,6 +2623,7 @@
       <span data-i18n="nav_settings">টুলস</span>
     </button>
   </nav>
+  
   <script>
     // ============ BILINGUAL I18N (বাংলা / English) ============
     var I18N = {
@@ -2634,6 +2805,12 @@
         start_ping: 'পিং শুরু করুন',
         stop_ping: 'পিং বন্ধ করুন',
         st_tap_start: 'শুরু করতে নিচে ট্যাপ করুন',
+        st_quick: 'দ্রুত (6s)',
+        st_std: 'নির্ভুল (10s)',
+        st_pro: 'প্রো (15s)',
+        online_devs: '{n}টি ডিভাইস অনলাইন',
+        limited_short: 'লিমিট: {n}',
+        blocked_short: 'ব্লকড: {n}',
         peak: 'পিক',
         used: 'ব্যবহার',
         start_speed: 'স্পিড টেস্ট শুরু করুন',
@@ -2855,7 +3032,13 @@
         live_latency: 'Live Latency (ms)',
         start_ping: 'Start Ping',
         stop_ping: 'Stop Ping',
-        st_tap_start: 'Tap Start to test download',
+        st_tap_start: 'Tap Start to run test',
+        st_quick: 'Quick (6s)',
+        st_std: 'Accurate (10s)',
+        st_pro: 'Pro (15s)',
+        online_devs: '{n} Online Devices',
+        limited_short: 'Limited: {n}',
+        blocked_short: 'Blocked: {n}',
         peak: 'Peak',
         used: 'Used',
         start_speed: 'Start Speed Test',
@@ -2932,6 +3115,8 @@
       devSubTab: 'Active',
       wifiSubTab: '24',
       devSort: 'name',
+      devFilter: '',
+      devSearchOpen: false,
       devSearch: '',
       lastSpeedSortAt: 0,
       lastSortedMacs: [],
@@ -3131,9 +3316,10 @@
       return 'phone';
     }
 
-    function deviceIconHtml(devType) {
+    function deviceIconHtml(devType, band) {
       var tp = ICON_SVG[devType] ? devType : 'phone';
-      return '<div class="dev-ico t-' + tp + '">' + ICON_SVG[tp] + '</div>';
+      var extra = (tp === 'phone' && band === '5G') ? ' b-5g' : '';
+      return '<div class="dev-ico t-' + tp + extra + '">' + ICON_SVG[tp] + '</div>';
     }
 
     function safeAsciiRemark(name, mac) {
@@ -3967,22 +4153,64 @@
       if (navDevBadge) { navDevBadge.textContent = allArr.length; navDevBadge.classList.toggle('hidden', allArr.length <= 0); }
 
       var searchWrap = document.getElementById('devSearchWrap');
-      if (searchWrap) searchWrap.classList.toggle('hidden', allArr.length < 4 && !state.devSearch);
+      if (searchWrap) searchWrap.classList.toggle('hidden', !state.devSearchOpen && !state.devSearch);
+      var sTog = document.getElementById('btnDevSearchToggle');
+      if (sTog) sTog.classList.toggle('active', !!(state.devSearchOpen || state.devSearch));
 
       var isWhitelist = !state.macAcceptAllV4;
       document.getElementById('wlActiveNotice').classList.toggle('hidden', !isWhitelist);
       var pcWarn = document.getElementById('pcWarnBanner');
       if (pcWarn) pcWarn.classList.toggle('hidden', state.parentControlOn || state.speedRules.length === 0);
 
+      // Compute Hero Card totals & counts
+      var cnt5 = 0, cnt24 = 0, cntBlk = 0, cntLim = 0, totDl = 0, totUl = 0, maxBw = 0;
+      for (var hi = 0; hi < allArr.length; hi++) {
+        var hd = allArr[hi];
+        if (hd.band === '5G') cnt5++;
+        else if (hd.band === '2.4G') cnt24++;
+        if (isMacBlocked(hd.mac) || (isWhitelist && !isMacAllowed(hd.mac))) cntBlk++;
+        var hLim = findSpeedRule(hd.mac);
+        if (hLim && hLim.enableRule) cntLim++;
+        totDl += (hd.txrate || 0);
+        totUl += (hd.rxrate || 0);
+        var dSum = (hd.txrate || 0) + (hd.rxrate || 0);
+        if (dSum > maxBw) maxBw = dSum;
+      }
+      var dhOnline = document.getElementById('dhOnlineTxt');
+      if (dhOnline) dhOnline.textContent = t('online_devs', { n: allArr.length });
+      var dhMode = document.getElementById('dhModeBtn');
+      if (dhMode) {
+        dhMode.textContent = isWhitelist ? ('🔒 ' + t('mode_private')) : ('✓ ' + t('mode_normal'));
+        dhMode.className = 'dev-mode-btn' + (isWhitelist ? ' priv' : '');
+      }
+      var dhDl = document.getElementById('dhTotalDl'), dhUl = document.getElementById('dhTotalUl');
+      if (dhDl) dhDl.textContent = '↓ ' + formatBytesPerSec(totDl);
+      if (dhUl) dhUl.textContent = '↑ ' + formatBytesPerSec(totUl);
+      var el5 = document.getElementById('dhCnt5g'); if (el5) el5.textContent = '5G: ' + cnt5;
+      var el24 = document.getElementById('dhCnt24g'); if (el24) el24.textContent = '2.4G: ' + cnt24;
+      var elBlk = document.getElementById('dhCntBlk'); if (elBlk) elBlk.textContent = t('blocked_short', { n: cntBlk });
+      var elLim = document.getElementById('dhCntLim'); if (elLim) elLim.textContent = t('limited_short', { n: cntLim });
+      document.querySelectorAll('#devFilterChips .dh-chip').forEach(function (c) {
+        c.classList.toggle('active', c.getAttribute('data-filter') === state.devFilter);
+      });
+
       var connCntEl = document.getElementById('macConnCnt');
       if (connCntEl) connCntEl.textContent = allArr.length;
       renderMacModeUI(allArr);
 
       var q = state.devSearch.trim().toLowerCase();
-      var arr = q ? allArr.filter(function (d) {
-        return getDisplayName(d.mac, d.origName).toLowerCase().indexOf(q) >= 0 ||
-          d.mac.toLowerCase().indexOf(q) >= 0 || String(d.ip).toLowerCase().indexOf(q) >= 0;
-      }) : allArr;
+      var f = state.devFilter || '';
+      var arr = allArr.filter(function (d) {
+        if (f === '5g' && d.band !== '5G') return false;
+        if (f === '24g' && d.band !== '2.4G') return false;
+        if (f === 'blocked' && !(isMacBlocked(d.mac) || (isWhitelist && !isMacAllowed(d.mac)))) return false;
+        if (f === 'limited') { var lr = findSpeedRule(d.mac); if (!(lr && lr.enableRule)) return false; }
+        if (q) {
+          return getDisplayName(d.mac, d.origName).toLowerCase().indexOf(q) >= 0 ||
+            d.mac.toLowerCase().indexOf(q) >= 0 || String(d.ip).toLowerCase().indexOf(q) >= 0;
+        }
+        return true;
+      });
 
       var box = document.getElementById('devList');
       if (!arr.length) {
@@ -4003,7 +4231,7 @@
           var lim = findSpeedRule(d.mac);
           var newBadge = state.newMacsSession[d.mac] ? (' <span class="badge new">' + t('new_badge') + '</span>') : '';
           var limBadge = (lim && lim.enableRule) ? (' <span class="badge lim">↓' + escapeHtml(lim.maxSpeed) + 'M</span>') : '';
-          var statusBadge = '', cardCls = d.band === '5G' ? 'band-5g' : (d.band === 'LAN' ? 'band-lan' : ''), actBtnHtml = '';
+          var statusBadge = '', cardCls = '', actBtnHtml = '';
 
           if (isWhitelist) {
             if (allowed) {
@@ -4022,17 +4250,24 @@
             }
           }
           var origSub = (getCustomInfo(d.mac) && getCustomInfo(d.mac).name && d.origName) ? (d.origName + ' • ') : '';
+          var myBw = (d.txrate || 0) + (d.rxrate || 0);
+          var bwPct = (maxBw > 0 && myBw > 0) ? Math.max(4, Math.min(100, Math.round((myBw / maxBw) * 100))) : 0;
+          var bwCls = d.band === '2.4G' ? ' b24' : '';
+
           html += '<div class="dev-card ' + cardCls + '">' +
-            '<div class="dev-head">' + deviceIconHtml(devType) +
+            '<div class="dev-head">' + deviceIconHtml(devType, d.band) +
               '<div class="dev-info">' +
-                '<div class="dev-name">' + escapeHtml(dispName) + ' <span class="badge ' + bandCls + '">' + escapeHtml(d.band) + '</span>' + statusBadge + limBadge + newBadge + '</div>' +
-                '<div class="dev-meta act-copy-mac" data-mac="' + escapeHtml(d.mac) + '" style="word-break:normal;">' + escapeHtml(origSub + d.ip) + ' • <span style="white-space:nowrap;">' + escapeHtml(d.mac) + '</span></div>' +
+                '<div class="dev-top-line">' +
+                  '<div class="dev-name">' + escapeHtml(dispName) + ' <span class="badge ' + bandCls + '">' + escapeHtml(d.band) + '</span>' + statusBadge + limBadge + newBadge + '</div>' +
+                  '<div class="dev-spd-col">' +
+                    '<div class="dev-spd-dl">↓ ' + formatBytesPerSec(d.txrate) + '</div>' +
+                    '<div class="dev-spd-ul">↑ ' + formatBytesPerSec(d.rxrate) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="dev-meta act-copy-mac" data-mac="' + escapeHtml(d.mac) + '">' + escapeHtml(origSub + d.ip) + ' • <span style="white-space:nowrap;">' + escapeHtml(d.mac) + '</span></div>' +
               '</div>' +
             '</div>' +
-            '<div class="dev-spd">' +
-              '<span class="spd-pill dl">↓ ' + formatBytesPerSec(d.txrate) + '</span>' +
-              '<span class="spd-pill ul">↑ ' + formatBytesPerSec(d.rxrate) + '</span>' +
-            '</div>' +
+            '<div class="dev-bw-track"><div class="dev-bw-fill' + bwCls + '" style="width:' + bwPct + '%"></div></div>' +
             '<div class="dev-acts">' + actBtnHtml +
               '<button class="btn sm soft-amber act-limit" type="button" data-mac="' + escapeHtml(d.mac) + '" data-name="' + escapeHtml(dispName) + '">' + icoGauge + '<span>' + t('limit') + '</span></button>' +
               '<button class="btn sm soft-blue act-rename" type="button" data-mac="' + escapeHtml(d.mac) + '" data-orig="' + escapeHtml(d.origName) + '">' + icoEdit + '<span>' + t('rename') + '</span></button>' +
@@ -5139,7 +5374,7 @@
     // ============ DIAGNOSTICS: PING MONITOR & SPEED TEST ============
     var GAUGE_LEN = 270;
     var pingState = { running: false, timer: null, host: '1.1.1.1', port: 53, lbl: 'Cloudflare', samples: [], sent: 0, lost: 0 };
-    var speedState = { running: false, sizeMb: 10, testId: '', pingMs: null, hist: [] };
+    var speedState = { running: false, durationSec: 10, includeUpload: true, phase: '', curve: [], testId: '', pingMs: null, jitterMs: 0, dlMbps: 0, ulMbps: 0, hist: [] };
     try {
       var savedHist = localStorage.getItem('rw_speed_hist');
       if (savedHist) speedState.hist = JSON.parse(savedHist) || [];
@@ -5259,17 +5494,47 @@
       var ratio = Math.min(1, Math.log10(1 + val / 8) / Math.log10(1 + 100 / 8));
       document.getElementById('stGaugeFill').setAttribute('stroke-dashoffset', (GAUGE_LEN * (1 - ratio)).toFixed(1));
     }
+    function setStPhase(active) {
+      var pP = document.getElementById('stPhPing'), pD = document.getElementById('stPhDl'), pU = document.getElementById('stPhUl');
+      if (!pP || !pD || !pU) return;
+      pP.className = 'st-phase-pill'; pD.className = 'st-phase-pill'; pU.className = 'st-phase-pill';
+      pU.classList.toggle('hidden', !speedState.includeUpload);
+      if (active === 'ping') pP.classList.add('active-ping');
+      else if (active === 'dl') { pP.classList.add('done'); pD.classList.add('active-dl'); }
+      else if (active === 'ul') { pP.classList.add('done'); pD.classList.add('done'); pU.classList.add('active-ul'); }
+      else if (active === 'done') { pP.classList.add('done'); pD.classList.add('done'); if (speedState.includeUpload) pU.classList.add('done'); }
+    }
+    function renderStCurve() {
+      var arr = speedState.curve, lineEl = document.getElementById('pStLine'), areaEl = document.getElementById('pStArea');
+      if (!lineEl || !areaEl) return;
+      if (!arr || !arr.length) { lineEl.setAttribute('d', ''); areaEl.setAttribute('d', ''); return; }
+      var maxV = 10;
+      for (var i = 0; i < arr.length; i++) if (arr[i] * 1.2 > maxV) maxV = arr[i] * 1.2;
+      var W = 312, xS = 4, yT = 4, yB = 44, H = yB - yT, pts = [];
+      var maxN = Math.max(2, arr.length);
+      var step = W / (maxN - 1);
+      for (var j = 0; j < arr.length; j++) {
+        pts.push({ x: xS + j * step, y: yB - Math.min(1, arr[j] / maxV) * H });
+      }
+      var dL = buildSmoothPath(pts);
+      lineEl.setAttribute('d', dL);
+      areaEl.setAttribute('d', dL + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + yB + ' L' + pts[0].x.toFixed(1) + ',' + yB + ' Z');
+    }
     function renderSpeedHistory() {
       var wrap = document.getElementById('stHistWrap'), list = document.getElementById('stHistList');
       if (!speedState.hist.length) { wrap.classList.add('hidden'); list.innerHTML = ''; return; }
       var last = speedState.hist[0];
-      var sMini = document.getElementById('setSpeedMini'); if (sMini && last) sMini.textContent = last.mbps.toFixed(1) + ' Mbps';
-      var qBadge = document.getElementById('qaSpeedBadge'); if (qBadge && last) { qBadge.textContent = Math.round(last.mbps) + 'M'; qBadge.classList.remove('hidden'); }
+      var lastDl = Number(last.dlMbps != null ? last.dlMbps : last.mbps) || 0;
+      var sMini = document.getElementById('setSpeedMini'); if (sMini) sMini.textContent = lastDl.toFixed(1) + ' Mbps';
+      var qBadge = document.getElementById('qaSpeedBadge'); if (qBadge) { qBadge.textContent = Math.round(lastDl) + 'M'; qBadge.classList.remove('hidden'); }
       var html = '';
       for (var i = 0; i < speedState.hist.length; i++) {
         var it = speedState.hist[i];
-        html += '<div class="st-hist-row"><span style="color:var(--muted);font-weight:600;">' + escapeHtml(it.time) + ' • ' + it.sizeMb + 'MB</span>' +
-          '<span><b class="c-info">' + Number(it.mbps).toFixed(1) + ' Mbps</b>' + (it.ping != null ? ' <span style="color:var(--muted);">(' + Math.round(it.ping) + ' ms)</span>' : '') + '</span></div>';
+        var dl = Number(it.dlMbps != null ? it.dlMbps : it.mbps) || 0;
+        var ul = it.ulMbps > 0 ? (' ↑' + Number(it.ulMbps).toFixed(1)) : '';
+        var meta = it.durSec ? (it.durSec + 's') : (it.sizeMb ? (it.sizeMb + 'MB') : '10s');
+        html += '<div class="st-hist-row"><span style="color:var(--muted);font-weight:600;">' + escapeHtml(it.time) + ' • ' + meta + '</span>' +
+          '<span><b class="c-info">↓' + dl.toFixed(1) + '</b><b class="c-purp">' + ul + '</b> Mbps' + (it.ping != null ? ' <span style="color:var(--muted);">(' + Math.round(it.ping) + ' ms)</span>' : '') + '</span></div>';
       }
       list.innerHTML = html; wrap.classList.remove('hidden');
     }
@@ -5280,47 +5545,84 @@
     window.__onSpeedTestEvent = function (testId, rawJson) {
       if (testId !== speedState.testId) return;
       var ev; try { ev = JSON.parse(rawJson); } catch (e) { return; }
-      if (ev.type === 'progress') {
-        setGaugeMbps(ev.mbps);
-        document.getElementById('vStSub').textContent = (ev.mbps / 8).toFixed(2) + ' MB/s • Testing...';
-        document.getElementById('vStPeak').textContent = Number(ev.peakMbps || 0).toFixed(1) + ' M';
-        document.getElementById('vStUsed').textContent = formatBytes(ev.totalBytes || 0);
-        document.getElementById('stProgFill').style.width = Math.round((ev.progress || 0) * 100) + '%';
+      if (ev.type === 'ping') {
+        if (ev.pingMs != null) {
+          speedState.pingMs = Number(ev.pingMs);
+          speedState.jitterMs = Number(ev.jitterMs || 0);
+          document.getElementById('vStPing').textContent = Math.round(speedState.pingMs) + 'ms';
+        } else {
+          document.getElementById('vStPing').textContent = 'N/A';
+        }
+        document.getElementById('vStMeta').textContent = '4 Streams • Jitter ' + Number(ev.jitterMs || 0).toFixed(1) + ' ms • Cloudflare';
+      } else if (ev.type === 'phase') {
+        speedState.phase = ev.phase;
+        speedState.curve = [];
+        renderStCurve();
+        setStPhase(ev.phase);
+        if (ev.phase === 'dl') {
+          document.getElementById('vStSub').textContent = (state.lang === 'bn' ? 'ডাউনলোড টেস্ট চলছে (' : 'Downloading (') + (ev.streams || 4) + ' streams)...';
+        } else if (ev.phase === 'ul') {
+          speedState.dlMbps = Number(ev.dlMbps || 0);
+          document.getElementById('vStDl').textContent = speedState.dlMbps.toFixed(1);
+          document.getElementById('vStPeak').textContent = Number(ev.dlPeakMbps || 0).toFixed(1);
+          setGaugeMbps(0);
+          document.getElementById('vStSub').textContent = (state.lang === 'bn' ? 'আপলোড টেস্ট চলছে (' : 'Uploading (') + (ev.streams || 3) + ' streams)...';
+        }
+      } else if (ev.type === 'progress') {
+        var cur = Number(ev.mbps || 0);
+        setGaugeMbps(cur);
+        speedState.curve.push(cur);
+        if (speedState.curve.length > 90) speedState.curve.shift();
+        renderStCurve();
+        var isUl = (ev.phase === 'ul');
+        var totalProg = speedState.includeUpload ? (isUl ? (55 + (ev.progress || 0) * 45) : ((ev.progress || 0) * 55)) : ((ev.progress || 0) * 100);
+        document.getElementById('stProgFill').style.width = Math.round(totalProg) + '%';
+        document.getElementById('vStSub').textContent = (isUl ? '↑ ' : '↓ ') + (cur / 8).toFixed(2) + ' MB/s • ' + formatBytes(ev.totalBytes || 0);
+        if (!isUl) document.getElementById('vStDl').textContent = Number(ev.avgMbps || cur).toFixed(1);
+        else document.getElementById('vStUl').textContent = Number(ev.avgMbps || cur).toFixed(1);
+        document.getElementById('vStPeak').textContent = Number(ev.peakMbps || 0).toFixed(1);
       } else if (ev.type === 'done') {
-        setGaugeMbps(ev.mbps);
-        document.getElementById('vStSub').textContent = Number(ev.mbPerSec || 0).toFixed(2) + ' MB/s • ' + (ev.elapsedMs / 1000).toFixed(1) + 's';
-        document.getElementById('vStPeak').textContent = Number(ev.peakMbps || 0).toFixed(1) + ' M';
-        document.getElementById('vStUsed').textContent = formatBytes(ev.totalBytes || 0);
+        var dlF = Number(ev.dlMbps != null ? ev.dlMbps : ev.mbps) || 0;
+        var ulF = Number(ev.ulMbps || 0);
+        var pkF = Math.max(Number(ev.dlPeakMbps || ev.peakMbps || 0), Number(ev.ulPeakMbps || 0));
+        setGaugeMbps(dlF);
+        setStPhase('done');
+        document.getElementById('vStDl').textContent = dlF.toFixed(1);
+        document.getElementById('vStUl').textContent = ulF > 0 ? ulF.toFixed(1) : '-';
+        document.getElementById('vStPeak').textContent = pkF.toFixed(1);
+        document.getElementById('vStSub').textContent = '↓ ' + dlF.toFixed(1) + ' Mbps' + (ulF > 0 ? (' • ↑ ' + ulF.toFixed(1) + ' Mbps') : '');
+        document.getElementById('vStMeta').textContent = (ev.streams || 4) + ' Streams • Jitter ' + Number(ev.jitterMs || 0).toFixed(1) + ' ms • ' + formatBytes(ev.totalBytes || 0);
         document.getElementById('stProgFill').style.width = '100%';
         resetSpeedBtnUI();
         var now = new Date(), tStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-        speedState.hist.unshift({ mbps: Number(ev.mbps || 0), peak: Number(ev.peakMbps || 0), ping: speedState.pingMs, sizeMb: speedState.sizeMb, time: tStr });
+        speedState.hist.unshift({ mbps: dlF, dlMbps: dlF, ulMbps: ulF, peak: pkF, ping: ev.pingMs != null ? Number(ev.pingMs) : speedState.pingMs, durSec: speedState.durationSec, time: tStr });
         if (speedState.hist.length > 6) speedState.hist.length = 6;
         try { localStorage.setItem('rw_speed_hist', JSON.stringify(speedState.hist)); } catch (e) {}
         renderSpeedHistory(); haptic(true);
-        toast('Speed test: ' + Number(ev.mbps || 0).toFixed(1) + ' Mbps');
+        toast('↓ ' + dlF.toFixed(1) + (ulF > 0 ? (' • ↑ ' + ulF.toFixed(1)) : '') + ' Mbps');
       } else if (ev.type === 'cancelled') {
-        document.getElementById('vStSub').textContent = 'Cancelled'; resetSpeedBtnUI();
+        document.getElementById('vStSub').textContent = state.lang === 'bn' ? 'বাতিল করা হয়েছে' : 'Cancelled'; resetSpeedBtnUI();
       } else if (ev.type === 'error') {
         document.getElementById('vStSub').textContent = 'Error: ' + (ev.error || 'Failed'); resetSpeedBtnUI(); toast('Speed test failed');
       }
     };
     function startSpeedTest() {
-      if (!(window.AndroidBridge && window.AndroidBridge.runSpeedTest)) { toast('Requires Android app'); return; }
-      stopPingMonitor(); speedState.running = true; speedState.pingMs = null;
+      if (!(window.AndroidBridge && (window.AndroidBridge.runSpeedTestPro || window.AndroidBridge.runSpeedTest))) { toast('Requires Android app'); return; }
+      stopPingMonitor(); speedState.running = true; speedState.pingMs = null; speedState.curve = []; speedState.dlMbps = 0; speedState.ulMbps = 0;
       var myId = 'st_' + Date.now(); speedState.testId = myId;
       var btn = document.getElementById('btnStToggle'); btn.textContent = t('stop_speed'); btn.className = 'btn danger';
-      setGaugeMbps(0); document.getElementById('vStPing').textContent = '...'; document.getElementById('vStPeak').textContent = '-';
-      document.getElementById('vStUsed').textContent = '0 B'; document.getElementById('stProgFill').style.width = '4%';
-      document.getElementById('vStSub').textContent = 'Ping...';
-      pingHostNative('1.1.1.1', 53, 2500, function (pRes) {
-        if (!speedState.running || speedState.testId !== myId) return;
-        if (pRes && pRes.ok && typeof pRes.rttMs === 'number') { speedState.pingMs = pRes.rttMs; document.getElementById('vStPing').textContent = Math.round(pRes.rttMs) + ' ms'; }
-        else document.getElementById('vStPing').textContent = 'Timeout';
-        document.getElementById('vStSub').textContent = 'Connecting...';
-        var maxBytes = speedState.sizeMb * 1024 * 1024;
-        window.AndroidBridge.runSpeedTest('https://speed.cloudflare.com/__down?bytes=' + maxBytes, maxBytes, 15000, myId);
-      });
+      setGaugeMbps(0); renderStCurve(); setStPhase('ping');
+      document.getElementById('vStPing').textContent = '...';
+      document.getElementById('vStDl').textContent = '-';
+      document.getElementById('vStUl').textContent = '-';
+      document.getElementById('vStPeak').textContent = '-';
+      document.getElementById('stProgFill').style.width = '3%';
+      document.getElementById('vStSub').textContent = state.lang === 'bn' ? 'পিং ও জিটার মাপা হচ্ছে...' : 'Measuring ping & jitter...';
+      if (window.AndroidBridge.runSpeedTestPro) {
+        window.AndroidBridge.runSpeedTestPro(speedState.durationSec * 1000, 4, !!speedState.includeUpload, myId);
+      } else {
+        window.AndroidBridge.runSpeedTest('https://speed.cloudflare.com/__down?bytes=50000000', 50000000, speedState.durationSec * 1000, myId);
+      }
     }
     function stopSpeedTest() {
       speedState.running = false; speedState.testId = '';
@@ -5382,7 +5684,22 @@
       document.getElementById('segDevActive').addEventListener('click', function () { switchDevSub('Active'); });
       document.getElementById('segDevMac').addEventListener('click', function () { switchDevSub('Mac'); loadMacFilter(); });
       document.getElementById('segDevLimit').addEventListener('click', function () { switchDevSub('Limit'); loadParentControl(); loadSpeedRules(); });
-      document.getElementById('btnDevRefresh').addEventListener('click', loadDevicesFull);
+      document.getElementById('btnDevRefresh').addEventListener('click', function () { loadDevicesFull(); toast(t('refresh') + '...'); haptic(false); });
+      document.getElementById('btnDevSearchToggle').addEventListener('click', function () {
+        state.devSearchOpen = !state.devSearchOpen;
+        var sw = document.getElementById('devSearchWrap');
+        if (sw) sw.classList.toggle('hidden', !state.devSearchOpen && !state.devSearch);
+        this.classList.toggle('active', !!(state.devSearchOpen || state.devSearch));
+        if (state.devSearchOpen) { var inp = document.getElementById('inpDevSearch'); if (inp) setTimeout(function () { inp.focus(); }, 60); }
+        haptic(false);
+      });
+      document.getElementById('dhModeBtn').addEventListener('click', function () { switchDevSub('Mac'); loadMacFilter(); haptic(false); });
+      document.getElementById('devFilterChips').addEventListener('click', function (e) {
+        var chip = e.target && e.target.closest && e.target.closest('.dh-chip'); if (!chip) return;
+        var f = chip.getAttribute('data-filter') || '';
+        state.devFilter = (state.devFilter === f) ? '' : f;
+        renderDevices(); haptic(false);
+      });
       document.getElementById('btnLimitAll').addEventListener('click', function () { openSpeedModal('ALL', t('all_devices')); });
       document.getElementById('btnSpdLimitAll2').addEventListener('click', function () { openSpeedModal('ALL', t('all_devices')); });
       document.getElementById('btnPcQuickOn').addEventListener('click', function () { setParentControl(true); });
@@ -5600,14 +5917,23 @@
       document.getElementById('btnPingReset').addEventListener('click', resetPingMonitor);
       document.getElementById('stSizeChips').addEventListener('click', function (e) {
         var chip = e.target && e.target.closest && e.target.closest('.chip'); if (!chip || speedState.running) return;
-        speedState.sizeMb = parseInt(chip.getAttribute('data-mb'), 10) || 10;
-        document.querySelectorAll('#stSizeChips .chip').forEach(function (x) { x.classList.toggle('active', x === chip); });
+        if (chip.id === 'btnStUlToggle') {
+          speedState.includeUpload = !speedState.includeUpload;
+          chip.classList.toggle('active', speedState.includeUpload);
+          var pU = document.getElementById('stPhUl'); if (pU) pU.classList.toggle('hidden', !speedState.includeUpload);
+          return;
+        }
+        var sec = parseInt(chip.getAttribute('data-sec'), 10);
+        if (sec) {
+          speedState.durationSec = sec;
+          document.querySelectorAll('#stSizeChips .chip[data-sec]').forEach(function (x) { x.classList.toggle('active', x === chip); });
+        }
       });
       document.getElementById('btnStToggle').addEventListener('click', function () { if (speedState.running) stopSpeedTest(); else startSpeedTest(); });
       document.getElementById('btnStHistClear').addEventListener('click', function () {
         speedState.hist = []; try { localStorage.removeItem('rw_speed_hist'); } catch (e) {}
         document.getElementById('qaSpeedBadge').classList.add('hidden');
-        document.getElementById('setSpeedMini').textContent = '5 / 10 / 25 MB';
+        document.getElementById('setSpeedMini').textContent = '6s / 10s / 15s • DL+UL';
         renderSpeedHistory();
       });
 
