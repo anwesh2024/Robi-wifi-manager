@@ -5830,8 +5830,9 @@
           if (uiRes && uiRes.ok) {
             report.uiScan = uiRes;
             var cmdKeys = Object.keys(uiRes.cmds || {});
+            var constKeys = Object.keys(uiRes.cmdConstants || {});
             document.getElementById('vProbeFiles').textContent = uiRes.filesScanned || 0;
-            document.getElementById('vProbeCmds').textContent = cmdKeys.length;
+            document.getElementById('vProbeCmds').textContent = cmdKeys.length + constKeys.length;
             var fh = uiRes.featureHits || {}, fHtml = '';
             Object.keys(fh).forEach(function (fk) {
               fHtml += '<span class="probe-chip">✓ ' + escapeHtml(fk) + ' (' + fh[fk] + ')</span>';
