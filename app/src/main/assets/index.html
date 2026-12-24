@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v4.3</title>
+  <title>RobiWiFi Manager v4.4</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -2475,7 +2475,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v4.3</span>
+          <span class="badge b24g">v4.4</span>
         </div>
 
         <div class="sw-row">
@@ -6741,7 +6741,7 @@
       223,224,225,227,228,229,230,231,234,235,240,245,250,260,270,280,281,282,283,284,285,
       290,300,310,320,330,340,350,360,370,380,381,382,385,390,391,392,395,400
     ];
-    var PROBE_SECRET_RE = /(pass|pwd|key|secret|token|session|imei|imsi|iccid|serial|^sn$|mac|bssid|phone|msisdn|sms_list|pin|puk|ssid|wan_ip|ipv4|ipv6|user|account|auth|cert|priv|cookie|meid|eid|host_name|hostname|client_ip|ip_addr)/i;
+    var PROBE_SECRET_RE = /(pass|pwd|key|secret|token|session|imei|imsi|iccid|serial|^sn$|_sn$|mac|bssid|phone|msisdn|sms_list|pin|puk|ssid|wan_ip|ipv4|ipv6|user|account|auth|cert|priv|cookie|meid|eid|ecgi|cell_id|enodebid|host_name|hostname|client_ip|ip_addr)/i;
     var probeRunning = false;
 
     function sanitizeProbeVal(key, val, depth) {
@@ -6787,10 +6787,10 @@
       document.getElementById('vProbeFiles').textContent = '...';
       document.getElementById('vProbeCmds').textContent = '...';
       document.getElementById('vProbeApis').textContent = '0';
-      statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের Web UI JS ফাইল পড়া হচ্ছে...' : 'Step 1/2: Reading router Web UI JS files...';
+      statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের সব JS ও HTML ফাইল ডিপ-স্ক্যান হচ্ছে...' : 'Step 1/2: Deep-scanning router JS & HTML files...';
 
       var report = {
-        v: '4.2-probe',
+        v: '4.4-probe',
         board: (cache.sys && cache.sys.board_type) || 'ZLT S50',
         fw: (cache.dev && cache.dev.real_fwversion) || '',
         uiScan: null,
@@ -6817,11 +6817,14 @@
           progEl.style.width = '100%';
           document.getElementById('vProbeApis').textContent = found;
           document.getElementById('txtProbeJson').value = JSON.stringify(report, null, 2);
+          var uiCmdCnt = Object.keys((report.uiScan && report.uiScan.cmds) || {}).length + Object.keys((report.uiScan && report.uiScan.cmdConstants) || {}).length;
+          var jsC = (report.uiScan && report.uiScan.jsCount) || 0;
+          var htmlC = (report.uiScan && report.uiScan.htmlCount) || 0;
           statusEl.textContent = state.lang === 'bn'
-            ? ('সম্পন্ন! ' + found + 'টি GET API ও ' + Object.keys((report.uiScan && report.uiScan.cmds) || {}).length + 'টি UI cmd পাওয়া গেছে।')
-            : ('Done! Found ' + found + ' GET APIs & ' + Object.keys((report.uiScan && report.uiScan.cmds) || {}).length + ' UI commands.');
+            ? ('সম্পন্ন! ' + jsC + ' JS + ' + htmlC + ' HTML • ' + uiCmdCnt + 'টি UI cmd • ' + found + 'টি GET API।')
+            : ('Done! ' + jsC + ' JS + ' + htmlC + ' HTML • ' + uiCmdCnt + ' UI cmds • ' + found + ' GET APIs.');
           haptic(true);
-          toast(state.lang === 'bn' ? 'ফিচার স্ক্যান সম্পন্ন! এখন কপি করুন।' : 'Feature scan complete! Tap Copy.');
+          toast(state.lang === 'bn' ? 'ডিপ ফিচার স্ক্যান সম্পন্ন! এখন কপি করুন।' : 'Deep feature scan complete! Tap Copy.');
         }
 
         function pump() {
@@ -6869,6 +6872,10 @@
             cmdKeys.forEach(function (cid) {
               var info = uiRes.cmds[cid];
               if (info && Array.isArray(info.methods) && info.methods.indexOf('GET') >= 0) extras.push(cid);
+            });
+            constKeys.forEach(function (ck) {
+              var cv = uiRes.cmdConstants[ck];
+              if (/GET|INFO|STATUS|QUERY|LIST|READ|SHOW/i.test(ck)) extras.push(cv);
             });
           } else {
             document.getElementById('vProbeFiles').textContent = '0';
