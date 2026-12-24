@@ -4,10 +4,15 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -22,6 +27,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -202,6 +209,74 @@ public class MainActivity extends Activity {
                         }
                     } catch (Exception ignored) {
                     }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void saveJsonFile(final String rawName, final String content, final String callbackId) {
+            executor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    JSONObject res = new JSONObject();
+                    try {
+                        String safeName = String.valueOf(rawName == null ? "robi_scan.json" : rawName)
+                                .replaceAll("[^A-Za-z0-9._\\-]", "_");
+                        if (!safeName.toLowerCase(Locale.US).endsWith(".json")) safeName += ".json";
+                        byte[] bytes = String.valueOf(content == null ? "{}" : content).getBytes(StandardCharsets.UTF_8);
+
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            ContentResolver cr = getContentResolver();
+                            ContentValues values = new ContentValues();
+                            values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                            values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                            values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                            values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+                            Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                            if (uri == null) throw new IllegalStateException("MediaStore insert returned null");
+
+                            OutputStream os = cr.openOutputStream(uri);
+                            if (os == null) throw new IllegalStateException("Failed to open output stream");
+                            try {
+                                os.write(bytes);
+                                os.flush();
+                            } finally {
+                                os.close();
+                            }
+
+                            ContentValues done = new ContentValues();
+                            done.put(MediaStore.Downloads.IS_PENDING, 0);
+                            cr.update(uri, done, null, null);
+
+                            res.put("ok", true);
+                            res.put("path", "Downloads/" + safeName);
+                            res.put("filename", safeName);
+                            res.put("bytes", bytes.length);
+                        } else {
+                            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                            if (dir == null) dir = getFilesDir();
+                            if (!dir.exists()) dir.mkdirs();
+                            File outFile = new File(dir, safeName);
+                            FileOutputStream fos = new FileOutputStream(outFile);
+                            try {
+                                fos.write(bytes);
+                                fos.flush();
+                            } finally {
+                                fos.close();
+                            }
+                            res.put("ok", true);
+                            res.put("path", outFile.getAbsolutePath());
+                            res.put("filename", safeName);
+                            res.put("bytes", bytes.length);
+                        }
+                    } catch (Exception e) {
+                        try {
+                            res.put("ok", false);
+                            res.put("error", e.getClass().getSimpleName() + ": " + e.getMessage());
+                        } catch (Exception ignored) {}
+                    }
+                    postNativeResponse(callbackId, res.toString());
                 }
             });
         }
