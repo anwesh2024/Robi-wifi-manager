@@ -766,6 +766,91 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface
+        public void nextdnsRequest(final String methodRaw, final String pathAndQuery, final String apiKeyRaw, final String bodyRaw, final String callbackId) {
+            executor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    JSONObject out = new JSONObject();
+                    HttpURLConnection conn = null;
+                    InputStream is = null;
+                    try {
+                        String method = "POST".equalsIgnoreCase(String.valueOf(methodRaw)) ? "POST" : "GET";
+                        String path = String.valueOf(pathAndQuery == null ? "" : pathAndQuery).trim();
+                        String apiKey = String.valueOf(apiKeyRaw == null ? "" : apiKeyRaw).trim();
+                        if (!path.startsWith("/profiles/") || path.contains("..") || path.contains("@") || path.contains("\\") || path.contains("\r") || path.contains("\n")) {
+                            out.put("ok", false);
+                            out.put("error", "Invalid NextDNS path");
+                            postNativeResponse(callbackId, out.toString());
+                            return;
+                        }
+                        if (apiKey.isEmpty() || apiKey.length() > 160) {
+                            out.put("ok", false);
+                            out.put("error", "Missing API key");
+                            postNativeResponse(callbackId, out.toString());
+                            return;
+                        }
+                        URL url = new URL("https://api.nextdns.io" + path);
+                        if (!"https".equalsIgnoreCase(url.getProtocol()) || !"api.nextdns.io".equalsIgnoreCase(url.getHost())) {
+                            out.put("ok", false);
+                            out.put("error", "Disallowed host");
+                            postNativeResponse(callbackId, out.toString());
+                            return;
+                        }
+                        conn = (HttpURLConnection) url.openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setRequestMethod(method);
+                        conn.setConnectTimeout(6000);
+                        conn.setReadTimeout(10000);
+                        conn.setUseCaches(false);
+                        conn.setRequestProperty("Accept", "application/json");
+                        conn.setRequestProperty("X-Api-Key", apiKey);
+                        if ("POST".equals(method)) {
+                            conn.setDoOutput(true);
+                            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                            byte[] payload = String.valueOf(bodyRaw == null ? "{}" : bodyRaw).getBytes(StandardCharsets.UTF_8);
+                            OutputStream os = conn.getOutputStream();
+                            os.write(payload);
+                            os.flush();
+                            os.close();
+                        }
+                        int code = conn.getResponseCode();
+                        is = (code >= 200 && code < 300) ? conn.getInputStream() : conn.getErrorStream();
+                        String respBody = "";
+                        if (is != null) {
+                            ByteArrayOutputStream baos = new ByteArrayOutputStream(8192);
+                            byte[] buf = new byte[8192];
+                            int n;
+                            int total = 0;
+                            int cap = 1500 * 1024;
+                            while ((n = is.read(buf)) != -1) {
+                                int take = Math.min(n, cap - total);
+                                if (take <= 0) break;
+                                baos.write(buf, 0, take);
+                                total += take;
+                            }
+                            respBody = baos.toString("UTF-8");
+                        }
+                        out.put("ok", code >= 200 && code < 300);
+                        out.put("status", code);
+                        out.put("body", respBody);
+                        if (code < 200 || code >= 300) {
+                            out.put("error", "HTTP " + code);
+                        }
+                    } catch (Exception e) {
+                        try {
+                            out.put("ok", false);
+                            out.put("error", e.getClass().getSimpleName() + ": " + e.getMessage());
+                        } catch (Exception ignored) {}
+                    } finally {
+                        if (is != null) { try { is.close(); } catch (Exception ignored) {} }
+                        if (conn != null) conn.disconnect();
+                    }
+                    postNativeResponse(callbackId, out.toString());
+                }
+            });
+        }
+
     }
 
     private void postNativeResponse(final String callbackId, final String jsonStr) {
