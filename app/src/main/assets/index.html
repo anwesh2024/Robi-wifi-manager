@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v4.5.2</title>
+  <title>RobiWiFi Manager v4.6</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -2846,7 +2846,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v4.5.2</span>
+          <span class="badge b24g">v4.6</span>
         </div>
 
         <div class="sw-row">
@@ -6998,23 +6998,51 @@
       btn.disabled = true;
       box.className = 'ussd-resp-box dialing';
       box.textContent = (state.lang === 'bn' ? 'ডায়াল হচ্ছে: ' : 'Dialing: ') + c + ' ...';
-      apiCall({ cmd: 350, method: 'POST', ussdCode: c, ussd_cmd: c, ussd: c }, function (res) {
-        btn.disabled = false;
-        box.className = 'ussd-resp-box';
-        var txt = (res && (res.ussd_response || res.ussdResult || res.response || res.message || res.content)) || '';
-        if (txt && txt !== '0') {
-          var decoded = /^[A-Za-z0-9+/=]{12,}$/.test(String(txt)) ? decodeBase64Utf8(String(txt)) : String(txt);
-          box.textContent = decoded || String(txt);
-          haptic(true);
-        } else {
-          // Follow up with GET poll for async modem reply
-          setTimeout(function () {
-            apiCall({ cmd: 350, method: 'GET' }, function (r2) {
-              var t2 = (r2 && (r2.ussd_response || r2.ussdResult || r2.response || r2.content || r2.message)) || '';
-              box.textContent = (t2 && t2 !== '0') ? t2 : t('ussd_no_reply');
-            }, function () { box.textContent = t('ussd_no_reply'); });
-          }, 2200);
+
+      function pollUssdReply(attempt) {
+        apiCall({ cmd: 350 }, function (r2) {
+          var m2 = r2 && r2.message !== undefined ? String(r2.message) : '';
+          var rawTxt = (r2 && (r2.ussd_response || r2.ussdResult || r2.response || r2.content || r2.ussd_data)) || '';
+          if (m2 === '506') {
+            btn.disabled = false; box.className = 'ussd-resp-box'; box.textContent = t('ussd_err'); return;
+          }
+          if (rawTxt && rawTxt !== '0') {
+            btn.disabled = false; box.className = 'ussd-resp-box';
+            var dec = /^[A-Za-z0-9+/=]{12,}$/.test(String(rawTxt)) ? decodeBase64Utf8(String(rawTxt)) : String(rawTxt);
+            box.textContent = dec || String(rawTxt);
+            haptic(true); return;
+          }
+          if (m2 && m2 !== '0' && m2 !== '507' && m2.length > 2) {
+            btn.disabled = false; box.className = 'ussd-resp-box';
+            var dm = /^[A-Za-z0-9+/=]{12,}$/.test(m2) ? decodeBase64Utf8(m2) : m2;
+            box.textContent = dm || m2;
+            haptic(true); return;
+          }
+          if (attempt < 3) {
+            setTimeout(function () { pollUssdReply(attempt + 1); }, 2200);
+          } else {
+            btn.disabled = false; box.className = 'ussd-resp-box'; box.textContent = t('ussd_no_reply');
+          }
+        }, function () {
+          if (attempt < 3) setTimeout(function () { pollUssdReply(attempt + 1); }, 2200);
+          else { btn.disabled = false; box.className = 'ussd-resp-box'; box.textContent = t('ussd_no_reply'); }
+        });
+      }
+
+      // Exact ZLT S50 FW 1.12.4 USSD payload from /js/manage/ussd.js
+      apiCall({ cmd: 350, method: 'POST', subcmd: '0', ussd_code: c }, function (res) {
+        var m = res && res.message !== undefined ? String(res.message) : '';
+        var imm = (res && (res.ussd_response || res.ussdResult || res.response || res.content || res.ussd_data)) || '';
+        if (m === '506') {
+          btn.disabled = false; box.className = 'ussd-resp-box'; box.textContent = t('ussd_err'); return;
         }
+        if (imm && imm !== '0') {
+          btn.disabled = false; box.className = 'ussd-resp-box';
+          var decoded = /^[A-Za-z0-9+/=]{12,}$/.test(String(imm)) ? decodeBase64Utf8(String(imm)) : String(imm);
+          box.textContent = decoded || String(imm);
+          haptic(true); return;
+        }
+        setTimeout(function () { pollUssdReply(1); }, 2000);
       }, function () {
         btn.disabled = false;
         box.className = 'ussd-resp-box';
@@ -7022,7 +7050,7 @@
       });
     }
 
-    // 3) SMS Compose & Delete helpers (cmd: 13, 14, 15)
+    // 3) SMS Compose & Delete helpers (exact ZLT S50 payloads: cmd 13 send, cmd 14 delete/delete-all)
     function updateSmsCharCounter() {
       var v = document.getElementById('inpSmsBody').value || '';
       var isUni = /[^\x00-\x7F]/.test(v);
@@ -7044,7 +7072,8 @@
       if (!body) { toast(t('sms_empty_body')); return; }
       var btn = document.getElementById('btnSmsSendNow');
       btn.disabled = true; btn.textContent = '...';
-      apiCall({ cmd: 13, method: 'POST', number: to, sms_content: encodeBase64Utf8(body), content: body, encode: '1' }, function (res) {
+      // Exact ZLT S50 FW 1.12.4 payload from /js/sms/smsNew.js & /js/sms/smsInbox.js
+      apiCall({ cmd: 13, method: 'POST', phoneNo: to, content: encodeBase64Utf8(body) }, function (res) {
         btn.disabled = false; btn.textContent = t('sms_send_btn');
         if (res && (String(res.message) === '0' || res.success === true)) {
           document.getElementById('smsComposeModal').classList.add('hidden');
@@ -7057,10 +7086,12 @@
       });
     }
     function deleteSingleSms(id) {
-      if (!id) { toast(t('save_fail')); return; }
+      var idxNum = parseInt(id, 10);
+      if (isNaN(idxNum)) { toast(t('save_fail')); return; }
       showConfirm({ title: t('delete'), msg: t('sms_confirm_del'), tone: 'danger', okText: t('delete') }, function () {
-        apiCall({ cmd: 14, method: 'POST', id: String(id), index: String(id) }, function (res) {
-          if (res && (String(res.message) === '0' || res.success === true)) {
+        // Exact ZLT S50 FW 1.12.4 payload from /js/sms/smsInbox.js
+        apiCall({ cmd: 14, method: 'POST', index: String(idxNum), subcmd: 0 }, function (res) {
+          if (res && String(res.message) === '0') {
             toast(t('delete') + ' ✓');
             loadSms(1, false);
           } else toast(t('save_fail'));
@@ -7069,8 +7100,9 @@
     }
     function deleteAllSms() {
       showConfirm({ title: t('clear_all'), msg: t('sms_confirm_del_all'), tone: 'danger', okText: t('clear_all') }, function () {
-        apiCall({ cmd: 15, method: 'POST' }, function (res) {
-          if (res && (String(res.message) === '0' || res.success === true)) {
+        // Exact ZLT S50 FW 1.12.4 payload from /js/sms/smsInbox.js
+        apiCall({ cmd: 14, method: 'POST', index: 'DELETE ALL', subcmd: 0 }, function (res) {
+          if (res && String(res.message) === '0') {
             state.smsLoaded = []; state.smsTotal = 0; state.smsUnread = 0;
             renderSmsList();
             toast(t('clear_all') + ' ✓');
@@ -7079,7 +7111,7 @@
       });
     }
 
-    // 4) Auto-Reboot Schedule (cmd: 263)
+    // 4) Auto-Reboot Schedule (cmd: 263 — note router typo: timrRestartSwitch)
     function renderAutoRebootRow() {
       var sub = document.getElementById('vArRowSub'), badge = document.getElementById('vArRowBadge');
       var en = !!state.arEnabled;
@@ -7105,12 +7137,9 @@
       apiCall({ cmd: 263, method: 'GET' }, function (res) {
         if (!res || res.success === false) { if (cb) cb(false); return; }
         state.arRaw = res;
-        if (res.restartSwitch !== undefined || res.enable !== undefined) {
-          state.arEnabled = String(res.restartSwitch !== undefined ? res.restartSwitch : res.enable) === '1';
-        }
-        if (res.restartTime || res.time) {
-          state.arTime = String(res.restartTime || res.time).slice(0, 5);
-        }
+        var sw = res.timrRestartSwitch !== undefined ? res.timrRestartSwitch : (res.restartSwitch !== undefined ? res.restartSwitch : res.enable);
+        if (sw !== undefined) state.arEnabled = (String(sw) === '1');
+        if (res.restartTime || res.time) state.arTime = String(res.restartTime || res.time).slice(0, 5);
         renderAutoRebootRow();
         if (cb) cb(true);
       }, function () { if (cb) cb(false); });
@@ -7135,8 +7164,7 @@
       var payload = cloneRawPayload(state.arRaw);
       payload.cmd = 263;
       payload.method = 'POST';
-      payload.restartSwitch = en ? '1' : '0';
-      payload.enable = en ? '1' : '0';
+      payload.timrRestartSwitch = en ? '1' : '0';
       payload.restartTime = tm;
       payload.hour = parts[0] || '04';
       payload.minute = parts[1] || '00';
@@ -8127,7 +8155,7 @@
       statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের সব JS ও HTML ফাইল ডিপ-স্ক্যান হচ্ছে...' : 'Step 1/2: Deep-scanning router JS & HTML files...';
 
       var report = {
-        v: '4.5.2-probe',
+        v: '4.6-probe',
         board: (cache.sys && cache.sys.board_type) || 'ZLT S50',
         fw: (cache.dev && cache.dev.real_fwversion) || '',
         uiScan: null,

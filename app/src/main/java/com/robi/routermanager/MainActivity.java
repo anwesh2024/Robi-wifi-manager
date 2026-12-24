@@ -793,19 +793,27 @@ public class MainActivity extends Activity {
 
                         String[] seedHtml = new String[]{"/", "/index.html", "/html/home.html"};
                         String[] seedJs = new String[]{
+                            "/js/advance/networkSet.js", "/js/advance/networkSetCustom.js",
+                            "/js/advance/lockBand.js", "/js/advance/lockCell.js", "/js/advance/bandLock.js",
+                            "/js/parent/parentUrl.js", "/js/parent/parentTime.js",
+                            "/js/parent/parentSpeed.js", "/js/parent/parentControl.js",
+                            "/js/firewall/urlFilter.js", "/js/firewall/defaultFilter.js",
+                            "/js/config/wirelessWpsSetting.js", "/js/config/wireless5gWpsSetting.js",
+                            "/js/config/setting_24wifi_1.js", "/js/config/setting_5wifi_1.js",
+                            "/js/manage/ussd.js", "/js/sys/timeToRestart.js",
+                            "/js/sms/smsInbox.js", "/js/sms/smsNew.js", "/js/sms/smsSetting.js",
                             "/js/config.js", "/config.js", "/js/menu.js", "/menu.json", "/data/menu.json",
                             "/js/request.js", "/js/api.js", "/js/common.js", "/js/util.js", "/js/router.js",
                             "/js/cmd.js", "/js/cmds.js", "/js/const.js", "/js/constant.js", "/js/helper.js", "/js/main.js", "/js/index.js",
-                            "/js/advance/networkSetIndex.js", "/js/manage/ussd.js", "/js/manage/ussdIndex.js", "/js/manage/ussd2Index.js",
-                            "/js/sms/smsInbox.js", "/js/sms/smsNew.js", "/js/sms/smsSetting.js",
+                            "/js/advance/networkSetIndex.js", "/js/manage/ussdIndex.js", "/js/manage/ussd2Index.js",
                             "/js/parent/parentUrlIndex.js", "/js/parent/parentTimeIndex.js", "/js/parent/parentSpeedIndex.js",
-                            "/js/firewall/urlFilterIndex.js", "/js/sys/timeToRestart.js",
+                            "/js/firewall/urlFilterIndex.js",
                             "/js/config/wirelessWpsSettingIndex.js", "/js/config/wlan24gIndex.js", "/js/config/wlan5gIndex.js"
                         };
                         for (String s : seedHtml) { String u = baseUrl + s; if (queued.add(u)) htmlQueue.add(u); }
                         for (String s : seedJs) { String u = baseUrl + s; if (queued.add(u)) jsQueue.add(u); }
 
-                        Pattern targetSymPat = Pattern.compile("\\b(LOCK_BAND|LOCK_PHY_CELL|GET_SUPPORT_BANDS|USSD_SEND|SMS_SEND|SMS_DELETE|SMS_DELETE_ALL|TIME_TO_RESTART|PARENTAL_CONTROL_URL|PARENTAL_CONTROL_TIME|URL_FILTER|URL_DEFAULT_FILTER|WPS_CONFIG|WIFI_INFO|WIFI5G_INFO)\\b");
+                        Pattern targetSymPat = Pattern.compile("\\b(LOCK_BAND|LOCK_PHY_CELL|GET_SUPPORT_BANDS|USSD_SEND|SMS_SEND|SMS_DELETE|SMS_DELETE_ALL|TIME_TO_RESTART|PARENTAL_CONTROL_URL|PARENTAL_CONTROL_TIME|URL_FILTER|URL_DEFAULT_FILTER|WPS_CONFIG|WIFI_INFO|WIFI5G_INFO|WIRELESS_CONFIG|WIRELESS5G_CONFIG)\\b");
                         Map<String, List<String>> apiSnippets = new TreeMap<>();
 
                         Pattern srcPat = Pattern.compile("<script[^>]+src\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE);
@@ -1045,19 +1053,23 @@ public class MainActivity extends Activity {
                             }
 
                             // Capture exact symbolic API call snippets for targeted ZLT S50 commands (code structure only)
-                            Matcher symM = targetSymPat.matcher(body);
-                            while (symM.find()) {
-                                String sym = symM.group(1);
-                                List<String> lst = apiSnippets.get(sym);
-                                if (lst == null) { lst = new ArrayList<>(); apiSnippets.put(sym, lst); }
-                                if (lst.size() >= 3) continue;
-                                // Skip constant definition table lines (e.g. LOCK_BAND: 161,)
-                                int s0 = Math.max(0, symM.start() - 120);
-                                int e0 = Math.min(body.length(), symM.end() + 340);
-                                String snip = body.substring(s0, e0).replaceAll("\\s+", " ").trim();
-                                if (snip.matches(".*\\b" + sym + "\\s*[:=]\\s*\\d+[,\\s].*") && !snip.contains("method") && !snip.contains("ajax") && !snip.contains("json") && !snip.contains("RequestCmd")) continue;
-                                if (snip.length() > 420) snip = snip.substring(0, 420);
-                                lst.add(cleanPath + " :: " + snip);
+                            // Skip /js/main.js menu routing table so snippet slots go to real feature handlers
+                            if (!"/js/main.js".equals(cleanPath)) {
+                                Matcher symM = targetSymPat.matcher(body);
+                                while (symM.find()) {
+                                    String sym = symM.group(1);
+                                    List<String> lst = apiSnippets.get(sym);
+                                    if (lst == null) { lst = new ArrayList<>(); apiSnippets.put(sym, lst); }
+                                    if (lst.size() >= 6) continue;
+                                    // Skip constant definition table lines (e.g. LOCK_BAND: 161,) and *Index.js menu wrappers
+                                    int s0 = Math.max(0, symM.start() - 120);
+                                    int e0 = Math.min(body.length(), symM.end() + 550);
+                                    String snip = body.substring(s0, e0).replaceAll("\\s+", " ").trim();
+                                    if (snip.matches(".*\\b" + sym + "\\s*[:=]\\s*\\d+[,\\s].*") && !snip.contains("method") && !snip.contains("ajax") && !snip.contains("json") && !snip.contains("RequestCmd")) continue;
+                                    if (snip.contains("secondMenuClick") && !snip.contains("postJSON") && !snip.contains("ajax")) continue;
+                                    if (snip.length() > 700) snip = snip.substring(0, 700);
+                                    lst.add(cleanPath + " :: " + snip);
+                                }
                             }
                         }
 
