@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v4.5</title>
+  <title>RobiWiFi Manager v4.5.1</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -2307,6 +2307,9 @@
               <button id="btnUrlAdd" class="btn danger" style="width:auto;padding:0 16px;flex-shrink:0;" type="button" data-i18n="block">ব্লক</button>
             </div>
             <div id="urlRuleList"><div class="empty" data-i18n="url_empty">কোনো URL ব্লক রুল নেই।</div></div>
+            <div class="msg warn" style="margin-top:9px;font-size:11px;" data-i18n="url_bypass_note">
+              সতর্কতা: রাউটারের সাধারণ URL ব্লক HTTPS/QUIC ও IPv6 অ্যাপে (Facebook/YouTube অ্যাপ) সবসময় কাজ করে না। ভালো ফলাফলের জন্য টুলস থেকে IPv4 মোড ব্যবহার করুন।
+            </div>
           </div>
         </div>
 
@@ -2843,7 +2846,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v4.5</span>
+          <span class="badge b24g">v4.5.1</span>
         </div>
 
         <div class="sw-row">
@@ -3976,6 +3979,7 @@
         url_quick_lbl: 'কুইক ব্লক (ট্যাপ করুন)',
         url_dev_lbl: 'কোন ডিভাইসের জন্য?',
         url_empty: 'কোনো URL ব্লক রুল নেই।',
+        url_bypass_note: 'সতর্কতা: রাউটারের সাধারণ URL ব্লক HTTPS/QUIC ও IPv6 অ্যাপে (Facebook/YouTube অ্যাপ) সবসময় কাজ করে না। ভালো ফলাফলের জন্য টুলস থেকে IPv4 মোড ব্যবহার করুন।',
         url_invalid: 'সঠিক ডোমেইন লিখুন (যেমন youtube.com)',
         pt_title: 'সময়ভিত্তিক নেট বন্ধ',
         pt_sleep_1: 'রাত ১২–৬',
@@ -4343,6 +4347,7 @@
         url_quick_lbl: 'Quick Block (Tap)',
         url_dev_lbl: 'Target Device',
         url_empty: 'No URL block rules yet.',
+        url_bypass_note: 'Note: Basic router URL filtering is often bypassed by HTTPS/QUIC & IPv6 mobile apps (Facebook/YouTube app). For stronger blocking, switch to IPv4 mode in Tools.',
         url_invalid: 'Enter a valid domain (e.g. youtube.com)',
         pt_title: 'Internet Time Schedule',
         pt_sleep_1: '12–6 AM',
@@ -4621,12 +4626,35 @@
       return state.customDevs[m] || null;
     }
 
+    function lookupLiveHostname(mac) {
+      var m = String(mac || '').toUpperCase();
+      var i, it;
+      for (i = 0; i < (devState.w24 || []).length; i++) {
+        it = devState.w24[i];
+        if (String(it.mac || '').toUpperCase() === m && it.user && it.user !== '*') return it.user;
+      }
+      for (i = 0; i < (devState.w5 || []).length; i++) {
+        it = devState.w5[i];
+        if (String(it.mac || '').toUpperCase() === m && it.user && it.user !== '*') return it.user;
+      }
+      for (i = 0; i < (devState.dhcp || []).length; i++) {
+        it = devState.dhcp[i];
+        if (String(it.mac || '').toUpperCase() === m && it.hostname && it.hostname !== '*') return it.hostname;
+      }
+      if (state.seenMacs && state.seenMacs[m] && state.seenMacs[m].lastName && state.seenMacs[m].lastName !== '*') {
+        return state.seenMacs[m].lastName;
+      }
+      return '';
+    }
+
     function getDisplayName(mac, fallbackName) {
       var m = String(mac || '').toUpperCase();
       if (m === 'ALL') return t('all_devices');
       var c = getCustomInfo(m);
       if (c && c.name) return c.name;
-      if (fallbackName && fallbackName !== '*') return fallbackName;
+      if (fallbackName && fallbackName !== '*' && fallbackName.toUpperCase() !== m) return fallbackName;
+      var live = lookupLiveHostname(m);
+      if (live) return live;
       return 'Device ' + m.slice(-5);
     }
 
@@ -7155,11 +7183,11 @@
       var html = '';
       for (var i = 0; i < state.urlRules.length; i++) {
         var r = state.urlRules[i], dom = r.url || r.domain || '-', mac = String(r.mac || 'ALL').toUpperCase();
-        var who = mac === 'ALL' ? t('all_devices') : getDisplayName(mac, mac);
+        var who = mac === 'ALL' ? t('all_devices') : (getDisplayName(mac, '') + ' • ' + mac);
         html += '<div class="row-item"><div class="row-left"><span class="rule-ico rose">' +
           '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line></svg></span>' +
           '<div style="min-width:0;"><div class="sw-title">' + escapeHtml(dom) + '</div>' +
-          '<div class="sw-sub">' + escapeHtml(who) + '</div></div></div>' +
+          '<div class="sw-sub" style="word-break:break-word;">' + escapeHtml(who) + '</div></div></div>' +
           '<button class="btn soft-red sm url-del" type="button" data-idx="' + i + '">' + t('delete') + '</button></div>';
       }
       box.innerHTML = html;
@@ -7221,12 +7249,12 @@
       var html = '';
       for (var i = 0; i < state.timeRules.length; i++) {
         var r = state.timeRules[i], mac = String(r.mac || 'ALL').toUpperCase();
-        var who = mac === 'ALL' ? t('all_devices') : getDisplayName(mac, mac);
+        var who = mac === 'ALL' ? t('all_devices') : (getDisplayName(mac, '') + ' • ' + mac);
         var tm = (r.startTime || '00:00') + ' – ' + (r.endTime || '06:00');
         html += '<div class="row-item"><div class="row-left"><span class="rule-ico purple">' +
           '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg></span>' +
           '<div style="min-width:0;"><div class="sw-title tnum">' + escapeHtml(tm) + '</div>' +
-          '<div class="sw-sub">' + escapeHtml(who) + '</div></div></div>' +
+          '<div class="sw-sub" style="word-break:break-word;">' + escapeHtml(who) + '</div></div></div>' +
           '<button class="btn soft-red sm pt-del" type="button" data-idx="' + i + '">' + t('delete') + '</button></div>';
       }
       box.innerHTML = html;
@@ -8087,7 +8115,7 @@
       statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের সব JS ও HTML ফাইল ডিপ-স্ক্যান হচ্ছে...' : 'Step 1/2: Deep-scanning router JS & HTML files...';
 
       var report = {
-        v: '4.4-probe',
+        v: '4.5.1-probe',
         board: (cache.sys && cache.sys.board_type) || 'ZLT S50',
         fw: (cache.dev && cache.dev.real_fwversion) || '',
         uiScan: null,
