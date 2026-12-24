@@ -720,10 +720,18 @@ public class MainActivity extends Activity {
                         String[] seedJs = new String[]{
                             "/js/config.js", "/config.js", "/js/menu.js", "/menu.json", "/data/menu.json",
                             "/js/request.js", "/js/api.js", "/js/common.js", "/js/util.js", "/js/router.js",
-                            "/js/cmd.js", "/js/cmds.js", "/js/const.js", "/js/constant.js", "/js/helper.js", "/js/main.js", "/js/index.js"
+                            "/js/cmd.js", "/js/cmds.js", "/js/const.js", "/js/constant.js", "/js/helper.js", "/js/main.js", "/js/index.js",
+                            "/js/advance/networkSetIndex.js", "/js/manage/ussd.js", "/js/manage/ussdIndex.js", "/js/manage/ussd2Index.js",
+                            "/js/sms/smsInbox.js", "/js/sms/smsNew.js", "/js/sms/smsSetting.js",
+                            "/js/parent/parentUrlIndex.js", "/js/parent/parentTimeIndex.js", "/js/parent/parentSpeedIndex.js",
+                            "/js/firewall/urlFilterIndex.js", "/js/sys/timeToRestart.js",
+                            "/js/config/wirelessWpsSettingIndex.js", "/js/config/wlan24gIndex.js", "/js/config/wlan5gIndex.js"
                         };
                         for (String s : seedHtml) { String u = baseUrl + s; if (queued.add(u)) htmlQueue.add(u); }
                         for (String s : seedJs) { String u = baseUrl + s; if (queued.add(u)) jsQueue.add(u); }
+
+                        Pattern targetSymPat = Pattern.compile("\\b(LOCK_BAND|LOCK_PHY_CELL|GET_SUPPORT_BANDS|USSD_SEND|SMS_SEND|SMS_DELETE|SMS_DELETE_ALL|TIME_TO_RESTART|PARENTAL_CONTROL_URL|PARENTAL_CONTROL_TIME|URL_FILTER|URL_DEFAULT_FILTER|WPS_CONFIG|WIFI_INFO|WIFI5G_INFO)\\b");
+                        Map<String, List<String>> apiSnippets = new TreeMap<>();
 
                         Pattern srcPat = Pattern.compile("<script[^>]+src\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE);
                         Pattern cmdNumPat = Pattern.compile("(?:\\bcmd\\b|\\bsubCmdId\\b|\\bcommand\\b|\\bcmdId\\b)\\s*[\"']?\\s*[:=]\\s*[\"']?(\\d{1,4})\\b");
@@ -960,6 +968,27 @@ public class MainActivity extends Activity {
                                     }
                                 }
                             }
+
+                            // Capture exact symbolic API call snippets for targeted ZLT S50 commands (code structure only)
+                            Matcher symM = targetSymPat.matcher(body);
+                            while (symM.find()) {
+                                String sym = symM.group(1);
+                                List<String> lst = apiSnippets.get(sym);
+                                if (lst == null) { lst = new ArrayList<>(); apiSnippets.put(sym, lst); }
+                                if (lst.size() >= 3) continue;
+                                // Skip constant definition table lines (e.g. LOCK_BAND: 161,)
+                                int s0 = Math.max(0, symM.start() - 120);
+                                int e0 = Math.min(body.length(), symM.end() + 340);
+                                String snip = body.substring(s0, e0).replaceAll("\\s+", " ").trim();
+                                if (snip.matches(".*\\b" + sym + "\\s*[:=]\\s*\\d+[,\\s].*") && !snip.contains("method") && !snip.contains("ajax") && !snip.contains("json") && !snip.contains("RequestCmd")) continue;
+                                if (snip.length() > 420) snip = snip.substring(0, 420);
+                                lst.add(cleanPath + " :: " + snip);
+                            }
+                        }
+
+                        JSONObject snipJson = new JSONObject();
+                        for (Map.Entry<String, List<String>> e : apiSnippets.entrySet()) {
+                            snipJson.put(e.getKey(), new JSONArray(e.getValue()));
                         }
 
                         JSONObject cmdsJson = new JSONObject();
@@ -998,6 +1027,7 @@ public class MainActivity extends Activity {
                         out.put("routes", new JSONArray(routes));
                         out.put("featureHits", featJson);
                         out.put("cmdConstants", constJson);
+                        out.put("apiSnippets", snipJson);
                         out.put("cmds", cmdsJson);
                     } catch (Exception e) {
                         try {
