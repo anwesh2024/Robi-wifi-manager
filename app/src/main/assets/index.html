@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v4.6</title>
+  <title>RobiWiFi Manager v4.7</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -2846,7 +2846,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v4.6</span>
+          <span class="badge b24g">v4.7</span>
         </div>
 
         <div class="sw-row">
@@ -3489,6 +3489,7 @@
       </div>
 
       <div id="blPaneCell" class="hidden anim-in">
+        <div class="msg warn" style="margin-bottom:9px;" data-i18n="bl_cell_fw_note">এই রাউটার ফার্মওয়্যারে (ZLT S50 BGD767 FW 1.12.4) নিজস্ব Web UI-তে Cell Lock নেই — তাই বেশিরভাগ সময় এটি সাপোর্ট করবে না। সেরা সিগন্যালের জন্য Band Lock ট্যাব ব্যবহার করুন।</div>
         <div class="sw-sub" style="margin-bottom:9px;" data-i18n="bl_cell_sub">নির্দিষ্ট টাওয়ার (PCI + EARFCN)-এ লক করে নয়েজ কমান।</div>
         <div class="grid2">
           <div>
@@ -3937,6 +3938,7 @@
         bl_auto_btn: 'Auto (আনলক)',
         bl_apply_btn: 'ব্যান্ড লক করুন',
         bl_cell_sub: 'নির্দিষ্ট টাওয়ার (PCI + EARFCN)-এ লক করে নয়েজ কমান।',
+        bl_cell_fw_note: 'এই রাউটার ফার্মওয়্যারে (ZLT S50 BGD767 FW 1.12.4) নিজস্ব Web UI-তে Cell Lock নেই — তাই বেশিরভাগ সময় এটি সাপোর্ট করবে না। সেরা সিগন্যালের জন্য Band Lock ট্যাব ব্যবহার করুন।',
         bl_use_cur: 'বর্তমান টাওয়ার নিন',
         bl_cell_apply: 'সেল লক করুন',
         bl_tip_1: 'B41 (2600MHz) / B40 (2300MHz) সাধারণত সর্বোচ্চ স্পিড দেয়, আর B3 (1800MHz) / B8 (900MHz) দূর থেকে ভালো কভারেজ দেয়।',
@@ -4307,6 +4309,7 @@
         bl_auto_btn: 'Auto (Unlock)',
         bl_apply_btn: 'Lock Bands',
         bl_cell_sub: 'Lock to a specific tower (PCI + EARFCN) to reduce noise.',
+        bl_cell_fw_note: 'This router firmware (ZLT S50 BGD767 FW 1.12.4) does not expose Cell Lock in its Web UI — it may not be supported. Use the Band Lock tab for best signal.',
         bl_use_cur: 'Use Current Tower',
         bl_cell_apply: 'Lock Cell',
         bl_tip_1: 'B41 (2600MHz) / B40 (2300MHz) usually give peak speed, while B3 (1800MHz) / B8 (900MHz) offer wider coverage.',
@@ -6830,7 +6833,64 @@
       el.innerHTML = html;
     }
 
-    // 1) LTE Band Lock (cmd: 157, 161) & Cell Lock (cmd: 160)
+    // 1) LTE Band Lock (exact ZLT S50 /js/advance/lockBand.js payload: cmd 161) & Cell Lock (cmd 160)
+    function bandsToHexMask(bandIds) {
+      var maxBit = 0, i, b;
+      var bits = {};
+      for (i = 0; i < bandIds.length; i++) {
+        b = parseInt(bandIds[i], 10);
+        if (!isNaN(b) && b >= 1 && b <= 96) {
+          bits[b - 1] = 1;
+          if (b - 1 > maxBit) maxBit = b - 1;
+        }
+      }
+      if (!Object.keys(bits).length) return '0';
+      var bin = '';
+      for (i = maxBit; i >= 0; i--) bin += bits[i] ? '1' : '0';
+      bin = bin.replace(/^0+/, '');
+      if (!bin) return '0';
+      while (bin.length % 4 !== 0) bin = '0' + bin;
+      var hex = '';
+      for (i = 0; i < bin.length; i += 4) {
+        hex += parseInt(bin.substr(i, 4), 2).toString(16);
+      }
+      return hex.replace(/^0+/, '') || '0';
+    }
+    function hexMaskToBands(hexRaw) {
+      var h = String(hexRaw || '').trim().replace(/^0x/i, '');
+      if (!h || /^0+$/.test(h)) return [];
+      var bin = '';
+      for (var i = 0; i < h.length; i++) {
+        var v = parseInt(h.charAt(i), 16);
+        if (isNaN(v)) return [];
+        bin += ('0000' + v.toString(2)).slice(-4);
+      }
+      var rev = bin.split('').reverse().join('');
+      var out = [];
+      for (var j = 0; j < rev.length; j++) {
+        if (rev.charAt(j) === '1') out.push(String(j + 1));
+      }
+      return out;
+    }
+    function getBandLockSwitch4g(raw) {
+      if (!raw) return false;
+      var sw = raw.band_4g_switch !== undefined ? raw.band_4g_switch : (raw.band4gRadio !== undefined ? raw.band4gRadio : raw.isLock);
+      return String(sw) === '1';
+    }
+    function getBandLockMask4g(raw) {
+      if (!raw) return '0';
+      var m = raw.lock_4g_band !== undefined ? raw.lock_4g_band : (raw.lock4gBand !== undefined ? raw.lock4gBand : (raw.lock_band !== undefined ? raw.lock_band : raw.band));
+      return String(m || '0').trim();
+    }
+    function getBandLock3gFields(raw) {
+      raw = raw || {};
+      var sw3 = raw.band_3g_switch !== undefined ? raw.band_3g_switch : raw.band3gRadio;
+      var m3 = raw.lock_3g_band !== undefined ? raw.lock_3g_band : raw.lock3gBand;
+      return {
+        band3gRadio: String(sw3 || '0') === '1' ? '1' : '0',
+        lock3gBand: String(m3 || '0').trim() || '0'
+      };
+    }
     function extractCurBandNum() {
       var r = cache.rtr || {}, p = cache.pro || {};
       var raw = String(r.currentband || p.band || '');
@@ -6846,16 +6906,33 @@
       }
       return '';
     }
+    function getSelectableBands() {
+      var list = BD_LTE_BANDS.slice();
+      var raw = state.bandLockRaw;
+      if (raw && raw.all_band_4g && raw.all_band_4g !== 'NULL') {
+        var supStr = String(raw.all_band_4g).trim();
+        var supNums = supStr.indexOf(',') >= 0 ? supStr.split(',').map(function (x) { return x.replace(/\D/g, ''); }).filter(Boolean) : [];
+        if (!supNums.length && /^[0-9a-fA-F]+$/.test(supStr)) supNums = hexMaskToBands(supStr);
+        supNums.forEach(function (n) {
+          if (!list.some(function (it) { return it.id === n; })) {
+            list.push({ id: n, mhz: 'LTE', robi: (n === '1' || n === '3' || n === '8' || n === '40' || n === '41') });
+          }
+        });
+        list.sort(function (a, b) { return parseInt(a.id, 10) - parseInt(b.id, 10); });
+      }
+      return list;
+    }
     function renderBandLockGrid() {
       var grid = document.getElementById('blBandGrid'); if (!grid) return;
       var curB = extractCurBandNum();
+      var bands = getSelectableBands();
       var html = '';
-      for (var i = 0; i < BD_LTE_BANDS.length; i++) {
-        var item = BD_LTE_BANDS[i];
+      for (var i = 0; i < bands.length; i++) {
+        var item = bands[i];
         var cls = 'band-chip' + (item.robi ? ' robi' : '') + (state.blSelectedBands.indexOf(item.id) >= 0 ? ' active' : '') + (curB === item.id ? ' cur-band' : '');
         html += '<button type="button" class="' + cls + '" data-band="' + item.id + '">' +
           '<span class="bc-num">B' + item.id + '</span>' +
-          '<span class="bc-mhz">' + (curB === item.id ? '● ' : '') + item.mhz + 'M</span></button>';
+          '<span class="bc-mhz">' + (curB === item.id ? '● ' : '') + (item.mhz === 'LTE' ? 'LTE' : (item.mhz + 'M')) + '</span></button>';
       }
       grid.innerHTML = html;
     }
@@ -6868,11 +6945,29 @@
       var subEl = document.getElementById('vBlCurSub');
       if (subEl) subEl.textContent = 'PCI: ' + (p.PCI || r.PCI || '-') + ' • EARFCN: ' + (p.FREQ || r.FREQ || '-') + ' • SINR: ' + (p.SINR || r.SINR || '-') + ' dB';
       var lockBadge = document.getElementById('vBlLockBadge');
-      var lockedStr = (state.bandLockRaw && (state.bandLockRaw.lock_band || state.bandLockRaw.band || ''));
-      var isLocked = !!(lockedStr && String(lockedStr) !== '0' && String(lockedStr).toUpperCase() !== 'AUTO');
-      if (lockBadge) lockBadge.textContent = isLocked ? ('LOCK ' + lockedStr) : 'AUTO';
+      var sw4 = getBandLockSwitch4g(state.bandLockRaw);
+      var mask4 = getBandLockMask4g(state.bandLockRaw);
+      var lockedBands = sw4 ? (mask4.indexOf(',') >= 0 ? mask4.match(/\d+/g) : hexMaskToBands(mask4)) : [];
+      var isLocked = !!(sw4 && lockedBands && lockedBands.length);
+      if (lockBadge) lockBadge.textContent = isLocked ? ('LOCK ' + lockedBands.map(function (b) { return 'B' + b; }).join('+')) : 'AUTO';
       var mini = document.getElementById('setBandMini');
-      if (mini) mini.textContent = curB ? ('Active: B' + curB + ' • Tap to lock') : 'B1 • B3 • B8 • B41';
+      if (mini) mini.textContent = isLocked ? ('Locked: ' + lockedBands.map(function (b) { return 'B' + b; }).join('+')) : (curB ? ('Active: B' + curB + ' • Tap to lock') : 'B1 • B3 • B8 • B41');
+    }
+    function refreshBandLockStatus() {
+      apiCall({ cmd: 161, method: 'GET' }, function (res) {
+        if (res && res.success !== false) {
+          state.bandLockRaw = res;
+          if (getBandLockSwitch4g(res)) {
+            var m4 = getBandLockMask4g(res);
+            var parsed = m4.indexOf(',') >= 0 ? (m4.match(/\d+/g) || []) : hexMaskToBands(m4);
+            if (parsed.length) state.blSelectedBands = parsed;
+          } else {
+            state.blSelectedBands = [];
+          }
+          renderBandLockHero();
+          renderBandLockGrid();
+        }
+      }, null);
     }
     function openBandLockModal() {
       document.getElementById('bandLockModal').classList.remove('hidden');
@@ -6881,18 +6976,7 @@
       apiCall({ cmd: 157, method: 'GET' }, function (res) {
         if (res && res.success !== false) state.supBandsRaw = res;
       }, null);
-      apiCall({ cmd: 161, method: 'GET' }, function (res) {
-        if (res && res.success !== false) {
-          state.bandLockRaw = res;
-          var lb = String(res.lock_band || res.band || '');
-          if (lb && lb !== '0' && lb.toUpperCase() !== 'AUTO') {
-            var nums = lb.match(/\d+/g);
-            if (nums && nums.length) state.blSelectedBands = nums.filter(function (x) { return BD_LTE_BANDS.some(function (b) { return b.id === x; }); });
-          }
-          renderBandLockHero();
-          renderBandLockGrid();
-        }
-      }, null);
+      refreshBandLockStatus();
       apiCall({ cmd: 160, method: 'GET' }, function (res) {
         if (res && res.success !== false) {
           state.cellLockRaw = res;
@@ -6904,43 +6988,63 @@
     }
     function applyBandLock() {
       if (!state.blSelectedBands.length) { toast(t('bl_pick_one')); return; }
-      var listStr = state.blSelectedBands.map(function (x) { return 'B' + x; }).join(', ');
+      var sorted = state.blSelectedBands.slice().sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
+      var listStr = sorted.map(function (x) { return 'B' + x; }).join(', ');
+      var hex4g = bandsToHexMask(sorted);
+      var f3 = getBandLock3gFields(state.bandLockRaw);
       showConfirm({ title: t('bl_title'), msg: t('bl_confirm_lock', { b: listStr }), tone: 'brand', okText: t('confirm') }, function () {
-        var payload = cloneRawPayload(state.bandLockRaw);
-        payload.cmd = 161;
-        payload.method = 'POST';
-        payload.isLock = '1';
-        payload.lock_band = state.blSelectedBands.join(',');
-        payload.band = state.blSelectedBands.join(',');
+        // Exact ZLT S50 FW 1.12.4 payload from /js/advance/lockBand.js
+        var payload = {
+          cmd: 161,
+          method: 'POST',
+          band3gRadio: f3.band3gRadio,
+          band4gRadio: '1',
+          lock3gBand: f3.lock3gBand,
+          lock4gBand: hex4g
+        };
         apiCall(payload, function (res) {
           if (res && (String(res.message) === '0' || res.success === true)) {
-            state.bandLockRaw = payload;
+            var nb = cloneRawPayload(state.bandLockRaw);
+            nb.band_3g_switch = f3.band3gRadio;
+            nb.band_4g_switch = '1';
+            nb.lock_3g_band = f3.lock3gBand;
+            nb.lock_4g_band = hex4g;
+            nb.lock4gBand = hex4g;
+            state.bandLockRaw = nb;
             toast(t('bl_locked_ok', { b: listStr }));
             haptic(true);
             renderBandLockHero();
-            setTimeout(refreshFast, 3500);
-          } else toast(t('bl_unsupported'));
+            setTimeout(function () { refreshBandLockStatus(); refreshFast(); }, 3500);
+          } else toast(t('bl_unsupported') + (res && res.message ? (' (' + res.message + ')') : ''));
         }, function () { toast(t('save_fail')); });
       });
     }
     function unlockAllBands() {
       showConfirm({ title: t('bl_title'), msg: t('bl_confirm_unlock'), tone: 'brand', okText: t('bl_auto_btn') }, function () {
-        var payload = cloneRawPayload(state.bandLockRaw);
-        payload.cmd = 161;
-        payload.method = 'POST';
-        payload.isLock = '0';
-        payload.lock_band = '0';
-        payload.band = '0';
+        var payload = {
+          cmd: 161,
+          method: 'POST',
+          band3gRadio: '0',
+          band4gRadio: '0',
+          lock3gBand: '0',
+          lock4gBand: '0'
+        };
         apiCall(payload, function (res) {
           if (res && (String(res.message) === '0' || res.success === true)) {
             state.blSelectedBands = [];
-            state.bandLockRaw = payload;
+            var nu = cloneRawPayload(state.bandLockRaw);
+            nu.band_3g_switch = '0';
+            nu.band_4g_switch = '0';
+            nu.lock_3g_band = '0';
+            nu.lock_4g_band = '0';
+            nu.lock4gBand = '0';
+            state.bandLockRaw = nu;
             renderBandLockGrid();
             renderBandLockHero();
             toast('Band Lock: Auto ✓');
             haptic(true);
-            setTimeout(refreshFast, 3500);
-          } else toast(t('bl_unsupported'));
+            setTimeout(function () { refreshBandLockStatus(); refreshFast(); }, 3500);
+          } else toast(t('bl_unsupported') + (res && res.message ? (' (' + res.message + ')') : ''));
         }, function () { toast(t('save_fail')); });
       });
     }
@@ -7075,7 +7179,7 @@
       // Exact ZLT S50 FW 1.12.4 payload from /js/sms/smsNew.js & /js/sms/smsInbox.js
       apiCall({ cmd: 13, method: 'POST', phoneNo: to, content: encodeBase64Utf8(body) }, function (res) {
         btn.disabled = false; btn.textContent = t('sms_send_btn');
-        if (res && (String(res.message) === '0' || res.success === true)) {
+        if (res && String(res.message) === '0') {
           document.getElementById('smsComposeModal').classList.add('hidden');
           toast(t('sms_sent_ok'));
           haptic(true);
@@ -7139,7 +7243,24 @@
         state.arRaw = res;
         var sw = res.timrRestartSwitch !== undefined ? res.timrRestartSwitch : (res.restartSwitch !== undefined ? res.restartSwitch : res.enable);
         if (sw !== undefined) state.arEnabled = (String(sw) === '1');
-        if (res.restartTime || res.time) state.arTime = String(res.restartTime || res.time).slice(0, 5);
+        if (res.restartHour !== undefined && res.restartMinute !== undefined) {
+          var hh = ('00' + String(res.restartHour)).slice(-2);
+          var mm = ('00' + String(res.restartMinute)).slice(-2);
+          state.arTime = hh + ':' + mm;
+        } else if (res.restartTime || res.time) {
+          state.arTime = String(res.restartTime || res.time).slice(0, 5);
+        }
+        if (res.restartWeek && String(res.restartWeek).length) {
+          var rw = String(res.restartWeek).replace(/[^0-9]/g, '');
+          var use1Based = rw.indexOf('7') >= 0;
+          var parsedDays = [];
+          for (var i = 0; i < rw.length; i++) {
+            var n = parseInt(rw.charAt(i), 10);
+            var idx = use1Based ? (n === 7 ? 0 : n) : n;
+            if (!isNaN(idx) && idx >= 0 && idx <= 6 && parsedDays.indexOf(idx) < 0) parsedDays.push(idx);
+          }
+          if (parsedDays.length) state.arDays = parsedDays.sort(function (a, b) { return a - b; });
+        }
         renderAutoRebootRow();
         if (cb) cb(true);
       }, function () { if (cb) cb(false); });
@@ -7153,6 +7274,7 @@
       loadAutoRebootConfig(function () {
         document.getElementById('chkArEnable').checked = !!state.arEnabled;
         document.getElementById('inpArTime').value = state.arTime || '04:00';
+        renderDayPills('arDayPills', state.arDays);
         updateAutoRebootPreview();
       });
       haptic(false);
@@ -7161,20 +7283,34 @@
       var en = document.getElementById('chkArEnable').checked;
       var tm = document.getElementById('inpArTime').value || '04:00';
       var parts = tm.split(':');
-      var payload = cloneRawPayload(state.arRaw);
-      payload.cmd = 263;
-      payload.method = 'POST';
-      payload.timrRestartSwitch = en ? '1' : '0';
-      payload.restartTime = tm;
-      payload.hour = parts[0] || '04';
-      payload.minute = parts[1] || '00';
-      payload.week = state.arDays.join(',');
+      var hh = ('00' + String(parts[0] || '04')).slice(-2);
+      var mm = ('00' + String(parts[1] || '00')).slice(-2);
+      var existingRw = state.arRaw && state.arRaw.restartWeek ? String(state.arRaw.restartWeek) : '';
+      var use1Based = existingRw.indexOf('7') >= 0 || (existingRw.length > 0 && existingRw.indexOf('0') < 0);
+      var days = state.arDays.length ? state.arDays.slice().sort(function (a, b) { return a - b; }) : [0, 1, 2, 3, 4, 5, 6];
+      var weekStr = days.map(function (d) { return use1Based ? (d === 0 ? '7' : String(d)) : String(d); }).join('');
+      // Exact ZLT S50 FW 1.12.4 payload from /js/sys/timeToRestart.js
+      var payload = en ? {
+        cmd: 263,
+        method: 'POST',
+        timrRestartSwitch: '1',
+        restartHour: hh,
+        restartMinute: mm,
+        restartSecond: '00',
+        restartWeek: weekStr
+      } : {
+        cmd: 263,
+        method: 'POST',
+        timrRestartSwitch: '0'
+      };
       apiCall(payload, function (res) {
-        if (res && (String(res.message) === '0' || res.success === true)) {
-          state.arRaw = payload;
+        if (res && (res.success === true || String(res.message) === '0')) {
+          var na = cloneRawPayload(state.arRaw);
+          for (var pk in payload) { if (payload.hasOwnProperty(pk)) na[pk] = payload[pk]; }
+          state.arRaw = na;
           state.arEnabled = en;
-          state.arTime = tm;
-          try { localStorage.setItem('rw_ar_cfg', JSON.stringify({ en: en, tm: tm, days: state.arDays })); } catch (e) {}
+          state.arTime = hh + ':' + mm;
+          try { localStorage.setItem('rw_ar_cfg', JSON.stringify({ en: en, tm: state.arTime, days: days })); } catch (e) {}
           renderAutoRebootRow();
           document.getElementById('autoRebootModal').classList.add('hidden');
           toast(t('ar_saved_ok'));
@@ -7238,19 +7374,19 @@
       var next = state.urlRules.slice();
       next.push({ enableRule: true, url: dom, mac: mac, ippro: 'IPV4' });
       apiCall({ cmd: 383, method: 'POST', success: true, datas: next }, function (res) {
-        if (res && (res.success || String(res.message) === '0')) {
+        if (res && res.success === true) {
           state.urlRules = next;
           document.getElementById('inpUrlDomain').value = '';
-          applyRouterFilter(function () { renderUrlRules(); toast(dom + ' ✓'); haptic(true); });
+          applyRouterFilter(function () { renderUrlRules(); loadUrlRules(); toast(dom + ' ✓'); haptic(true); });
         } else toast(t('save_fail'));
       }, function () { toast(t('save_fail')); });
     }
     function deleteUrlBlockRule(idx) {
       var next = state.urlRules.slice(); next.splice(idx, 1);
       apiCall({ cmd: 383, method: 'POST', success: true, datas: next }, function (res) {
-        if (res && (res.success || String(res.message) === '0')) {
+        if (res && res.success === true) {
           state.urlRules = next;
-          applyRouterFilter(function () { renderUrlRules(); toast(t('delete') + ' ✓'); });
+          applyRouterFilter(function () { renderUrlRules(); loadUrlRules(); toast(t('delete') + ' ✓'); });
         } else toast(t('save_fail'));
       }, function () { toast(t('save_fail')); });
     }
@@ -7305,32 +7441,33 @@
       var next = state.timeRules.slice();
       next.push({ enableRule: true, mac: mac, startTime: st, endTime: en, week: state.ptDays.join(','), ippro: 'IPV4' });
       apiCall({ cmd: 385, method: 'POST', success: true, datas: next }, function (res) {
-        if (res && (res.success || String(res.message) === '0')) {
+        if (res && res.success === true) {
           state.timeRules = next;
-          applyRouterFilter(function () { renderTimeRules(); toast(st + '–' + en + ' ✓'); haptic(true); });
+          applyRouterFilter(function () { renderTimeRules(); loadTimeRules(); toast(st + '–' + en + ' ✓'); haptic(true); });
         } else toast(t('save_fail'));
       }, function () { toast(t('save_fail')); });
     }
     function deleteTimeSchedRule(idx) {
       var next = state.timeRules.slice(); next.splice(idx, 1);
       apiCall({ cmd: 385, method: 'POST', success: true, datas: next }, function (res) {
-        if (res && (res.success || String(res.message) === '0')) {
+        if (res && res.success === true) {
           state.timeRules = next;
-          applyRouterFilter(function () { renderTimeRules(); toast(t('delete') + ' ✓'); });
+          applyRouterFilter(function () { renderTimeRules(); loadTimeRules(); toast(t('delete') + ' ✓'); });
         } else toast(t('save_fail'));
       }, function () { toast(t('save_fail')); });
     }
 
-    // 6) Guest Wi-Fi (cmd: 209/210 -> wifi1_*) & Animated WPS (cmd: 132)
+    // 6) Guest Wi-Fi (exact ZLT S50 /js/config/setting_24wifi_1.js: cmd 2/211 subcmd 1) & WPS (cmd 132 subcmd 0/1)
     var wpsTimerId = null, wpsLeft = 0;
     function renderGuestWifiUI() {
       var raw = (state.guestBand === '5') ? state.guest5Raw : state.guest24Raw;
       raw = raw || {};
-      var isOn = String(raw.wifi1_enable || raw.wifi_enable || '0') === '1';
-      var ssid = raw.wifi1_ssid ? decodeBase64Utf8(raw.wifi1_ssid) : (state.guestBand === '5' ? 'Robi-Guest-5G' : 'Robi-Guest');
-      if (raw.wifi1_ssid && !/[A-Za-z0-9+/=]/.test(raw.wifi1_ssid)) ssid = raw.wifi1_ssid;
-      var pw = raw.wifi1_wpa_passphrase || '';
-      var maxN = Math.max(1, Math.min(16, parseInt(raw.wifi1_max_num_sta, 10) || 8));
+      var isOn = String(raw.wifiOpen || raw.wifi1_enable || '0') === '1';
+      var rawSsid = raw.ssid || raw.wifi1_ssid || '';
+      var ssid = rawSsid ? decodeBase64Utf8(rawSsid) : (state.guestBand === '5' ? 'Robi-Guest-5G' : 'Robi-Guest');
+      if (rawSsid && !ssid) ssid = rawSsid;
+      var pw = raw.key !== undefined ? raw.key : (raw.wifi1_wpa_passphrase || '');
+      var maxN = Math.max(1, Math.min(16, parseInt(raw.maxStation || raw.wifi1_max_num_sta, 10) || 8));
       document.getElementById('chkGuestOpen').checked = isOn;
       document.getElementById('wGuestSsid').value = ssid;
       document.getElementById('wGuestKey').value = pw;
@@ -7340,18 +7477,20 @@
       var st = document.getElementById('wbGuestStatus');
       st.textContent = isOn ? 'ON' : 'OFF';
       st.className = 'wb-pill' + (isOn ? '' : ' off');
+      loadWpsStatus();
     }
     function loadGuestWifi() {
-      apiCall({ cmd: 209, method: 'GET' }, function (r24) {
+      // Exact ZLT S50 FW 1.12.4 secondary/guest Wi-Fi endpoints (subcmd: 1)
+      apiCall({ cmd: 2, method: 'GET', subcmd: 1 }, function (r24) {
         if (r24 && r24.success !== false) { state.guest24Raw = r24; if (state.guestBand === '24') renderGuestWifiUI(); }
       }, null);
-      apiCall({ cmd: 210, method: 'GET' }, function (r5) {
+      apiCall({ cmd: 211, method: 'GET', subcmd: 1 }, function (r5) {
         if (r5 && r5.success !== false) { state.guest5Raw = r5; if (state.guestBand === '5') renderGuestWifiUI(); }
       }, null);
     }
     function saveGuestWifi() {
       var is5 = (state.guestBand === '5');
-      var raw = is5 ? state.guest5Raw : state.guest24Raw;
+      var raw = (is5 ? state.guest5Raw : state.guest24Raw) || {};
       var ssid = document.getElementById('wGuestSsid').value.trim();
       var pw = document.getElementById('wGuestKey').value;
       var isOn = document.getElementById('chkGuestOpen').checked;
@@ -7359,32 +7498,62 @@
       if (!ssid || ssid.length > 32) { toast(state.lang === 'bn' ? 'Wi-Fi নাম ১–৩২ অক্ষরের দিন' : 'SSID must be 1–32 chars'); return; }
       if (isOn && pw.length > 0 && pw.length < 8) { toast(state.lang === 'bn' ? 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষর' : 'Password must be 8+ chars'); return; }
       showConfirm({ title: t('guest_settings'), msg: t('confirm_save_wifi', { band: is5 ? 'Guest 5G' : 'Guest 2.4G' }), tone: 'green', okText: t('save') }, function () {
-        var payload = cloneRawPayload(raw);
-        payload.cmd = is5 ? 210 : 209;
-        payload.method = 'POST';
-        payload.wifi1_enable = isOn ? '1' : '0';
-        payload.wifi1_ssid = encodeBase64Utf8(ssid);
-        payload.wifi1_wpa_passphrase = pw;
-        payload.wifi1_max_num_sta = String(maxN);
+        // Exact ZLT S50 FW 1.12.4 payload from /js/config/setting_24wifi_1.js
+        var payload = {
+          cmd: is5 ? 211 : 2,
+          method: 'POST',
+          subcmd: 1,
+          wifiOpen: isOn ? '1' : '0',
+          broadcast: raw.broadcast !== undefined ? String(raw.broadcast) : '1',
+          ssid: encodeBase64Utf8(ssid),
+          key: pw,
+          authenticationType: raw.authenticationType !== undefined ? String(raw.authenticationType) : (pw ? '2' : '0'),
+          cipherSuite: raw.cipherSuite !== undefined ? String(raw.cipherSuite) : '2'
+        };
+        if (raw.maxStation !== undefined) payload.maxStation = String(maxN);
         apiCall(payload, function (res) {
-          if (res && (String(res.message) === '0' || res.success === true)) {
+          if (res && String(res.message) === '0') {
             if (is5) state.guest5Raw = payload; else state.guest24Raw = payload;
             toast('Guest Wi-Fi ✓');
             haptic(true);
-            setTimeout(loadGuestWifi, 4000);
+            setTimeout(loadGuestWifi, 6000);
           } else toast(t('save_fail'));
         }, function () { toast(t('save_fail')); });
       });
     }
+    function loadWpsStatus() {
+      var is5 = (state.guestBand === '5');
+      var sub = is5 ? 1 : 0;
+      var keyName = is5 ? 'wlan5g_wps_switch' : 'wlan2g_wps_switch';
+      apiCall({ cmd: 132, subcmd: sub }, function (res) {
+        if (!res || res.success === false) return;
+        var btn = document.getElementById('btnWpsStart'), lbl = document.getElementById('vWpsBtnLbl'), tmr = document.getElementById('vWpsTimer');
+        if (!btn || !lbl || !tmr || wpsTimerId) return;
+        var isOn = String(res[keyName] || '0') === '1';
+        btn.classList.toggle('active', isOn);
+        lbl.textContent = isOn ? 'ON' : 'WPS';
+        if (isOn) tmr.textContent = state.lang === 'bn' ? (is5 ? '5G WPS চালু আছে' : '2.4G WPS চালু আছে') : (is5 ? '5G WPS active' : '2.4G WPS active');
+        else tmr.textContent = t('wps_idle');
+      }, null);
+    }
     function startWpsPairing() {
+      var is5 = (state.guestBand === '5');
+      var sub = is5 ? 1 : 0;
+      var keyName = is5 ? 'wlan5g_wps_switch' : 'wlan2g_wps_switch';
       var btn = document.getElementById('btnWpsStart'), lbl = document.getElementById('vWpsBtnLbl'), tmr = document.getElementById('vWpsTimer');
       if (wpsTimerId) {
         clearInterval(wpsTimerId); wpsTimerId = null;
+        var stopPayload = { cmd: 132, method: 'POST', subcmd: sub };
+        stopPayload[keyName] = '0';
+        apiCall(stopPayload, null, null);
         btn.classList.remove('active'); lbl.textContent = 'WPS'; tmr.textContent = t('wps_idle');
         return;
       }
-      apiCall({ cmd: 132, method: 'POST', wpsMode: '1', wpsEnable: '1' }, function (res) {
-        if (res && (String(res.message) === '0' || res.success === true)) {
+      // Exact ZLT S50 FW 1.12.4 WPS payload from /js/config/wirelessWpsSetting.js & wireless5gWpsSetting.js
+      var startPayload = { cmd: 132, method: 'POST', subcmd: sub };
+      startPayload[keyName] = '1';
+      apiCall(startPayload, function (res) {
+        if (res && String(res.message) === '0') {
           wpsLeft = 120;
           btn.classList.add('active');
           haptic(true);
@@ -8155,7 +8324,7 @@
       statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের সব JS ও HTML ফাইল ডিপ-স্ক্যান হচ্ছে...' : 'Step 1/2: Deep-scanning router JS & HTML files...';
 
       var report = {
-        v: '4.6-probe',
+        v: '4.7-probe',
         board: (cache.sys && cache.sys.board_type) || 'ZLT S50',
         fw: (cache.dev && cache.dev.real_fwversion) || '',
         uiScan: null,
