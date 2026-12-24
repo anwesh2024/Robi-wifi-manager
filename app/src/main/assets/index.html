@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v4.7</title>
+  <title>RobiWiFi Manager v4.8</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -1492,91 +1492,7 @@
       70%  { transform: scale(1.65); opacity: 0; }
       100% { transform: scale(1.65); opacity: 0; }
     }
-    @keyframes bandGlow {
-      0%, 100% { box-shadow: 0 4px 14px rgba(37,99,235,0.28); }
-      50%      { box-shadow: 0 6px 22px rgba(99,102,241,0.48); }
-    }
-    @keyframes dialPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50%      { transform: scale(1.06); opacity: 0.82; }
-    }
     .anim-in { animation: fadeSlideUp 0.24s ease-out; }
-
-    /* Diagnostic Grid 2x3 additions (Band Lock + USSD) */
-    .diag-btn.band { background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%); border-color: #C7D2FE; }
-    .diag-btn.ussd { background: linear-gradient(135deg, #FFF7ED 0%, #FCE7F3 100%); border-color: #FED7AA; }
-    html[data-theme="dark"] .diag-btn.band { background: linear-gradient(135deg, #1E1B4B 0%, #172554 100%); border-color: #4338CA; }
-    html[data-theme="dark"] .diag-btn.ussd { background: linear-gradient(135deg, #3B1A12 0%, #3A152E 100%); border-color: #9A3412; }
-    .diag-btn.band .db-ico { background: linear-gradient(135deg, #4F46E5, #2563EB); }
-    .diag-btn.ussd .db-ico { background: linear-gradient(135deg, #F97316, #EC4899); }
-
-    /* Band & Cell Lock Modal */
-    .band-radar-hero {
-      position: relative; overflow: hidden;
-      background: linear-gradient(135deg, #1E3A8A 0%, #4F46E5 55%, #0EA5E9 100%);
-      border-radius: 16px; padding: 12px 14px; color: #fff; margin-bottom: 11px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 8px 22px rgba(37,99,235,0.28);
-    }
-    .br-left { min-width: 0; }
-    .br-lbl { font-size: 9.5px; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.4px; }
-    .br-val { font-size: 16px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
-    .br-sub { font-size: 10.5px; opacity: 0.9; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .live-radar-dot {
-      width: 9px; height: 9px; border-radius: 50%; background: #34D399; position: relative; flex-shrink: 0;
-    }
-    .live-radar-dot::after {
-      content: ""; position: absolute; inset: 0; border-radius: 50%; background: #34D399;
-      animation: radarPing 1.8s ease-out infinite;
-    }
-    .band-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 11px; }
-    .band-chip {
-      border: 1.5px solid var(--border); background: var(--subtle); color: var(--text);
-      border-radius: 13px; padding: 9px 6px; cursor: pointer; text-align: center;
-      transition: all 0.16s ease; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-family: inherit;
-    }
-    .band-chip:active { transform: scale(0.95); }
-    .band-chip .bc-num { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .band-chip .bc-mhz { font-size: 9.5px; font-weight: 700; color: var(--muted); }
-    .band-chip.robi { border-style: dashed; border-color: rgba(37,99,235,0.45); }
-    .band-chip.active {
-      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
-      color: #fff; border-color: transparent; border-style: solid;
-      animation: bandGlow 2.4s ease-in-out infinite;
-    }
-    .band-chip.active .bc-mhz { color: rgba(255,255,255,0.88); }
-    .band-chip.cur-band:not(.active) { border-color: #10B981; border-style: solid; }
-    .band-chip.cur-band:not(.active) .bc-mhz { color: #059669; }
-    html[data-theme="dark"] .band-chip.cur-band:not(.active) .bc-mhz { color: #34D399; }
-
-    /* USSD Modal */
-    .ussd-hero {
-      background: linear-gradient(135deg, #E11D48 0%, #F97316 100%);
-      border-radius: 16px; padding: 11px 14px; color: #fff; margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      box-shadow: 0 7px 18px rgba(225,29,72,0.26);
-    }
-    .ussd-presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 11px; }
-    .ussd-pill {
-      border: 1.5px solid var(--border); background: var(--subtle); color: var(--text);
-      border-radius: 13px; padding: 8px 10px; cursor: pointer; text-align: left;
-      transition: all 0.14s ease; font-family: inherit;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    }
-    .ussd-pill:active { transform: scale(0.96); }
-    .ussd-pill .up-lbl { font-size: 11.5px; font-weight: 800; }
-    .ussd-pill .up-code { font-size: 10.5px; font-weight: 800; color: #E11D48; font-variant-numeric: tabular-nums; }
-    html[data-theme="dark"] .ussd-pill .up-code { color: #FB7185; }
-    .ussd-dial-row { display: flex; gap: 7px; margin-bottom: 10px; }
-    .ussd-dial-row input { margin-bottom: 0; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
-    .ussd-resp-box {
-      background: var(--subtle); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 12px; font-size: 12.5px; line-height: 1.55;
-      color: var(--text); min-height: 68px; white-space: pre-wrap; word-break: break-word;
-      font-variant-numeric: tabular-nums;
-    }
-    .ussd-resp-box.dialing { animation: dialPulse 1.1s ease-in-out infinite; border-color: #F97316; color: var(--muted); }
 
     /* SMS Compose & Actions */
     .sms-act-row {
@@ -2708,20 +2624,6 @@
               <div class="db-sub" data-i18n="tower_scan_sub">আশপাশের PCI ও নয়েজ</div>
             </div>
           </button>
-          <button id="btnOpenBandLock" class="diag-btn band" type="button">
-            <span class="db-ico"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
-            <div>
-              <div class="db-title" data-i18n="bl_tile">ব্যান্ড / সেল লক</div>
-              <div id="setBandMini" class="db-sub">B1 • B3 • B8 • B41</div>
-            </div>
-          </button>
-          <button id="btnOpenUssd" class="diag-btn ussd" type="button">
-            <span class="db-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span>
-            <div>
-              <div class="db-title" data-i18n="ussd_tile">USSD ব্যালেন্স</div>
-              <div class="db-sub">*222# • *8444*88#</div>
-            </div>
-          </button>
         </div>
       </div>
 
@@ -2846,7 +2748,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v4.7</span>
+          <span class="badge b24g">v4.8</span>
         </div>
 
         <div class="sw-row">
@@ -3457,97 +3359,6 @@
     </div>
   </div>
 
-  <!-- MODAL 11E: LTE BAND & CELL LOCK (cmd: 157, 161, 160) -->
-  <div id="bandLockModal" class="modal-bg hidden">
-    <div class="modal-card">
-      <div class="sheet-handle"></div>
-      <div class="card-head">
-        <span style="font-size:15.5px;font-weight:800;" data-i18n="bl_title">LTE ব্যান্ড ও সেল লক</span>
-        <button id="btnBlClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
-      </div>
-      <div class="band-radar-hero">
-        <div class="br-left">
-          <div class="br-lbl" data-i18n="bl_cur_lbl">বর্তমান কানেকশন</div>
-          <div class="br-val"><span class="live-radar-dot"></span><span id="vBlCurBand">LTE • -</span></div>
-          <div id="vBlCurSub" class="br-sub">PCI: - • EARFCN: - • SINR: -</div>
-        </div>
-        <span id="vBlLockBadge" class="pill" style="background:rgba(255,255,255,0.2);color:#fff;flex-shrink:0;">AUTO</span>
-      </div>
-      <div class="lim-sub-seg" id="blSubSeg">
-        <button type="button" class="active" data-sub="band" data-i18n="bl_tab_band">ব্যান্ড লক</button>
-        <button type="button" data-sub="cell" data-i18n="bl_tab_cell">সেল (PCI) লক</button>
-        <button type="button" data-sub="info" data-i18n="bl_tab_tips">টিপস</button>
-      </div>
-
-      <div id="blPaneBand" class="anim-in">
-        <div class="sw-sub" style="margin-bottom:8px;" data-i18n="bl_band_sub">একাধিক ব্যান্ড সিলেক্ট করতে পারেন। ফাস্ট স্পিডের জন্য B41/B40 বা B3 চেষ্টা করুন।</div>
-        <div id="blBandGrid" class="band-grid"></div>
-        <div class="grid2">
-          <button id="btnBlUnlockAll" class="btn soft" type="button" data-i18n="bl_auto_btn">Auto (আনলক)</button>
-          <button id="btnBlApplyBand" class="btn brand" type="button" data-i18n="bl_apply_btn">ব্যান্ড লক করুন</button>
-        </div>
-      </div>
-
-      <div id="blPaneCell" class="hidden anim-in">
-        <div class="msg warn" style="margin-bottom:9px;" data-i18n="bl_cell_fw_note">এই রাউটার ফার্মওয়্যারে (ZLT S50 BGD767 FW 1.12.4) নিজস্ব Web UI-তে Cell Lock নেই — তাই বেশিরভাগ সময় এটি সাপোর্ট করবে না। সেরা সিগন্যালের জন্য Band Lock ট্যাব ব্যবহার করুন।</div>
-        <div class="sw-sub" style="margin-bottom:9px;" data-i18n="bl_cell_sub">নির্দিষ্ট টাওয়ার (PCI + EARFCN)-এ লক করে নয়েজ কমান।</div>
-        <div class="grid2">
-          <div>
-            <label class="field-lbl">PCI</label>
-            <input id="inpCellPci" type="number" placeholder="e.g. 395" />
-          </div>
-          <div>
-            <label class="field-lbl">EARFCN (FREQ)</label>
-            <input id="inpCellFreq" type="number" placeholder="e.g. 41336" />
-          </div>
-        </div>
-        <div class="grid2" style="margin-bottom:9px;">
-          <button id="btnBlUseCurrent" class="btn soft-blue sm" type="button" data-i18n="bl_use_cur">বর্তমান টাওয়ার নিন</button>
-          <button id="btnBlOpenScan" class="btn soft-purp sm" type="button" data-i18n="tower_scan">টাওয়ার স্ক্যান</button>
-        </div>
-        <div class="grid2">
-          <button id="btnBlCellUnlock" class="btn soft" type="button" data-i18n="bl_auto_btn">Auto (আনলক)</button>
-          <button id="btnBlCellApply" class="btn purple" type="button" data-i18n="bl_cell_apply">সেল লক করুন</button>
-        </div>
-      </div>
-
-      <div id="blPaneInfo" class="hidden anim-in">
-        <div class="msg warn" style="margin-bottom:8px;" data-i18n="bl_tip_1">B41 (2600MHz) / B40 (2300MHz) সাধারণত সর্বোচ্চ স্পিড দেয়, আর B3 (1800MHz) / B8 (900MHz) দূর থেকে ভালো কভারেজ দেয়।</div>
-        <div class="msg ok" data-i18n="bl_tip_2">কখনো নেট চলে গেলে সাথে সাথে Auto (আনলক) বাটন চাপুন বা রাউটার রিবুট করুন।</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 11F: USSD DIALER & BALANCE CHECK (cmd: 350) -->
-  <div id="ussdModal" class="modal-bg hidden">
-    <div class="modal-card">
-      <div class="sheet-handle"></div>
-      <div class="card-head">
-        <span style="font-size:15.5px;font-weight:800;" data-i18n="ussd_title">USSD ব্যালেন্স ও কোড</span>
-        <button id="btnUssdClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
-      </div>
-      <div class="ussd-hero">
-        <div>
-          <div class="br-lbl">SIM USSD</div>
-          <div style="font-size:14px;font-weight:800;" data-i18n="ussd_hero_sub">সিম না খুলেই ব্যালেন্স ও MB চেক করুন</div>
-        </div>
-        <span class="pill" style="background:rgba(255,255,255,0.22);color:#fff;">Robi</span>
-      </div>
-      <div class="ussd-presets" id="ussdPresets">
-        <button type="button" class="ussd-pill" data-code="*222#"><span class="up-lbl" data-i18n="ussd_bal">ব্যালেন্স</span><span class="up-code">*222#</span></button>
-        <button type="button" class="ussd-pill" data-code="*8444*88#"><span class="up-lbl" data-i18n="ussd_data">MB / ডেটা</span><span class="up-code">*8444*88#</span></button>
-        <button type="button" class="ussd-pill" data-code="*2#"><span class="up-lbl" data-i18n="ussd_num">নিজের নম্বর</span><span class="up-code">*2#</span></button>
-        <button type="button" class="ussd-pill" data-code="*123#"><span class="up-lbl" data-i18n="ussd_menu">অফার মেনু</span><span class="up-code">*123#</span></button>
-      </div>
-      <div class="ussd-dial-row">
-        <input id="inpUssdCode" type="text" placeholder="*222#" autocomplete="off" />
-        <button id="btnUssdSend" class="btn brand" style="width:auto;padding:0 18px;flex-shrink:0;" type="button" data-i18n="ussd_dial">ডায়াল</button>
-      </div>
-      <label class="field-lbl" data-i18n="ussd_resp_lbl">অপারেটর রিপ্লাই</label>
-      <div id="ussdRespBox" class="ussd-resp-box" data-i18n="ussd_ready">উপরের প্রিসেটে ট্যাপ করুন বা কোড লিখে ডায়াল চাপুন।</div>
-    </div>
-  </div>
-
   <!-- MODAL 11G: SMS COMPOSE (cmd: 13) -->
   <div id="smsComposeModal" class="modal-bg hidden">
     <div class="modal-card">
@@ -3928,41 +3739,6 @@
         dns_save: 'DNS সেভ করুন',
         dns_invalid: 'সঠিক IPv4 DNS ঠিকানা লিখুন',
         confirm_dns_save: 'DNS সেট করবেন: {dns}?',
-        bl_title: 'LTE ব্যান্ড ও সেল লক',
-        bl_tile: 'ব্যান্ড / সেল লক',
-        bl_cur_lbl: 'বর্তমান কানেকশন',
-        bl_tab_band: 'ব্যান্ড লক',
-        bl_tab_cell: 'সেল (PCI)',
-        bl_tab_tips: 'টিপস',
-        bl_band_sub: 'একাধিক ব্যান্ড সিলেক্ট করতে পারেন। ফাস্ট স্পিডের জন্য B41/B40 বা B3 চেষ্টা করুন।',
-        bl_auto_btn: 'Auto (আনলক)',
-        bl_apply_btn: 'ব্যান্ড লক করুন',
-        bl_cell_sub: 'নির্দিষ্ট টাওয়ার (PCI + EARFCN)-এ লক করে নয়েজ কমান।',
-        bl_cell_fw_note: 'এই রাউটার ফার্মওয়্যারে (ZLT S50 BGD767 FW 1.12.4) নিজস্ব Web UI-তে Cell Lock নেই — তাই বেশিরভাগ সময় এটি সাপোর্ট করবে না। সেরা সিগন্যালের জন্য Band Lock ট্যাব ব্যবহার করুন।',
-        bl_use_cur: 'বর্তমান টাওয়ার নিন',
-        bl_cell_apply: 'সেল লক করুন',
-        bl_tip_1: 'B41 (2600MHz) / B40 (2300MHz) সাধারণত সর্বোচ্চ স্পিড দেয়, আর B3 (1800MHz) / B8 (900MHz) দূর থেকে ভালো কভারেজ দেয়।',
-        bl_tip_2: 'কখনো নেট চলে গেলে সাথে সাথে Auto (আনলক) বাটন চাপুন বা রাউটার রিবুট করুন।',
-        bl_pick_one: 'অন্তত একটি ব্যান্ড সিলেক্ট করুন',
-        bl_confirm_lock: 'LTE ব্যান্ড {b}-এ লক করবেন? কয়েক সেকেন্ড নেট রিকানেক্ট হতে পারে।',
-        bl_confirm_unlock: 'আনলক করে Auto মোডে ফিরবেন?',
-        bl_locked_ok: 'লক হয়েছে: {b} ✓',
-        bl_cell_need: 'PCI এবং EARFCN দুটিই লিখুন',
-        bl_filled_cur: 'বর্তমান টাওয়ার তথ্য বসানো হয়েছে ✓',
-        bl_unsupported: 'ফার্মওয়্যার এই ফরম্যাট গ্রহণ করেনি — রাউটার UI চেক করুন',
-        ussd_title: 'USSD ব্যালেন্স ও কোড',
-        ussd_tile: 'USSD ব্যালেন্স',
-        ussd_hero_sub: 'সিম না খুলেই ব্যালেন্স ও MB চেক করুন',
-        ussd_bal: 'ব্যালেন্স',
-        ussd_data: 'MB / ডেটা',
-        ussd_num: 'নিজের নম্বর',
-        ussd_menu: 'অফার মেনু',
-        ussd_dial: 'ডায়াল',
-        ussd_resp_lbl: 'অপারেটর রিপ্লাই',
-        ussd_ready: 'উপরের প্রিসেটে ট্যাপ করুন বা কোড লিখে ডায়াল চাপুন।',
-        ussd_invalid: 'সঠিক USSD কোড দিন (যেমন *222#)',
-        ussd_no_reply: 'মডেম থেকে রিপ্লাই আসেনি। একটু পর আবার চেষ্টা করুন।',
-        ussd_err: 'USSD রিকোয়েস্ট পাঠানো যায়নি।',
         sms_new_btn: 'নতুন',
         sms_new_title: 'নতুন SMS পাঠান',
         sms_to_lbl: 'প্রাপক নম্বর',
@@ -4299,41 +4075,6 @@
         dns_save: 'Save DNS',
         dns_invalid: 'Enter a valid IPv4 DNS address',
         confirm_dns_save: 'Apply DNS: {dns}?',
-        bl_title: 'LTE Band & Cell Lock',
-        bl_tile: 'Band / Cell Lock',
-        bl_cur_lbl: 'Current Connection',
-        bl_tab_band: 'Band Lock',
-        bl_tab_cell: 'Cell (PCI)',
-        bl_tab_tips: 'Tips',
-        bl_band_sub: 'Select one or more bands. Try B41/B40 or B3 for faster speed.',
-        bl_auto_btn: 'Auto (Unlock)',
-        bl_apply_btn: 'Lock Bands',
-        bl_cell_sub: 'Lock to a specific tower (PCI + EARFCN) to reduce noise.',
-        bl_cell_fw_note: 'This router firmware (ZLT S50 BGD767 FW 1.12.4) does not expose Cell Lock in its Web UI — it may not be supported. Use the Band Lock tab for best signal.',
-        bl_use_cur: 'Use Current Tower',
-        bl_cell_apply: 'Lock Cell',
-        bl_tip_1: 'B41 (2600MHz) / B40 (2300MHz) usually give peak speed, while B3 (1800MHz) / B8 (900MHz) offer wider coverage.',
-        bl_tip_2: 'If internet drops, tap Auto (Unlock) immediately or reboot the router.',
-        bl_pick_one: 'Select at least one band',
-        bl_confirm_lock: 'Lock LTE band(s) to {b}? Connection may reset briefly.',
-        bl_confirm_unlock: 'Unlock and return to Auto selection?',
-        bl_locked_ok: 'Locked: {b} ✓',
-        bl_cell_need: 'Enter both PCI and EARFCN',
-        bl_filled_cur: 'Current tower filled ✓',
-        bl_unsupported: 'Firmware rejected format — check router UI',
-        ussd_title: 'USSD Balance & Codes',
-        ussd_tile: 'USSD Balance',
-        ussd_hero_sub: 'Check balance & MB without removing the SIM',
-        ussd_bal: 'Balance',
-        ussd_data: 'MB / Data',
-        ussd_num: 'My Number',
-        ussd_menu: 'Offer Menu',
-        ussd_dial: 'Dial',
-        ussd_resp_lbl: 'Operator Reply',
-        ussd_ready: 'Tap a preset above or type a code and tap Dial.',
-        ussd_invalid: 'Enter a valid USSD code (e.g. *222#)',
-        ussd_no_reply: 'No reply received from modem. Try again in a moment.',
-        ussd_err: 'Failed to send USSD request.',
         sms_new_btn: 'New',
         sms_new_title: 'Send New SMS',
         sms_to_lbl: 'Recipient Number',
@@ -4464,10 +4205,6 @@
       apnRaw: null,
       fairSplit: null,
       fsDraftTotal: 30,
-      supBandsRaw: null,
-      bandLockRaw: null,
-      cellLockRaw: null,
-      blSelectedBands: [],
       arEnabled: false,
       arTime: '04:00',
       arDays: [0, 1, 2, 3, 4, 5, 6],
@@ -4566,7 +4303,6 @@
       renderIpProtoUI();
       renderDnsRowUI();
       renderAutoRebootRow();
-      renderBandLockHero();
       renderDayPills('arDayPills', state.arDays);
       renderDayPills('ptDayPills', state.ptDays);
       renderUrlRules();
@@ -6801,17 +6537,6 @@
     }
 
     // ============ v4.5 POWER CONTROLS ============
-    var BD_LTE_BANDS = [
-      { id: '1', mhz: '2100', robi: true },
-      { id: '3', mhz: '1800', robi: true },
-      { id: '5', mhz: '850', robi: false },
-      { id: '7', mhz: '2600', robi: false },
-      { id: '8', mhz: '900', robi: true },
-      { id: '20', mhz: '800', robi: false },
-      { id: '28', mhz: '700', robi: false },
-      { id: '40', mhz: '2300', robi: true },
-      { id: '41', mhz: '2600', robi: true }
-    ];
     var DAY_LABELS = {
       bn: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
       en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -6831,327 +6556,6 @@
         html += '<button type="button" class="day-pill' + cls + '" data-day="' + i + '">' + lbls[i] + '</button>';
       }
       el.innerHTML = html;
-    }
-
-    // 1) LTE Band Lock (exact ZLT S50 /js/advance/lockBand.js payload: cmd 161) & Cell Lock (cmd 160)
-    function bandsToHexMask(bandIds) {
-      var maxBit = 0, i, b;
-      var bits = {};
-      for (i = 0; i < bandIds.length; i++) {
-        b = parseInt(bandIds[i], 10);
-        if (!isNaN(b) && b >= 1 && b <= 96) {
-          bits[b - 1] = 1;
-          if (b - 1 > maxBit) maxBit = b - 1;
-        }
-      }
-      if (!Object.keys(bits).length) return '0';
-      var bin = '';
-      for (i = maxBit; i >= 0; i--) bin += bits[i] ? '1' : '0';
-      bin = bin.replace(/^0+/, '');
-      if (!bin) return '0';
-      while (bin.length % 4 !== 0) bin = '0' + bin;
-      var hex = '';
-      for (i = 0; i < bin.length; i += 4) {
-        hex += parseInt(bin.substr(i, 4), 2).toString(16);
-      }
-      return hex.replace(/^0+/, '') || '0';
-    }
-    function hexMaskToBands(hexRaw) {
-      var h = String(hexRaw || '').trim().replace(/^0x/i, '');
-      if (!h || /^0+$/.test(h)) return [];
-      var bin = '';
-      for (var i = 0; i < h.length; i++) {
-        var v = parseInt(h.charAt(i), 16);
-        if (isNaN(v)) return [];
-        bin += ('0000' + v.toString(2)).slice(-4);
-      }
-      var rev = bin.split('').reverse().join('');
-      var out = [];
-      for (var j = 0; j < rev.length; j++) {
-        if (rev.charAt(j) === '1') out.push(String(j + 1));
-      }
-      return out;
-    }
-    function getBandLockSwitch4g(raw) {
-      if (!raw) return false;
-      var sw = raw.band_4g_switch !== undefined ? raw.band_4g_switch : (raw.band4gRadio !== undefined ? raw.band4gRadio : raw.isLock);
-      return String(sw) === '1';
-    }
-    function getBandLockMask4g(raw) {
-      if (!raw) return '0';
-      var m = raw.lock_4g_band !== undefined ? raw.lock_4g_band : (raw.lock4gBand !== undefined ? raw.lock4gBand : (raw.lock_band !== undefined ? raw.lock_band : raw.band));
-      return String(m || '0').trim();
-    }
-    function getBandLock3gFields(raw) {
-      raw = raw || {};
-      var sw3 = raw.band_3g_switch !== undefined ? raw.band_3g_switch : raw.band3gRadio;
-      var m3 = raw.lock_3g_band !== undefined ? raw.lock_3g_band : raw.lock3gBand;
-      return {
-        band3gRadio: String(sw3 || '0') === '1' ? '1' : '0',
-        lock3gBand: String(m3 || '0').trim() || '0'
-      };
-    }
-    function extractCurBandNum() {
-      var r = cache.rtr || {}, p = cache.pro || {};
-      var raw = String(r.currentband || p.band || '');
-      var m = raw.match(/(\d+)/);
-      if (m) return m[1];
-      var f = parseInt(p.FREQ || r.FREQ, 10);
-      if (!isNaN(f)) {
-        if (f >= 0 && f <= 599) return '1';
-        if (f >= 1200 && f <= 1949) return '3';
-        if (f >= 3450 && f <= 3799) return '8';
-        if (f >= 38650 && f <= 39649) return '40';
-        if (f >= 39650 && f <= 41589) return '41';
-      }
-      return '';
-    }
-    function getSelectableBands() {
-      var list = BD_LTE_BANDS.slice();
-      var raw = state.bandLockRaw;
-      if (raw && raw.all_band_4g && raw.all_band_4g !== 'NULL') {
-        var supStr = String(raw.all_band_4g).trim();
-        var supNums = supStr.indexOf(',') >= 0 ? supStr.split(',').map(function (x) { return x.replace(/\D/g, ''); }).filter(Boolean) : [];
-        if (!supNums.length && /^[0-9a-fA-F]+$/.test(supStr)) supNums = hexMaskToBands(supStr);
-        supNums.forEach(function (n) {
-          if (!list.some(function (it) { return it.id === n; })) {
-            list.push({ id: n, mhz: 'LTE', robi: (n === '1' || n === '3' || n === '8' || n === '40' || n === '41') });
-          }
-        });
-        list.sort(function (a, b) { return parseInt(a.id, 10) - parseInt(b.id, 10); });
-      }
-      return list;
-    }
-    function renderBandLockGrid() {
-      var grid = document.getElementById('blBandGrid'); if (!grid) return;
-      var curB = extractCurBandNum();
-      var bands = getSelectableBands();
-      var html = '';
-      for (var i = 0; i < bands.length; i++) {
-        var item = bands[i];
-        var cls = 'band-chip' + (item.robi ? ' robi' : '') + (state.blSelectedBands.indexOf(item.id) >= 0 ? ' active' : '') + (curB === item.id ? ' cur-band' : '');
-        html += '<button type="button" class="' + cls + '" data-band="' + item.id + '">' +
-          '<span class="bc-num">B' + item.id + '</span>' +
-          '<span class="bc-mhz">' + (curB === item.id ? '● ' : '') + (item.mhz === 'LTE' ? 'LTE' : (item.mhz + 'M')) + '</span></button>';
-      }
-      grid.innerHTML = html;
-    }
-    function renderBandLockHero() {
-      var r = cache.rtr || {}, p = cache.pro || {};
-      var netType = p.network_type_str || r.network_type_str || 'LTE';
-      var curB = extractCurBandNum();
-      var bandEl = document.getElementById('vBlCurBand');
-      if (bandEl) bandEl.textContent = netType + ' • ' + (curB ? ('B' + curB) : '-');
-      var subEl = document.getElementById('vBlCurSub');
-      if (subEl) subEl.textContent = 'PCI: ' + (p.PCI || r.PCI || '-') + ' • EARFCN: ' + (p.FREQ || r.FREQ || '-') + ' • SINR: ' + (p.SINR || r.SINR || '-') + ' dB';
-      var lockBadge = document.getElementById('vBlLockBadge');
-      var sw4 = getBandLockSwitch4g(state.bandLockRaw);
-      var mask4 = getBandLockMask4g(state.bandLockRaw);
-      var lockedBands = sw4 ? (mask4.indexOf(',') >= 0 ? mask4.match(/\d+/g) : hexMaskToBands(mask4)) : [];
-      var isLocked = !!(sw4 && lockedBands && lockedBands.length);
-      if (lockBadge) lockBadge.textContent = isLocked ? ('LOCK ' + lockedBands.map(function (b) { return 'B' + b; }).join('+')) : 'AUTO';
-      var mini = document.getElementById('setBandMini');
-      if (mini) mini.textContent = isLocked ? ('Locked: ' + lockedBands.map(function (b) { return 'B' + b; }).join('+')) : (curB ? ('Active: B' + curB + ' • Tap to lock') : 'B1 • B3 • B8 • B41');
-    }
-    function refreshBandLockStatus() {
-      apiCall({ cmd: 161, method: 'GET' }, function (res) {
-        if (res && res.success !== false) {
-          state.bandLockRaw = res;
-          if (getBandLockSwitch4g(res)) {
-            var m4 = getBandLockMask4g(res);
-            var parsed = m4.indexOf(',') >= 0 ? (m4.match(/\d+/g) || []) : hexMaskToBands(m4);
-            if (parsed.length) state.blSelectedBands = parsed;
-          } else {
-            state.blSelectedBands = [];
-          }
-          renderBandLockHero();
-          renderBandLockGrid();
-        }
-      }, null);
-    }
-    function openBandLockModal() {
-      document.getElementById('bandLockModal').classList.remove('hidden');
-      renderBandLockHero();
-      renderBandLockGrid();
-      apiCall({ cmd: 157, method: 'GET' }, function (res) {
-        if (res && res.success !== false) state.supBandsRaw = res;
-      }, null);
-      refreshBandLockStatus();
-      apiCall({ cmd: 160, method: 'GET' }, function (res) {
-        if (res && res.success !== false) {
-          state.cellLockRaw = res;
-          if (res.pci) document.getElementById('inpCellPci').value = res.pci;
-          if (res.earfcn || res.freq) document.getElementById('inpCellFreq').value = res.earfcn || res.freq;
-        }
-      }, null);
-      haptic(false);
-    }
-    function applyBandLock() {
-      if (!state.blSelectedBands.length) { toast(t('bl_pick_one')); return; }
-      var sorted = state.blSelectedBands.slice().sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
-      var listStr = sorted.map(function (x) { return 'B' + x; }).join(', ');
-      var hex4g = bandsToHexMask(sorted);
-      var f3 = getBandLock3gFields(state.bandLockRaw);
-      showConfirm({ title: t('bl_title'), msg: t('bl_confirm_lock', { b: listStr }), tone: 'brand', okText: t('confirm') }, function () {
-        // Exact ZLT S50 FW 1.12.4 payload from /js/advance/lockBand.js
-        var payload = {
-          cmd: 161,
-          method: 'POST',
-          band3gRadio: f3.band3gRadio,
-          band4gRadio: '1',
-          lock3gBand: f3.lock3gBand,
-          lock4gBand: hex4g
-        };
-        apiCall(payload, function (res) {
-          if (res && (String(res.message) === '0' || res.success === true)) {
-            var nb = cloneRawPayload(state.bandLockRaw);
-            nb.band_3g_switch = f3.band3gRadio;
-            nb.band_4g_switch = '1';
-            nb.lock_3g_band = f3.lock3gBand;
-            nb.lock_4g_band = hex4g;
-            nb.lock4gBand = hex4g;
-            state.bandLockRaw = nb;
-            toast(t('bl_locked_ok', { b: listStr }));
-            haptic(true);
-            renderBandLockHero();
-            setTimeout(function () { refreshBandLockStatus(); refreshFast(); }, 3500);
-          } else toast(t('bl_unsupported') + (res && res.message ? (' (' + res.message + ')') : ''));
-        }, function () { toast(t('save_fail')); });
-      });
-    }
-    function unlockAllBands() {
-      showConfirm({ title: t('bl_title'), msg: t('bl_confirm_unlock'), tone: 'brand', okText: t('bl_auto_btn') }, function () {
-        var payload = {
-          cmd: 161,
-          method: 'POST',
-          band3gRadio: '0',
-          band4gRadio: '0',
-          lock3gBand: '0',
-          lock4gBand: '0'
-        };
-        apiCall(payload, function (res) {
-          if (res && (String(res.message) === '0' || res.success === true)) {
-            state.blSelectedBands = [];
-            var nu = cloneRawPayload(state.bandLockRaw);
-            nu.band_3g_switch = '0';
-            nu.band_4g_switch = '0';
-            nu.lock_3g_band = '0';
-            nu.lock_4g_band = '0';
-            nu.lock4gBand = '0';
-            state.bandLockRaw = nu;
-            renderBandLockGrid();
-            renderBandLockHero();
-            toast('Band Lock: Auto ✓');
-            haptic(true);
-            setTimeout(function () { refreshBandLockStatus(); refreshFast(); }, 3500);
-          } else toast(t('bl_unsupported') + (res && res.message ? (' (' + res.message + ')') : ''));
-        }, function () { toast(t('save_fail')); });
-      });
-    }
-    function applyCellLock() {
-      var pci = document.getElementById('inpCellPci').value.trim();
-      var freq = document.getElementById('inpCellFreq').value.trim();
-      if (!pci || !freq) { toast(t('bl_cell_need')); return; }
-      showConfirm({ title: t('bl_tab_cell'), msg: 'PCI ' + pci + ' • EARFCN ' + freq + '?', tone: 'purple', okText: t('confirm') }, function () {
-        var payload = cloneRawPayload(state.cellLockRaw);
-        payload.cmd = 160;
-        payload.method = 'POST';
-        payload.enable = '1';
-        payload.isLock = '1';
-        payload.pci = pci;
-        payload.earfcn = freq;
-        payload.freq = freq;
-        apiCall(payload, function (res) {
-          if (res && (String(res.message) === '0' || res.success === true)) {
-            state.cellLockRaw = payload;
-            toast('Cell Lock: PCI ' + pci + ' ✓');
-            haptic(true);
-            setTimeout(refreshFast, 3500);
-          } else toast(t('bl_unsupported'));
-        }, function () { toast(t('save_fail')); });
-      });
-    }
-    function unlockCellLock() {
-      showConfirm({ title: t('bl_tab_cell'), msg: t('bl_confirm_unlock'), tone: 'brand', okText: t('bl_auto_btn') }, function () {
-        var payload = cloneRawPayload(state.cellLockRaw);
-        payload.cmd = 160;
-        payload.method = 'POST';
-        payload.enable = '0';
-        payload.isLock = '0';
-        apiCall(payload, function (res) {
-          if (res && (String(res.message) === '0' || res.success === true)) {
-            state.cellLockRaw = payload;
-            toast('Cell Lock: Auto ✓');
-            haptic(true);
-            setTimeout(refreshFast, 3500);
-          } else toast(t('bl_unsupported'));
-        }, function () { toast(t('save_fail')); });
-      });
-    }
-
-    // 2) USSD Dialer (cmd: 350)
-    function openUssdModal() {
-      document.getElementById('ussdModal').classList.remove('hidden');
-      haptic(false);
-    }
-    function sendUssdCode(code) {
-      var c = String(code || '').trim();
-      if (!c || !/^[0-9*#]+$/.test(c)) { toast(t('ussd_invalid')); return; }
-      var box = document.getElementById('ussdRespBox');
-      var btn = document.getElementById('btnUssdSend');
-      btn.disabled = true;
-      box.className = 'ussd-resp-box dialing';
-      box.textContent = (state.lang === 'bn' ? 'ডায়াল হচ্ছে: ' : 'Dialing: ') + c + ' ...';
-
-      function pollUssdReply(attempt) {
-        apiCall({ cmd: 350 }, function (r2) {
-          var m2 = r2 && r2.message !== undefined ? String(r2.message) : '';
-          var rawTxt = (r2 && (r2.ussd_response || r2.ussdResult || r2.response || r2.content || r2.ussd_data)) || '';
-          if (m2 === '506') {
-            btn.disabled = false; box.className = 'ussd-resp-box'; box.textContent = t('ussd_err'); return;
-          }
-          if (rawTxt && rawTxt !== '0') {
-            btn.disabled = false; box.className = 'ussd-resp-box';
-            var dec = /^[A-Za-z0-9+/=]{12,}$/.test(String(rawTxt)) ? decodeBase64Utf8(String(rawTxt)) : String(rawTxt);
-            box.textContent = dec || String(rawTxt);
-            haptic(true); return;
-          }
-          if (m2 && m2 !== '0' && m2 !== '507' && m2.length > 2) {
-            btn.disabled = false; box.className = 'ussd-resp-box';
-            var dm = /^[A-Za-z0-9+/=]{12,}$/.test(m2) ? decodeBase64Utf8(m2) : m2;
-            box.textContent = dm || m2;
-            haptic(true); return;
-          }
-          if (attempt < 3) {
-            setTimeout(function () { pollUssdReply(attempt + 1); }, 2200);
-          } else {
-            btn.disabled = false; box.className = 'ussd-resp-box'; box.textContent = t('ussd_no_reply');
-          }
-        }, function () {
-          if (attempt < 3) setTimeout(function () { pollUssdReply(attempt + 1); }, 2200);
-          else { btn.disabled = false; box.className = 'ussd-resp-box'; box.textContent = t('ussd_no_reply'); }
-        });
-      }
-
-      // Exact ZLT S50 FW 1.12.4 USSD payload from /js/manage/ussd.js
-      apiCall({ cmd: 350, method: 'POST', subcmd: '0', ussd_code: c }, function (res) {
-        var m = res && res.message !== undefined ? String(res.message) : '';
-        var imm = (res && (res.ussd_response || res.ussdResult || res.response || res.content || res.ussd_data)) || '';
-        if (m === '506') {
-          btn.disabled = false; box.className = 'ussd-resp-box'; box.textContent = t('ussd_err'); return;
-        }
-        if (imm && imm !== '0') {
-          btn.disabled = false; box.className = 'ussd-resp-box';
-          var decoded = /^[A-Za-z0-9+/=]{12,}$/.test(String(imm)) ? decodeBase64Utf8(String(imm)) : String(imm);
-          box.textContent = decoded || String(imm);
-          haptic(true); return;
-        }
-        setTimeout(function () { pollUssdReply(1); }, 2000);
-      }, function () {
-        btn.disabled = false;
-        box.className = 'ussd-resp-box';
-        box.textContent = t('ussd_err');
-      });
     }
 
     // 3) SMS Compose & Delete helpers (exact ZLT S50 payloads: cmd 13 send, cmd 14 delete/delete-all)
@@ -7583,7 +6987,7 @@
       if (name === 'Devices') { loadParentControl(); loadDevicesFull(); loadMacFilter(); loadSpeedRules(); renderGamingBar(); renderFairSplitBar(); populateParentalDeviceSelects(); }
       if (name === 'Wifi') { loadWifi24(); loadWifi5(); if (state.wifiSubTab === 'guest') loadGuestWifi(); }
       if (name === 'Sms') loadSms(1, false);
-      if (name === 'Settings') { loadNetConfig(); loadIpProtoConfig(); loadDnsConfig(); renderAutoRebootRow(); loadAutoRebootConfig(); renderBandLockHero(); var qi = document.getElementById('inpQuotaGb'); if (qi) qi.value = state.quotaGb; }
+      if (name === 'Settings') { loadNetConfig(); loadIpProtoConfig(); loadDnsConfig(); renderAutoRebootRow(); loadAutoRebootConfig(); var qi = document.getElementById('inpQuotaGb'); if (qi) qi.value = state.quotaGb; }
     }
     function switchDevSub(sub) {
       state.devSubTab = sub;
@@ -8324,7 +7728,7 @@
       statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের সব JS ও HTML ফাইল ডিপ-স্ক্যান হচ্ছে...' : 'Step 1/2: Deep-scanning router JS & HTML files...';
 
       var report = {
-        v: '4.7-probe',
+        v: '4.8-probe',
         board: (cache.sys && cache.sys.board_type) || 'ZLT S50',
         fw: (cache.dev && cache.dev.real_fwversion) || '',
         uiScan: null,
@@ -8458,7 +7862,7 @@
       // Home interactive cards & graphs
       document.getElementById('heroGraphTap').addEventListener('click', openGraphModal);
       document.getElementById('sinrGraphTap').addEventListener('click', openGraphModal);
-      document.getElementById('bandStripTap').addEventListener('click', openBandLockModal);
+      document.getElementById('bandStripTap').addEventListener('click', function () { openTowerModal(true); });
       document.getElementById('btnOpenFinderHome').addEventListener('click', function () { document.getElementById('finderModal').classList.remove('hidden'); renderFinderModal(); });
       document.getElementById('b24g').addEventListener('click', function () { switchTab('Wifi'); switchWifiSub('24'); });
       document.getElementById('b5g').addEventListener('click', function () { switchTab('Wifi'); switchWifiSub('5'); });
@@ -8725,55 +8129,7 @@
       document.getElementById('btnOpenPing').addEventListener('click', function () { openDiagModal('Ping'); });
       document.getElementById('btnOpenFinderSet').addEventListener('click', function () { document.getElementById('finderModal').classList.remove('hidden'); renderFinderModal(); });
       document.getElementById('btnOpenTowerSet').addEventListener('click', function () { openTowerModal(true); });
-      document.getElementById('btnOpenBandLock').addEventListener('click', openBandLockModal);
-      document.getElementById('btnOpenUssd').addEventListener('click', openUssdModal);
       document.getElementById('btnOpenAutoReboot').addEventListener('click', openAutoRebootModal);
-
-      // v4.5 Band & Cell Lock Modal
-      document.getElementById('btnBlClose').addEventListener('click', function () { document.getElementById('bandLockModal').classList.add('hidden'); });
-      document.getElementById('blSubSeg').addEventListener('click', function (e) {
-        var b = e.target && e.target.closest && e.target.closest('button[data-sub]'); if (!b) return;
-        var sub = b.getAttribute('data-sub');
-        document.querySelectorAll('#blSubSeg button').forEach(function (x) { x.classList.toggle('active', x === b); });
-        ['band', 'cell', 'info'].forEach(function (s) {
-          var pane = document.getElementById('blPane' + s.charAt(0).toUpperCase() + s.slice(1));
-          if (pane) pane.classList.toggle('hidden', s !== sub);
-        });
-      });
-      document.getElementById('blBandGrid').addEventListener('click', function (e) {
-        var ch = e.target && e.target.closest && e.target.closest('.band-chip'); if (!ch) return;
-        var b = ch.getAttribute('data-band'); if (!b) return;
-        var idx = state.blSelectedBands.indexOf(b);
-        if (idx >= 0) state.blSelectedBands.splice(idx, 1); else state.blSelectedBands.push(b);
-        ch.classList.toggle('active', idx < 0);
-        haptic(false);
-      });
-      document.getElementById('btnBlApplyBand').addEventListener('click', applyBandLock);
-      document.getElementById('btnBlUnlockAll').addEventListener('click', unlockAllBands);
-      document.getElementById('btnBlUseCurrent').addEventListener('click', function () {
-        var p = cache.pro || {}, r = cache.rtr || {};
-        document.getElementById('inpCellPci').value = p.PCI || r.PCI || '';
-        document.getElementById('inpCellFreq').value = p.FREQ || r.FREQ || '';
-        toast(t('bl_filled_cur'));
-      });
-      document.getElementById('btnBlOpenScan').addEventListener('click', function () {
-        document.getElementById('bandLockModal').classList.add('hidden');
-        openTowerModal(true);
-      });
-      document.getElementById('btnBlCellApply').addEventListener('click', applyCellLock);
-      document.getElementById('btnBlCellUnlock').addEventListener('click', unlockCellLock);
-
-      // v4.5 USSD Modal
-      document.getElementById('btnUssdClose').addEventListener('click', function () { document.getElementById('ussdModal').classList.add('hidden'); });
-      document.getElementById('ussdPresets').addEventListener('click', function (e) {
-        var p = e.target && e.target.closest && e.target.closest('.ussd-pill'); if (!p) return;
-        var c = p.getAttribute('data-code') || '';
-        document.getElementById('inpUssdCode').value = c;
-        sendUssdCode(c);
-      });
-      document.getElementById('btnUssdSend').addEventListener('click', function () {
-        sendUssdCode(document.getElementById('inpUssdCode').value.trim());
-      });
 
       // v4.5 Auto-Reboot Modal
       document.getElementById('btnArClose').addEventListener('click', function () { document.getElementById('autoRebootModal').classList.add('hidden'); });
