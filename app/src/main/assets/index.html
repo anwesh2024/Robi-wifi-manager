@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v4.5.1</title>
+  <title>RobiWiFi Manager v4.5.2</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -2846,7 +2846,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v4.5.1</span>
+          <span class="badge b24g">v4.5.2</span>
         </div>
 
         <div class="sw-row">
@@ -3337,9 +3337,16 @@
       <div id="probeStatus" class="probe-status" data-i18n="probe_ready">স্ক্যান শুরু করতে নিচে ট্যাপ করুন।</div>
       <div class="st-prog" style="margin-bottom:10px;"><div id="probeProgFill" class="st-prog-fill"></div></div>
       <div id="probeFeatChips" class="probe-feats"></div>
+      <button id="btnProbeStart" class="btn purple" style="margin-bottom:7px;" type="button" data-i18n="probe_start">সব ফিচার স্ক্যান করুন</button>
       <div class="grid2" style="margin-bottom:9px;">
-        <button id="btnProbeStart" class="btn purple" type="button" data-i18n="probe_start">সব ফিচার স্ক্যান করুন</button>
-        <button id="btnProbeCopy" class="btn green" type="button" disabled data-i18n="probe_copy">রিপোর্ট কপি করুন</button>
+        <button id="btnProbeDownload" class="btn green btn-ico" type="button" disabled>
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="probe_download">JSON ডাউনলোড</span>
+        </button>
+        <button id="btnProbeCopy" class="btn soft-blue btn-ico" type="button" disabled>
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span data-i18n="probe_copy_short">কপি</span>
+        </button>
       </div>
       <div class="collapse-wrap" id="probeJsonWrap" style="margin-top:0;">
         <button id="btnProbeJsonToggle" class="collapse-toggle" type="button">
@@ -3775,6 +3782,8 @@
         probe_ready: 'স্ক্যান শুরু করতে নিচে ট্যাপ করুন।',
         probe_start: 'সব ফিচার স্ক্যান করুন',
         probe_copy: 'রিপোর্ট কপি করুন',
+        probe_copy_short: 'কপি',
+        probe_download: 'JSON ডাউনলোড',
         probe_view_json: 'নিরাপদ JSON রিপোর্ট দেখুন',
         backup_btn: 'ব্যাকআপ / রিস্টোর',
         reset_today: 'আজকের রিসেট',
@@ -4143,6 +4152,8 @@
         probe_ready: 'Tap below to start a full read-only scan.',
         probe_start: 'Scan All Features',
         probe_copy: 'Copy Report',
+        probe_copy_short: 'Copy',
+        probe_download: 'Download JSON',
         probe_view_json: 'View Safe JSON Report',
         backup_btn: 'Backup / Restore',
         reset_today: 'Reset Today',
@@ -8103,10 +8114,11 @@
       probeRunning = true;
       var btnStart = document.getElementById('btnProbeStart');
       var btnCopy = document.getElementById('btnProbeCopy');
+      var btnDl = document.getElementById('btnProbeDownload');
       var statusEl = document.getElementById('probeStatus');
       var progEl = document.getElementById('probeProgFill');
       var chipsEl = document.getElementById('probeFeatChips');
-      btnStart.disabled = true; btnCopy.disabled = true;
+      btnStart.disabled = true; btnCopy.disabled = true; if (btnDl) btnDl.disabled = true;
       chipsEl.innerHTML = '';
       progEl.style.width = '8%';
       document.getElementById('vProbeFiles').textContent = '...';
@@ -8115,7 +8127,7 @@
       statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের সব JS ও HTML ফাইল ডিপ-স্ক্যান হচ্ছে...' : 'Step 1/2: Deep-scanning router JS & HTML files...';
 
       var report = {
-        v: '4.5.1-probe',
+        v: '4.5.2-probe',
         board: (cache.sys && cache.sys.board_type) || 'ZLT S50',
         fw: (cache.dev && cache.dev.real_fwversion) || '',
         uiScan: null,
@@ -8139,17 +8151,19 @@
           probeRunning = false;
           btnStart.disabled = false;
           btnCopy.disabled = false;
+          if (btnDl) btnDl.disabled = false;
           progEl.style.width = '100%';
           document.getElementById('vProbeApis').textContent = found;
           document.getElementById('txtProbeJson').value = JSON.stringify(report, null, 2);
           var uiCmdCnt = Object.keys((report.uiScan && report.uiScan.cmds) || {}).length + Object.keys((report.uiScan && report.uiScan.cmdConstants) || {}).length;
           var jsC = (report.uiScan && report.uiScan.jsCount) || 0;
           var htmlC = (report.uiScan && report.uiScan.htmlCount) || 0;
+          var snipC = Object.keys((report.uiScan && report.uiScan.apiSnippets) || {}).length;
           statusEl.textContent = state.lang === 'bn'
-            ? ('সম্পন্ন! ' + jsC + ' JS + ' + htmlC + ' HTML • ' + uiCmdCnt + 'টি UI cmd • ' + found + 'টি GET API।')
-            : ('Done! ' + jsC + ' JS + ' + htmlC + ' HTML • ' + uiCmdCnt + ' UI cmds • ' + found + ' GET APIs.');
+            ? ('সম্পন্ন! ' + jsC + ' JS + ' + htmlC + ' HTML • ' + uiCmdCnt + ' cmd • ' + snipC + ' snippet • ' + found + ' API।')
+            : ('Done! ' + jsC + ' JS + ' + htmlC + ' HTML • ' + uiCmdCnt + ' cmds • ' + snipC + ' snippets • ' + found + ' APIs.');
           haptic(true);
-          toast(state.lang === 'bn' ? 'ডিপ ফিচার স্ক্যান সম্পন্ন! এখন কপি করুন।' : 'Deep feature scan complete! Tap Copy.');
+          toast(state.lang === 'bn' ? 'স্ক্যান সম্পন্ন! JSON ডাউনলোড করুন।' : 'Scan complete! Tap Download JSON.');
         }
 
         function pump() {
@@ -8681,6 +8695,42 @@
       document.getElementById('btnProbeCopy').addEventListener('click', function () {
         var txt = document.getElementById('txtProbeJson').value || '';
         if (txt) { copySimple(txt); toast(state.lang === 'bn' ? 'নিরাপদ রিপোর্ট কপি হয়েছে!' : 'Safe report copied!'); }
+      });
+      document.getElementById('btnProbeDownload').addEventListener('click', function () {
+        var txt = document.getElementById('txtProbeJson').value || '';
+        if (!txt) return;
+        var d = new Date();
+        var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+        var fname = 'robi_wifi_scan_' + stamp + '.json';
+        if (window.AndroidBridge && window.AndroidBridge.saveJsonFile) {
+          var cbId = 'save_' + (cbSeq++);
+          var stEl = document.getElementById('probeStatus');
+          pendingCallbacks[cbId] = function (r) {
+            if (r && r.ok) {
+              var kb = Math.max(1, Math.round((r.bytes || txt.length) / 1024));
+              var msg = (state.lang === 'bn' ? 'সেভ হয়েছে: ' : 'Saved: ') + (r.path || fname) + ' (' + kb + ' KB)';
+              if (stEl) stEl.textContent = msg;
+              toast(msg);
+              haptic(true);
+            } else {
+              toast((state.lang === 'bn' ? 'সেভ ব্যর্থ: ' : 'Save failed: ') + ((r && r.error) || 'unknown'));
+            }
+          };
+          window.AndroidBridge.saveJsonFile(fname, txt, cbId);
+        } else {
+          try {
+            var blob = new Blob([txt], { type: 'application/json' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fname;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            toast((state.lang === 'bn' ? 'ডাউনলোড হয়েছে: ' : 'Downloaded: ') + fname);
+          } catch (e) {
+            toast(state.lang === 'bn' ? 'ডাউনলোড ব্যর্থ' : 'Download failed');
+          }
+        }
       });
       document.getElementById('btnProbeJsonToggle').addEventListener('click', function () {
         var b = document.getElementById('probeJsonBody');
