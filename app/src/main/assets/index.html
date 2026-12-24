@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v4.0</title>
+  <title>RobiWiFi Manager v4.3</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -446,16 +446,23 @@
     html[data-theme="dark"] .c-bad  { color: #FB7185 !important; }
     html[data-theme="dark"] .c-purp { color: #A78BFA !important; }
 
-    /* COMPACT TECH CHIPS */
+    /* COMPACT TECH CHIPS (4-col Pro Signal) */
     .tech-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 7px;
     }
     .tech-chip {
-      background: var(--subtle); border: 1px solid var(--border); border-radius: 9px;
-      padding: 4px 7px; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      background: var(--subtle); border: 1px solid var(--border); border-radius: 10px;
+      padding: 5px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      text-align: center; min-width: 0;
     }
-    .tech-chip .tl { font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: 0.2px; }
-    .tech-chip .tv { font-size: 10.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .tech-chip .tl { font-size: 8.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.25px; text-transform: uppercase; white-space: nowrap; }
+    .tech-chip .tv { font-size: 10.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pro-meta-line {
+      margin-top: 5px; font-size: 10px; font-weight: 700; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .pro-meta-line b { color: var(--text-soft); font-weight: 800; }
 
     /* SIGNAL BARS */
     .sig-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 15px; }
@@ -1300,6 +1307,184 @@
     }
     html[data-theme="dark"] .probe-chip { background: #0C3227; color: #6EE7B7; border-color: #059669; }
     .probe-status { font-size: 11.5px; font-weight: 700; color: var(--text-soft); margin: 4px 0 6px; }
+
+    /* v4.3: MICRO WI-FI SIGNAL BARS ON USER CARDS */
+    .wifi-sig {
+      display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px;
+      padding: 0 4px; border-radius: 999px; vertical-align: middle;
+      background: var(--subtle2); border: 1px solid var(--border);
+    }
+    .wifi-sig i { width: 2.3px; border-radius: 1.5px; background: rgba(148, 163, 184, 0.35); display: block; }
+    .wifi-sig i:nth-child(1) { height: 3px; }
+    .wifi-sig i:nth-child(2) { height: 5px; }
+    .wifi-sig i:nth-child(3) { height: 7px; }
+    .wifi-sig i:nth-child(4) { height: 9px; }
+    .wifi-sig.ws-good i.on { background: #10B981; }
+    .wifi-sig.ws-info i.on { background: #0EA5E9; }
+    .wifi-sig.ws-warn i.on { background: #F59E0B; }
+    .wifi-sig.ws-bad  i.on { background: #F43F5E; }
+    .wifi-sig.ws-good { background: #ECFDF5; border-color: #A7F3D0; }
+    .wifi-sig.ws-info { background: #EFF6FF; border-color: #BFDBFE; }
+    .wifi-sig.ws-warn { background: #FFFBEB; border-color: #FDE68A; }
+    .wifi-sig.ws-bad  { background: #FFF1F2; border-color: #FECDD3; }
+    html[data-theme="dark"] .wifi-sig.ws-good { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.35); }
+    html[data-theme="dark"] .wifi-sig.ws-info { background: rgba(14,165,233,0.16); border-color: rgba(14,165,233,0.35); }
+    html[data-theme="dark"] .wifi-sig.ws-warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.35); }
+    html[data-theme="dark"] .wifi-sig.ws-bad  { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.35); }
+
+    /* v4.3: WIFI ADVANCED ACCORDION CONTROLS */
+    .adv-select {
+      width: 100%; padding: 9px 11px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--subtle); color: var(--text);
+      font-size: 13px; font-weight: 700; margin-bottom: 10px; outline: none; font-family: inherit;
+    }
+    .adv-select:focus { border-color: var(--primary); background: var(--surface); }
+    .adv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+    .adv-chip {
+      flex: 1 1 auto; min-width: 60px; padding: 7px 9px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--subtle); color: var(--text-soft);
+      font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
+      transition: all 0.14s ease;
+    }
+    .adv-chip:active { transform: scale(0.96); }
+    .adv-chip.active {
+      background: linear-gradient(135deg, #2563EB, #4F46E5); color: #fff;
+      border-color: transparent; box-shadow: 0 4px 10px rgba(37,99,235,0.24);
+    }
+    .adv-chip.purp.active {
+      background: linear-gradient(135deg, #7C3AED, #6366F1);
+      box-shadow: 0 4px 10px rgba(124,58,237,0.26);
+    }
+    .adv-range-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .adv-val-pill {
+      font-size: 11px; font-weight: 800; color: var(--primary);
+      background: #EFF6FF; border: 1px solid #BFDBFE; padding: 2px 8px; border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .adv-val-pill.purp { color: #7C3AED; background: #F5F3FF; border-color: #DDD6FE; }
+    html[data-theme="dark"] .adv-val-pill { background: rgba(37,99,235,0.18); border-color: rgba(59,130,246,0.38); color: #93C5FD; }
+    html[data-theme="dark"] .adv-val-pill.purp { background: rgba(124,58,237,0.20); border-color: rgba(139,92,246,0.40); color: #C4B5FD; }
+    .adv-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 999px; background: var(--subtle2); outline: none; margin: 4px 0 12px;
+    }
+    .adv-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: linear-gradient(135deg, #2563EB, #4F46E5);
+      border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(37,99,235,0.35); cursor: pointer;
+    }
+    .adv-range.purp::-webkit-slider-thumb {
+      background: linear-gradient(135deg, #7C3AED, #6366F1);
+      box-shadow: 0 3px 10px rgba(124,58,237,0.35);
+    }
+    .adv-range.emerald::-webkit-slider-thumb {
+      background: linear-gradient(135deg, #10B981, #0EA5E9);
+      box-shadow: 0 3px 10px rgba(16,185,129,0.35);
+    }
+    .adv-sub-card {
+      margin-top: 10px; padding: 11px 12px; border-radius: 14px;
+      background: var(--subtle); border: 1px solid var(--border);
+    }
+    .adv-grid-note {
+      font-size: 10.5px; color: var(--muted); font-weight: 600; margin: -3px 0 9px; line-height: 1.35;
+    }
+
+    /* v4.3: NETWORK CONTROLS — IPv4/IPv6 SEGMENTED & DNS ROW */
+    .ip-proto-wrap {
+      padding: 10px 0; border-bottom: 1px solid var(--border-soft);
+    }
+    .ip-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: var(--subtle2); padding: 3px; border-radius: 12px; margin-top: 8px;
+    }
+    .ip-seg button {
+      border: none; background: transparent; color: var(--text-soft);
+      font-size: 11.5px; font-weight: 800; padding: 7px 6px; border-radius: 9px;
+      cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+    }
+    .ip-seg button:active { transform: scale(0.97); }
+    .ip-seg button.active {
+      background: linear-gradient(135deg, #2563EB, #4F46E5); color: #fff;
+      box-shadow: 0 4px 10px rgba(37,99,235,0.28);
+    }
+    .net-row-btn {
+      width: 100%; border: none; background: transparent; color: inherit; font-family: inherit;
+      padding: 10px 0 2px; display: flex; align-items: center; justify-content: space-between; gap: 9px;
+      cursor: pointer; text-align: left;
+    }
+    .net-row-btn:active { opacity: 0.78; }
+    .net-row-chev { width: 16px; height: 16px; stroke: var(--muted); fill: none; stroke-width: 2.3; flex-shrink: 0; }
+
+    /* v4.3: 2x2 DNS PRESET CARDS */
+    .dns-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .dns-card {
+      border: 1.5px solid var(--border); background: var(--subtle); color: var(--text);
+      border-radius: 14px; padding: 10px 10px; cursor: pointer; text-align: left;
+      transition: all 0.15s ease; display: flex; flex-direction: column; gap: 3px; font-family: inherit;
+    }
+    .dns-card:active { transform: scale(0.97); }
+    .dns-card.active {
+      background: linear-gradient(135deg, #EFF6FF, #EEF2FF);
+      border-color: #2563EB; box-shadow: 0 4px 12px rgba(37,99,235,0.16);
+    }
+    .dns-card.adguard.active {
+      background: linear-gradient(135deg, #ECFDF5, #F0FDFA);
+      border-color: #10B981; box-shadow: 0 4px 12px rgba(16,185,129,0.18);
+    }
+    html[data-theme="dark"] .dns-card.active { background: rgba(37,99,235,0.18); border-color: #60A5FA; }
+    html[data-theme="dark"] .dns-card.adguard.active { background: rgba(16,185,129,0.18); border-color: #34D399; }
+    .dns-name { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .dns-ip { font-size: 10.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .dns-tag { font-size: 9px; font-weight: 800; padding: 1.5px 6px; border-radius: 999px; background: var(--surface); color: var(--text-soft); border: 1px solid var(--border); }
+    .dns-card.adguard .dns-tag { color: #059669; border-color: #A7F3D0; background: #ECFDF5; }
+    html[data-theme="dark"] .dns-card.adguard .dns-tag { color: #6EE7B7; border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.14); }
+    .dns-lan-bar {
+      font-size: 10.5px; font-weight: 700; color: var(--muted);
+      background: var(--subtle); border: 1px dashed var(--border);
+      border-radius: 10px; padding: 7px 10px; margin-bottom: 11px;
+      text-align: center; font-variant-numeric: tabular-nums;
+    }
+
+    /* v4.3: COMPACT SIDE-BY-SIDE PRESETS (GAMING + FAIR SPLIT) */
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 11px; }
+    .preset-card {
+      background: var(--surface); border: 1.5px solid var(--border-soft);
+      border-radius: 16px; padding: 11px 11px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 7px; text-align: left;
+      box-shadow: var(--shadow-sm); transition: all 0.15s ease; font-family: inherit; color: var(--text);
+    }
+    .preset-card:active { transform: scale(0.97); }
+    .preset-card.gaming { background: linear-gradient(150deg, #F5F3FF 0%, #FFFFFF 65%); border-color: #DDD6FE; }
+    .preset-card.fair   { background: linear-gradient(150deg, #ECFDF5 0%, #FFFFFF 65%); border-color: #A7F3D0; }
+    html[data-theme="dark"] .preset-card.gaming { background: linear-gradient(150deg, rgba(124,58,237,0.18) 0%, #131C2F 75%); border-color: rgba(139,92,246,0.38); }
+    html[data-theme="dark"] .preset-card.fair   { background: linear-gradient(150deg, rgba(16,185,129,0.18) 0%, #131C2F 75%); border-color: rgba(52,211,153,0.38); }
+    .preset-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .preset-title { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+    .preset-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.3; }
+    .preset-status-pill {
+      font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: var(--subtle2); color: var(--muted);
+    }
+    .preset-status-pill.on { background: #10B981; color: #fff; }
+    .preset-status-pill.gm-on { background: #7C3AED; color: #fff; }
+
+    .fs-preview-box {
+      background: linear-gradient(135deg, #059669 0%, #0EA5E9 100%);
+      border-radius: 16px; padding: 13px 14px; color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 6px 0 12px; box-shadow: 0 8px 20px rgba(16,185,129,0.25);
+    }
+    .fs-pv-big { font-size: 24px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.4px; }
+    .fs-pv-lbl { font-size: 10.5px; font-weight: 700; opacity: 0.9; margin-top: 2px; }
+    .fs-pv-right { text-align: right; font-size: 11px; font-weight: 700; opacity: 0.95; font-variant-numeric: tabular-nums; }
+    .fs-speed-big { font-size: 18px; font-weight: 900; color: #059669; font-variant-numeric: tabular-nums; }
+    html[data-theme="dark"] .fs-speed-big { color: #34D399; }
+    .fs-auto-chip {
+      font-size: 9.5px; font-weight: 800; color: #059669;
+      background: #ECFDF5; border: 1px solid #A7F3D0; padding: 2px 7px; border-radius: 999px;
+      cursor: pointer;
+    }
+    html[data-theme="dark"] .fs-auto-chip { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.35); color: #6EE7B7; }
   </style>
 </head>
 <body>
@@ -1530,9 +1715,17 @@
         </div>
 
         <div class="tech-row">
+          <div class="tech-chip"><span class="tl">BW</span><span id="vBw" class="tv">-</span></div>
           <div class="tech-chip"><span class="tl">EARFCN</span><span id="vFreq" class="tv">-</span></div>
           <div class="tech-chip"><span class="tl">PCI/CQI</span><span id="vPci" class="tv">-</span></div>
-          <div class="tech-chip"><span class="tl">RSSI</span><span id="vRssi" class="tv">-</span></div>
+          <div class="tech-chip"><span class="tl">MCS ↓/↑</span><span id="vMcs" class="tv">-</span></div>
+        </div>
+        <div class="pro-meta-line">
+          <span>RSSI <b id="vRssi">-</b></span>
+          <span>•</span>
+          <span>eNB <b id="vEnb">-</b></span>
+          <span>•</span>
+          <span>PLMN <b id="vPlmn">-</b></span>
         </div>
 
         <!-- COLORFUL RAINBOW GRADIENT SINR SPARKLINE (64px) -->
@@ -1827,24 +2020,41 @@
           </div>
         </div>
 
-        <!-- 1-TAP GAMING MODE PRESET -->
-        <div class="card" style="padding:11px 13px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:9px;">
-            <div class="row-left">
-              <span class="rule-ico purple">
+        <!-- COMPACT 1-TAP PRESETS: GAMING + FAIR SPLIT -->
+        <div class="preset-grid">
+          <button id="btnGamingOpen" class="preset-card gaming" type="button">
+            <div class="preset-top">
+              <span class="rule-ico purple" style="width:32px;height:32px;border-radius:10px;">
                 <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><circle cx="15" cy="11" r="1"></circle><circle cx="18" cy="13" r="1"></circle></svg>
               </span>
-              <div style="min-width:0;">
-                <div class="sw-title" data-i18n="gaming_mode">গেমিং মোড প্রিসেট</div>
-                <div id="gamingSub" class="sw-sub" data-i18n="gaming_sub">বাকি সবাইকে লিমিট দিয়ে ল্যাগ কমান</div>
-              </div>
+              <span id="gmStatusPill" class="preset-status-pill" data-i18n="off_lbl">বন্ধ</span>
             </div>
-            <button id="btnGamingOpen" class="btn purple sm" type="button" data-i18n="configure">চালু</button>
-          </div>
-          <div id="gamingRestoreBar" class="action-banner good hidden" style="margin-top:9px;margin-bottom:0;">
-            <span id="gamingRestoreTxt">গেমিং মোড চালু আছে</span>
-            <button id="btnGamingRestore" class="btn green xs" type="button" data-i18n="restore">রিস্টোর</button>
-          </div>
+            <div>
+              <div class="preset-title" data-i18n="gaming_mode_short">গেমিং মোড</div>
+              <div id="gamingSub" class="preset-sub" data-i18n="gaming_sub_short">অন্য সবাইকে লিমিট</div>
+            </div>
+          </button>
+
+          <button id="btnFairSplitOpen" class="preset-card fair" type="button">
+            <div class="preset-top">
+              <span class="rule-ico emerald" style="width:32px;height:32px;border-radius:10px;">
+                <svg viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M5 7l-2 6h4l-2-6z"></path><path d="M19 7l-2 6h4l-2-6z"></path><path d="M8 21h8"></path></svg>
+              </span>
+              <span id="fsStatusPill" class="preset-status-pill" data-i18n="off_lbl">বন্ধ</span>
+            </div>
+            <div>
+              <div class="preset-title" data-i18n="fs_title_short">ফেয়ার স্প্লিট</div>
+              <div id="fsSub" class="preset-sub" data-i18n="fs_sub_short">সবার মধ্যে সমান ভাগ</div>
+            </div>
+          </button>
+        </div>
+        <div id="gamingRestoreBar" class="action-banner good hidden" style="margin-top:-2px;margin-bottom:9px;">
+          <span id="gamingRestoreTxt">গেমিং মোড চালু আছে</span>
+          <button id="btnGamingRestore" class="btn green xs" type="button" data-i18n="restore">রিস্টোর</button>
+        </div>
+        <div id="fairSplitRestoreBar" class="action-banner good hidden" style="margin-top:-2px;margin-bottom:9px;">
+          <span id="fairSplitRestoreTxt">ফেয়ার স্প্লিট চালু আছে</span>
+          <button id="btnFsRestore" class="btn green xs" type="button" data-i18n="restore">রিস্টোর</button>
         </div>
 
         <div class="card">
@@ -1927,6 +2137,42 @@
           <span id="str24Lbl" class="pwd-str-lbl">-</span>
         </div>
         <button id="btnSave24" class="btn" type="button" data-i18n="save">সেভ করুন</button>
+
+        <div id="w24AdvWrap" class="collapse-wrap">
+          <button id="btnW24AdvToggle" class="collapse-toggle" type="button">
+            <span data-i18n="wifi_adv_title">অ্যাডভান্সড সেটিংস (Channel, BW, Power)</span>
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="w24AdvBody" class="collapse-body hidden">
+            <div class="adv-sub-card">
+              <label class="field-lbl" data-i18n="wifi_channel_lbl">চ্যানেল (Channel)</label>
+              <select id="selW24Channel" class="adv-select">
+                <option value="0">Auto</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+                <option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option>
+              </select>
+              <label class="field-lbl" data-i18n="wifi_bw_lbl">ব্যান্ডউইথ (Bandwidth)</label>
+              <div class="adv-chips" id="w24BwChips">
+                <button type="button" class="adv-chip active" data-bw="0">Auto (20/40)</button>
+                <button type="button" class="adv-chip" data-bw="1">20 MHz</button>
+                <button type="button" class="adv-chip" data-bw="2">40 MHz</button>
+              </div>
+              <div class="adv-range-head">
+                <label class="field-lbl" style="margin:0;" data-i18n="wifi_tx_lbl">TX Power (সিগন্যাল শক্তি)</label>
+                <span id="vW24TxPower" class="adv-val-pill">100%</span>
+              </div>
+              <input id="rngW24TxPower" class="adv-range" type="range" min="25" max="100" step="25" value="100" />
+              <div class="adv-range-head">
+                <label class="field-lbl" style="margin:0;" data-i18n="wifi_max_lbl">সর্বোচ্চ ডিভাইস (Max Clients)</label>
+                <span id="vW24MaxNum" class="adv-val-pill">32</span>
+              </div>
+              <input id="rngW24MaxNum" class="adv-range" type="range" min="1" max="32" step="1" value="32" />
+              <div class="adv-grid-note" data-i18n="w24_tip">টিপস: জ্যাম কম থাকলে চ্যানেল 1, 6 বা 11 এবং 20 MHz সেরা স্থায়িত্ব দেয়।</div>
+              <button id="btnSaveW24Adv" class="btn brand" type="button" data-i18n="wifi_adv_save">অ্যাডভান্সড সেভ করুন</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div id="cardW5" class="card hidden">
@@ -1984,6 +2230,59 @@
           <span id="str5Lbl" class="pwd-str-lbl">-</span>
         </div>
         <button id="btnSave5" class="btn purple" type="button" data-i18n="save">সেভ করুন</button>
+
+        <div id="w5AdvWrap" class="collapse-wrap">
+          <button id="btnW5AdvToggle" class="collapse-toggle" type="button">
+            <span data-i18n="wifi_adv_title">অ্যাডভান্সড সেটিংস (Channel, BW, Power)</span>
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="w5AdvBody" class="collapse-body hidden">
+            <div class="adv-sub-card">
+              <div class="sw-row" style="padding:0 0 9px;border-bottom:1px solid var(--border-soft);margin-bottom:9px;">
+                <div style="min-width:0;">
+                  <div class="sw-title" data-i18n="smart_connect_lbl">Smart Connect (একই নাম)</div>
+                  <div class="sw-sub" data-i18n="smart_connect_sub">2.4G ও 5G অটো-সুইচ (wifiSames)</div>
+                </div>
+                <label class="switch"><input id="chkWifiSames" type="checkbox" /><span class="slider"></span></label>
+              </div>
+              <label class="field-lbl" data-i18n="wifi_channel_lbl">চ্যানেল (Channel)</label>
+              <select id="selW5Channel" class="adv-select">
+                <option value="0">Auto</option>
+                <option value="36">36</option><option value="40">40</option><option value="44">44</option><option value="48">48</option>
+                <option value="52">52 (DFS)</option><option value="56">56 (DFS)</option><option value="60">60 (DFS)</option><option value="64">64 (DFS)</option>
+                <option value="100">100 (DFS)</option><option value="104">104 (DFS)</option><option value="108">108 (DFS)</option><option value="112">112 (DFS)</option>
+                <option value="116">116 (DFS)</option><option value="120">120 (DFS)</option><option value="124">124 (DFS)</option><option value="128">128 (DFS)</option>
+                <option value="132">132 (DFS)</option><option value="136">136 (DFS)</option><option value="140">140 (DFS)</option>
+                <option value="149">149</option><option value="153">153</option><option value="157">157</option><option value="161">161</option><option value="165">165</option>
+              </select>
+              <label class="field-lbl" data-i18n="wifi_bw_lbl">ব্যান্ডউইথ (Bandwidth)</label>
+              <div class="adv-chips" id="w5BwChips">
+                <button type="button" class="adv-chip purp" data-bw="0">20M</button>
+                <button type="button" class="adv-chip purp" data-bw="1">40M</button>
+                <button type="button" class="adv-chip purp" data-bw="2">80M</button>
+                <button type="button" class="adv-chip purp active" data-bw="3">Auto</button>
+              </div>
+              <div class="adv-range-head">
+                <label class="field-lbl" style="margin:0;" data-i18n="wifi_tx_lbl">TX Power (সিগন্যাল শক্তি)</label>
+                <span id="vW5TxPower" class="adv-val-pill purp">100%</span>
+              </div>
+              <input id="rngW5TxPower" class="adv-range purp" type="range" min="25" max="100" step="25" value="100" />
+              <div class="adv-range-head">
+                <label class="field-lbl" style="margin:0;" data-i18n="wifi_max_lbl">সর্বোচ্চ ডিভাইস (Max Clients)</label>
+                <span id="vW5MaxNum" class="adv-val-pill purp">32</span>
+              </div>
+              <input id="rngW5MaxNum" class="adv-range purp" type="range" min="1" max="32" step="1" value="32" />
+              <div class="sw-row" style="padding:2px 0 10px;">
+                <div style="min-width:0;">
+                  <div class="sw-title" data-i18n="wifi_dfs_lbl">5G DFS চ্যানেল</div>
+                  <div class="sw-sub" data-i18n="wifi_dfs_sub">কম জ্যামযুক্ত রাডার-সেফ চ্যানেল ব্যবহার</div>
+                </div>
+                <label class="switch"><input id="chkW5Dfs" type="checkbox" /><span class="slider"></span></label>
+              </div>
+              <button id="btnSaveW5Adv" class="btn purple" type="button" data-i18n="wifi_adv_save">অ্যাডভান্সড সেভ করুন</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2093,6 +2392,42 @@
           </div>
           <label class="switch"><input id="chkDial" type="checkbox" /><span class="slider"></span></label>
         </div>
+
+        <div class="ip-proto-wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="row-left">
+              <span class="rule-ico blue">
+                <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M7 9h.01"></path><path d="M12 9h.01"></path><path d="M17 9h.01"></path><path d="M7 14h10"></path></svg>
+              </span>
+              <div>
+                <div class="sw-title" data-i18n="ip_mode_title">IP প্রোটোকল (IPv4 / IPv6)</div>
+                <div id="vIpProtoSub" class="sw-sub">IPv4/v6</div>
+              </div>
+            </div>
+            <span id="vIpProtoBadge" class="pill soft-info">...</span>
+          </div>
+          <div class="ip-seg" id="ipProtoSeg">
+            <button type="button" data-proto="IPV4">IPv4</button>
+            <button type="button" data-proto="IPV4V6">IPv4 / v6</button>
+            <button type="button" data-proto="IPV6">IPv6</button>
+          </div>
+        </div>
+
+        <button id="btnOpenDnsModal" class="net-row-btn" type="button">
+          <div class="row-left">
+            <span class="rule-ico purple">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+            </span>
+            <div style="min-width:0;">
+              <div class="sw-title" data-i18n="dns_row_title">কাস্টম DNS ও AdGuard</div>
+              <div id="vDnsRowSub" class="sw-sub">Auto / ISP</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span id="vDnsRowBadge" class="pill soft-info">Auto</span>
+            <svg class="net-row-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </button>
       </div>
 
       <!-- 3. DATA BUDGET & BACKUP -->
@@ -2140,7 +2475,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v4.0</span>
+          <span class="badge b24g">v4.3</span>
         </div>
 
         <div class="sw-row">
@@ -2631,6 +2966,103 @@
     </div>
   </div>
 
+  <!-- MODAL 11C: CUSTOM DNS & ADGUARD BLOCKER (cmd: 3) -->
+  <div id="dnsModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <span style="font-size:15.5px;font-weight:800;" data-i18n="dns_modal_title">কাস্টম DNS ও অ্যাড-ব্লকার</span>
+        <button id="btnDnsClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
+      </div>
+      <div class="sw-sub" style="margin-bottom:9px;" data-i18n="dns_modal_sub">সব ডিভাইসের জন্য দ্রুত ব্রাউজিং বা বিজ্ঞাপন ব্লক করতে প্রিসেট বেছে নিন।</div>
+      <div id="dnsPresetGrid" class="dns-grid">
+        <button type="button" class="dns-card" data-preset="auto" data-d1="" data-d2="">
+          <div class="dns-name"><span>Auto / ISP</span><span class="dns-tag" data-i18n="dns_tag_def">ডিফল্ট</span></div>
+          <div class="dns-ip" data-i18n="dns_isp_sub">সিম অপারেটর DNS</div>
+        </button>
+        <button type="button" class="dns-card" data-preset="cloudflare" data-d1="1.1.1.1" data-d2="1.0.0.1">
+          <div class="dns-name"><span>Cloudflare</span><span class="dns-tag" data-i18n="dns_tag_fast">ফাস্ট</span></div>
+          <div class="dns-ip">1.1.1.1 • 1.0.0.1</div>
+        </button>
+        <button type="button" class="dns-card" data-preset="google" data-d1="8.8.8.8" data-d2="8.8.4.4">
+          <div class="dns-name"><span>Google</span><span class="dns-tag" data-i18n="dns_tag_stable">স্টেবল</span></div>
+          <div class="dns-ip">8.8.8.8 • 8.8.4.4</div>
+        </button>
+        <button type="button" class="dns-card adguard" data-preset="adguard" data-d1="94.140.14.14" data-d2="94.140.15.15">
+          <div class="dns-name"><span>AdGuard</span><span class="dns-tag" data-i18n="dns_tag_ad">Ad-Block</span></div>
+          <div class="dns-ip">94.140.14.14 • .15.15</div>
+        </button>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="field-lbl" data-i18n="dns_primary">প্রাইমারি DNS</label>
+          <input id="inpDns1" type="text" placeholder="e.g. 94.140.14.14" autocomplete="off" />
+        </div>
+        <div>
+          <label class="field-lbl" data-i18n="dns_secondary">সেকেন্ডারি DNS</label>
+          <input id="inpDns2" type="text" placeholder="e.g. 94.140.15.15" autocomplete="off" />
+        </div>
+      </div>
+      <div id="dnsLanSummary" class="dns-lan-bar">LAN: - • DHCP: -</div>
+      <button id="btnDnsSave" class="btn brand" type="button" data-i18n="dns_save">DNS সেভ করুন</button>
+    </div>
+  </div>
+
+  <!-- MODAL 11D: FAIR SPLIT MODE (cmd: 382 + 391) -->
+  <div id="fairSplitModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <span style="font-size:15.5px;font-weight:800;" data-i18n="fs_title">ফেয়ার স্প্লিট মোড</span>
+        <button id="btnFsClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
+      </div>
+      <div class="fs-preview-box">
+        <div>
+          <div id="fsPerDevVal" class="fs-pv-big">- Mbps</div>
+          <div class="fs-pv-lbl" data-i18n="fs_per_dev">প্রতি ডিভাইস (DL &amp; UL)</div>
+        </div>
+        <div class="fs-pv-right">
+          <div id="fsDevCountLbl">0 devices</div>
+          <div id="fsBytesLbl" style="opacity:0.85;margin-top:2px;">- KB/s</div>
+        </div>
+      </div>
+      <div class="adv-range-head">
+        <label class="field-lbl" style="margin-bottom:0;" data-i18n="fs_total_lbl">মোট নেট স্পিড (Mbps)</label>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btnFsUseLastTest" class="fs-auto-chip hidden" type="button">Last Test</button>
+          <span id="fsTotalVal" class="fs-speed-big">30M</span>
+        </div>
+      </div>
+      <input id="rngFsTotal" class="adv-range emerald" type="range" min="5" max="100" step="1" value="30" />
+      <div class="adv-chips" id="fsPresetChips">
+        <button type="button" class="adv-chip" data-mbps="20">20 Mbps</button>
+        <button type="button" class="adv-chip active" data-mbps="30">30 Mbps</button>
+        <button type="button" class="adv-chip" data-mbps="40">40 Mbps</button>
+        <button type="button" class="adv-chip" data-mbps="60">60 Mbps</button>
+      </div>
+      <div class="adv-sub-card" style="margin-bottom:11px;">
+        <div class="sw-row" style="padding:2px 0 8px;">
+          <div style="min-width:0;">
+            <div class="sw-title" data-i18n="fs_headroom">৯০% সেফ হেডরুম</div>
+            <div class="sw-sub" data-i18n="fs_headroom_sub">বাফারিং ও পিং স্পাইক কমাতে ১০% রিজার্ভ রাখে</div>
+          </div>
+          <label class="switch"><input id="chkFsHeadroom" type="checkbox" checked /><span class="slider"></span></label>
+        </div>
+        <div class="sw-row" style="padding:8px 0 2px;border-top:1px solid var(--border-soft);">
+          <div style="min-width:0;">
+            <div class="sw-title" data-i18n="fs_rebalance">অটো রি-ব্যালেন্স</div>
+            <div class="sw-sub" data-i18n="fs_rebalance_sub">অ্যাপ খোলা থাকা অবস্থায় ডিভাইস বাড়লে/কমলে আবার ভাগ করবে</div>
+          </div>
+          <label class="switch"><input id="chkFsRebalance" type="checkbox" checked /><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="msg warn" style="margin-bottom:10px;font-size:11px;" data-i18n="fs_note">
+        অ্যাপ বন্ধ থাকলেও ফিক্সড লিমিট রাউটারে চালু থাকবে; ডিভাইস সংখ্যা বদলালে অ্যাপ খুলে রি-ব্যালেন্স বা রিস্টোর করতে পারবেন।
+      </div>
+      <button id="btnFsApply" class="btn green" type="button" data-i18n="fs_apply">সমান ভাগে ভাগ করুন</button>
+    </div>
+  </div>
+
   <!-- MODAL 12: CUSTOM CONFIRM BOTTOM SHEET -->
   <div id="confirmModal" class="modal-bg confirm-layer hidden">
     <div class="modal-card">
@@ -2912,7 +3344,55 @@
         confirm_switch_normal: 'নরমাল মোডে ফিরবেন? ব্লক করা ডিভাইস ছাড়া সবাই নেট পাবে।',
         confirm_allow_all: 'বর্তমানে কানেক্টেড {n}টি ডিভাইসকে অনুমতি দেবেন?',
         quota_warn_80: 'সতর্কতা: আজকের ডেটা বাজেটের {p}% শেষ!',
-        new_peak_sinr: 'নতুন সেরা SINR: {v} dB!'
+        new_peak_sinr: 'নতুন সেরা SINR: {v} dB!',
+        off_lbl: 'বন্ধ',
+        on_lbl: 'চালু',
+        save_fail: 'সেভ ব্যর্থ হয়েছে',
+        gaming_mode_short: 'গেমিং মোড',
+        gaming_sub_short: 'অন্য সবাইকে লিমিট',
+        fs_title: 'ফেয়ার স্প্লিট মোড',
+        fs_title_short: 'ফেয়ার স্প্লিট',
+        fs_sub_short: 'সবার মধ্যে সমান ভাগ',
+        fs_per_dev: 'প্রতি ডিভাইস (DL ও UL)',
+        fs_total_lbl: 'মোট নেট স্পিড (Mbps)',
+        fs_headroom: '৯০% সেফ হেডরুম',
+        fs_headroom_sub: 'বাফারিং ও পিং স্পাইক কমাতে ১০% রিজার্ভ রাখে',
+        fs_rebalance: 'অটো রি-ব্যালেন্স',
+        fs_rebalance_sub: 'অ্যাপ খোলা অবস্থায় ডিভাইস বাড়লে/কমলে আবার ভাগ করবে',
+        fs_note: 'অ্যাপ বন্ধ থাকলেও ফিক্সড লিমিট রাউটারে চালু থাকবে; ডিভাইস সংখ্যা বদলালে অ্যাপ খুলে রি-ব্যালেন্স বা রিস্টোর করতে পারবেন।',
+        fs_apply: 'সমান ভাগে ভাগ করুন',
+        fs_dev_cnt: '{n}টি ডিভাইস',
+        fs_active_txt: 'ফেয়ার স্প্লিট চালু: প্রত্যেকে {m} Mbps ({n}টি ডিভাইস)',
+        fs_applied_toast: 'ফেয়ার স্প্লিট: {m}M × {n}টি ডিভাইস ✓',
+        fs_rebalanced_toast: 'অটো রি-ব্যালেন্স: {m}M × {n}টি ডিভাইস ✓',
+        wifi_adv_title: 'অ্যাডভান্সড সেটিংস (Channel, BW, Power)',
+        wifi_channel_lbl: 'চ্যানেল (Channel)',
+        wifi_bw_lbl: 'ব্যান্ডউইথ (Bandwidth)',
+        wifi_tx_lbl: 'TX Power (সিগন্যাল শক্তি)',
+        wifi_max_lbl: 'সর্বোচ্চ ডিভাইস (Max Clients)',
+        wifi_dfs_lbl: '5G DFS চ্যানেল',
+        wifi_dfs_sub: 'কম জ্যামযুক্ত রাডার-সেফ চ্যানেল ব্যবহার',
+        wifi_adv_save: 'অ্যাডভান্সড সেভ করুন',
+        w24_tip: 'টিপস: জ্যাম কম থাকলে চ্যানেল 1, 6 বা 11 এবং 20 MHz সেরা স্থায়িত্ব দেয়।',
+        smart_connect_lbl: 'Smart Connect (একই নাম)',
+        smart_connect_sub: '2.4G ও 5G অটো-সুইচ (wifiSames)',
+        confirm_wifi_sames: 'Smart Connect {state} করবেন? কয়েক সেকেন্ডের জন্য Wi-Fi রিস্টার্ট হবে।',
+        ip_mode_title: 'IP প্রোটোকল (IPv4 / IPv6)',
+        ip_load_err: 'IP মোড লোড করা যায়নি',
+        confirm_ip_proto: 'মোবাইল কানেকশন মোড {mode} করবেন? ৩–৫ সেকেন্ডের জন্য নেট রিকানেক্ট হবে।',
+        dns_row_title: 'কাস্টম DNS ও AdGuard',
+        dns_modal_title: 'কাস্টম DNS ও অ্যাড-ব্লকার',
+        dns_modal_sub: 'সব ডিভাইসের জন্য দ্রুত ব্রাউজিং বা বিজ্ঞাপন ব্লক করতে প্রিসেট বেছে নিন।',
+        dns_tag_def: 'ডিফল্ট',
+        dns_tag_fast: 'ফাস্ট',
+        dns_tag_stable: 'স্টেবল',
+        dns_tag_ad: 'Ad-Block',
+        dns_isp_sub: 'সিম অপারেটর DNS',
+        dns_primary: 'প্রাইমারি DNS',
+        dns_secondary: 'সেকেন্ডারি DNS',
+        dns_save: 'DNS সেভ করুন',
+        dns_invalid: 'সঠিক IPv4 DNS ঠিকানা লিখুন',
+        confirm_dns_save: 'DNS সেট করবেন: {dns}?'
       },
       en: {
         connecting: 'Connecting',
@@ -3150,7 +3630,55 @@
         confirm_switch_normal: 'Switch to Normal Mode? Everyone except blocked devices gets internet.',
         confirm_allow_all: 'Approve all {n} currently connected devices?',
         quota_warn_80: 'Alert: {p}% of your daily data budget used!',
-        new_peak_sinr: 'New best SINR: {v} dB!'
+        new_peak_sinr: 'New best SINR: {v} dB!',
+        off_lbl: 'OFF',
+        on_lbl: 'ON',
+        save_fail: 'Save failed',
+        gaming_mode_short: 'Gaming Mode',
+        gaming_sub_short: 'Limit all others',
+        fs_title: 'Fair Split Mode',
+        fs_title_short: 'Fair Split',
+        fs_sub_short: 'Split equally to all',
+        fs_per_dev: 'Per device (DL & UL)',
+        fs_total_lbl: 'Total Internet Speed (Mbps)',
+        fs_headroom: '90% Safe Headroom',
+        fs_headroom_sub: 'Reserves 10% to keep ping & buffering low',
+        fs_rebalance: 'Auto Re-balance',
+        fs_rebalance_sub: 'Re-splits when devices join/leave while app is open',
+        fs_note: 'Fixed caps remain on the router when app is closed. Re-open to re-balance or restore if device count changes.',
+        fs_apply: 'Apply Fair Split',
+        fs_dev_cnt: '{n} devices',
+        fs_active_txt: 'Fair Split ON: {m} Mbps each ({n} devices)',
+        fs_applied_toast: 'Fair Split: {m}M × {n} devices ✓',
+        fs_rebalanced_toast: 'Auto re-balanced: {m}M × {n} devices ✓',
+        wifi_adv_title: 'Advanced Settings (Channel, BW, Power)',
+        wifi_channel_lbl: 'Channel',
+        wifi_bw_lbl: 'Bandwidth',
+        wifi_tx_lbl: 'TX Power (Signal Strength)',
+        wifi_max_lbl: 'Max Clients',
+        wifi_dfs_lbl: '5G DFS Channels',
+        wifi_dfs_sub: 'Allow less crowded radar-safe channels',
+        wifi_adv_save: 'Save Advanced Settings',
+        w24_tip: 'Tip: Channels 1, 6, or 11 at 20 MHz give best stability in crowded areas.',
+        smart_connect_lbl: 'Smart Connect (Unified SSID)',
+        smart_connect_sub: 'Auto-switch 2.4G & 5G (wifiSames)',
+        confirm_wifi_sames: 'Turn Smart Connect {state}? Wi-Fi will restart briefly.',
+        ip_mode_title: 'IP Protocol (IPv4 / IPv6)',
+        ip_load_err: 'Could not load IP mode',
+        confirm_ip_proto: 'Switch mobile connection mode to {mode}? Internet will reconnect for ~3–5s.',
+        dns_row_title: 'Custom DNS & AdGuard',
+        dns_modal_title: 'Custom DNS & Ad-Blocker',
+        dns_modal_sub: 'Pick a preset for faster browsing or network-wide ad blocking.',
+        dns_tag_def: 'Default',
+        dns_tag_fast: 'Fast',
+        dns_tag_stable: 'Stable',
+        dns_tag_ad: 'Ad-Block',
+        dns_isp_sub: 'SIM operator DNS',
+        dns_primary: 'Primary DNS',
+        dns_secondary: 'Secondary DNS',
+        dns_save: 'Save DNS',
+        dns_invalid: 'Enter a valid IPv4 DNS address',
+        confirm_dns_save: 'Apply DNS: {dns}?'
       }
     };
 
@@ -3224,7 +3752,15 @@
       quotaState: { date: '', lastTotal: null, usedBytes: 0, warned80: false },
       gamingState: null,
       gamingKeepMac: '',
-      gamingCapMbps: 1
+      gamingCapMbps: 1,
+      wifi24AdvRaw: null,
+      wifi5AdvRaw: null,
+      w24Bw: '0',
+      w5Bw: '3',
+      dnsRaw: null,
+      apnRaw: null,
+      fairSplit: null,
+      fsDraftTotal: 30
     };
 
     function todayKey() {
@@ -3250,6 +3786,8 @@
       }
       var savedGm = localStorage.getItem('rw_gaming_state');
       if (savedGm) state.gamingState = JSON.parse(savedGm) || null;
+      var savedFs = localStorage.getItem('rw_fair_split');
+      if (savedFs) state.fairSplit = JSON.parse(savedFs) || null;
       var savedSort = localStorage.getItem('rw_dev_sort');
       if (savedSort) state.devSort = savedSort;
     } catch (e) {}
@@ -3297,7 +3835,12 @@
       renderParentControlUI();
       renderNetConfigUI();
       renderGamingBar();
+      renderFairSplitBar();
+      renderIpProtoUI();
+      renderDnsRowUI();
       renderDashboard();
+      renderSpeedGraph();
+      renderSinrGraph();
       renderDevices();
       renderMacList();
       renderSpeedRules();
@@ -3774,7 +4317,7 @@
     });
 
     // ============ POLLING & DASHBOARD ============
-    var cache = { sys: {}, rtr: {}, flow: {}, dev: {} };
+    var cache = { sys: {}, rtr: {}, flow: {}, dev: {}, pro: {} };
     var devState = { dhcp: [], w24: [], w5: [] };
     var devRenderPending = false;
     function scheduleRenderDevices() {
@@ -3910,6 +4453,9 @@
             if (fl.rxBytes !== undefined) updateDailyQuota((Number(fl.rxBytes) || 0) + (Number(fl.txBytes) || 0));
             renderDashboard();
           }, null);
+          apiCall({ cmd: 205 }, function (pr) {
+            if (pr && pr.success !== false) { cache.pro = pr; renderDashboard(); }
+          }, null);
         }
       } else if (state.activeTab === 'Devices' && state.devSubTab === 'Active') {
         apiCall({ cmd: 224 }, function (res) { devState.w24 = res.wlan24g_wifi_info || []; scheduleRenderDevices(); }, null);
@@ -4013,25 +4559,52 @@
         document.getElementById('bestSinrText').textContent = t('best_sinr', { v: state.bestSinr, info: state.bestSinrInfo });
       }
 
-      document.getElementById('vFreq').textContent = rtr.FREQ || '-';
-      document.getElementById('vPci').textContent = (rtr.PCI || '-') + '/' + (rtr.CQI || '-');
-      document.getElementById('vRssi').textContent = rtr.RSSI ? (rtr.RSSI + ' dBm') : '-';
+      var pro = cache.pro || {};
+      var bwVal = pro.bandwidth ? (pro.bandwidth + 'M') : '-';
+      var freqVal = pro.FREQ || rtr.FREQ || '-';
+      var pciVal = pro.PCI || rtr.PCI || '-';
+      var cqiVal = pro.CQI || rtr.CQI || '-';
+      var dlMcs = (pro.dl_mcs !== undefined && pro.dl_mcs !== '') ? pro.dl_mcs : '-';
+      var ulMcs = (pro.ul_mcs !== undefined && pro.ul_mcs !== '') ? pro.ul_mcs : '-';
+      var rssiVal = pro.RSSI || rtr.RSSI || '';
+      var elBw = document.getElementById('vBw'); if (elBw) elBw.textContent = bwVal;
+      document.getElementById('vFreq').textContent = freqVal;
+      document.getElementById('vPci').textContent = pciVal + '/' + cqiVal;
+      var elMcs = document.getElementById('vMcs'); if (elMcs) elMcs.textContent = dlMcs + '/' + ulMcs;
+      document.getElementById('vRssi').textContent = rssiVal ? (rssiVal + ' dBm') : '-';
+      var elEnb = document.getElementById('vEnb'); if (elEnb) elEnb.textContent = pro.ENODEBID || '-';
+      var elPlmn = document.getElementById('vPlmn'); if (elPlmn) elPlmn.textContent = pro.PLMN || '-';
+      if (pro.PCI && !rtr.PCI) document.getElementById('vBandPci').textContent = 'PCI ' + pro.PCI;
 
       if (dev.real_fwversion) document.getElementById('vFw').textContent = 'FW ' + dev.real_fwversion;
+      var cpuBar = document.getElementById('barCpu'), cpuVal = document.getElementById('vCpu');
       if (dev.cpu_usage !== undefined && dev.cpu_usage !== '') {
         var cpu = Math.min(100, Math.max(0, parseFloat(dev.cpu_usage) || 0));
-        var cpuBar = document.getElementById('barCpu'), cpuVal = document.getElementById('vCpu');
         cpuVal.textContent = cpu.toFixed(1) + '%'; cpuBar.style.width = cpu + '%';
         var cpuLoad = cpu >= 80 ? 'high' : (cpu >= 50 ? 'mid' : 'low');
         cpuBar.className = 'bar-fill load-' + cpuLoad;
         cpuVal.className = 'meter-val ' + (cpuLoad === 'high' ? 'c-bad' : (cpuLoad === 'mid' ? 'c-warn' : 'c-info'));
+      } else if (dev.cpuload) {
+        var cParts = String(dev.cpuload).split(',');
+        var l1 = parseFloat(cParts[0]), l5 = parseFloat(cParts[1]), l15 = parseFloat(cParts[2]);
+        if (!isNaN(l1)) {
+          var lPct = Math.min(100, Math.max(6, Math.round((l1 / 12) * 100)));
+          cpuVal.textContent = 'Load ' + l1.toFixed(2) + (!isNaN(l5) ? (' • ' + l5.toFixed(2)) : '') + (!isNaN(l15) ? (' • ' + l15.toFixed(2)) : '');
+          cpuBar.style.width = lPct + '%';
+          var cCls = l1 >= 9 ? 'high' : (l1 >= 6 ? 'mid' : 'low');
+          cpuBar.className = 'bar-fill load-' + cCls;
+          cpuVal.className = 'meter-val ' + (cCls === 'high' ? 'c-bad' : (cCls === 'mid' ? 'c-warn' : 'c-info'));
+        }
       }
       if (dev.memory) {
-        var totalKb = parseInt(String(dev.memory).split(',')[0], 10) || 0;
-        var freeKb = parseInt(String(dev.memoryFree || '0'), 10) || 0;
+        var mParts = String(dev.memory).split(',');
+        var totalKb = parseInt(mParts[0], 10) || 0;
+        var freeKb = (dev.memoryFree !== undefined && dev.memoryFree !== '')
+          ? (parseInt(String(dev.memoryFree), 10) || 0)
+          : (parseInt(mParts[1], 10) || 0);
         if (totalKb > 0) {
           var usedKb = Math.max(0, totalKb - freeKb);
-          var pct = Math.round((usedKb / totalKb) * 100);
+          var pct = Math.min(100, Math.round((usedKb / totalKb) * 100));
           var ramBar = document.getElementById('barRam'), ramVal = document.getElementById('vRam');
           ramVal.textContent = Math.round(usedKb / 1024) + '/' + Math.round(totalKb / 1024) + ' MB (' + pct + '%)';
           ramBar.style.width = pct + '%';
@@ -4040,7 +4613,7 @@
           ramVal.className = 'meter-val ' + (ramLoad === 'high' ? 'c-bad' : (ramLoad === 'mid' ? 'c-warn' : 'c-purp'));
         }
       }
-      document.getElementById('vWanIp').textContent = (rtr.wan_ip || '-') + ' • ' + (rtr.apn_name || '-');
+      document.getElementById('vWanIp').textContent = (rtr.wan_ip || '-') + ' • ' + (rtr.apn_name || (state.apnRaw && state.apnRaw.apnName1) || '-');
 
       setBadge('bSim', 'SIM: ' + (sys.sim_status == '1' ? 'OK' : (state.lang === 'bn' ? 'নেই' : 'None')), sys.sim_status == '1' ? 'on' : 'off');
       var w24 = (sys.wlan2g_switch == '1' && sys.wlan2g_switch_0 == '1');
@@ -4117,24 +4690,46 @@
     }
 
     // ============ DEVICES, STABLE SORT, NEW DETECTION, OFFLINE LIST ============
+    function renderWifiSigBars(rssi) {
+      var v = Number(rssi);
+      if (isNaN(v)) return '';
+      var bars = 1, cls = 'ws-bad';
+      if (v < 0) {
+        if (v >= -55) { bars = 4; cls = 'ws-good'; }
+        else if (v >= -68) { bars = 3; cls = 'ws-info'; }
+        else if (v >= -80) { bars = 2; cls = 'ws-warn'; }
+      } else {
+        if (v >= 35) { bars = 4; cls = 'ws-good'; }
+        else if (v >= 22) { bars = 3; cls = 'ws-info'; }
+        else if (v >= 13) { bars = 2; cls = 'ws-warn'; }
+      }
+      var title = 'RSSI: ' + v + (v < 0 ? ' dBm' : '');
+      var html = '<span class="wifi-sig ' + cls + '" title="' + escapeHtml(title) + '">';
+      for (var b = 1; b <= 4; b++) html += '<i' + (b <= bars ? ' class="on"' : '') + '></i>';
+      return html + '</span>';
+    }
     function getMergedDeviceList() {
       var map = {}, i, item, mac;
       for (i = 0; i < devState.dhcp.length; i++) {
         item = devState.dhcp[i];
         mac = String(item.mac || '').toUpperCase();
         if (!mac) continue;
-        map[mac] = { mac: mac, ip: item.ip || '-', origName: (item.hostname && item.hostname !== '*') ? item.hostname : '', band: 'LAN', txrate: 0, rxrate: 0 };
+        map[mac] = { mac: mac, ip: item.ip || '-', origName: (item.hostname && item.hostname !== '*') ? item.hostname : '', band: 'LAN', txrate: 0, rxrate: 0, rssi: null };
       }
       function mergeWifi(list, bandLabel) {
         for (var j = 0; j < list.length; j++) {
           var w = list[j], m = String(w.mac || '').toUpperCase();
           if (!m) continue;
-          if (!map[m]) map[m] = { mac: m, ip: w.ip || '-', origName: '', band: bandLabel, txrate: 0, rxrate: 0 };
+          if (!map[m]) map[m] = { mac: m, ip: w.ip || '-', origName: '', band: bandLabel, txrate: 0, rxrate: 0, rssi: null };
           if (w.ip && w.ip !== '-') map[m].ip = w.ip;
           if (w.user && w.user !== '*') map[m].origName = w.user;
           map[m].band = bandLabel;
           map[m].txrate = Number(w.txrate) || 0;
           map[m].rxrate = Number(w.rxrate) || 0;
+          if (w.rssi !== undefined && w.rssi !== '' && w.rssi !== null) {
+            var rv = Number(w.rssi);
+            map[m].rssi = isNaN(rv) ? null : rv;
+          }
         }
       }
       mergeWifi(devState.w24, '2.4G');
@@ -4323,11 +4918,12 @@
           var bwPct = (maxBw > 0 && myBw > 0) ? Math.max(4, Math.min(100, Math.round((myBw / maxBw) * 100))) : 0;
           var bwCls = d.band === '2.4G' ? ' b24' : '';
 
+          var wifiSig = (d.band !== 'LAN' && d.rssi !== null && d.rssi !== undefined) ? (' ' + renderWifiSigBars(d.rssi)) : '';
           html += '<div class="dev-card ' + cardCls + '">' +
             '<div class="dev-head">' + deviceIconHtml(devType, d.band) +
               '<div class="dev-info">' +
                 '<div class="dev-top-line">' +
-                  '<div class="dev-name">' + escapeHtml(dispName) + ' <span class="badge ' + bandCls + '">' + escapeHtml(d.band) + '</span>' + statusBadge + limBadge + newBadge + '</div>' +
+                  '<div class="dev-name">' + escapeHtml(dispName) + ' <span class="badge ' + bandCls + '">' + escapeHtml(d.band) + '</span>' + wifiSig + statusBadge + limBadge + newBadge + '</div>' +
                   '<div class="dev-spd-col">' +
                     '<div class="dev-spd-dl">↓ ' + formatBytesPerSec(d.txrate) + '</div>' +
                     '<div class="dev-spd-ul">↑ ' + formatBytesPerSec(d.rxrate) + '</div>' +
@@ -4345,6 +4941,7 @@
         }
         box.innerHTML = html;
       }
+      maybeAutoRebalanceFairSplit(allArr);
 
       // Saved / Offline known devices
       var onlineSet = {};
@@ -4688,8 +5285,14 @@
 
     function renderGamingBar() {
       var bar = document.getElementById('gamingRestoreBar'), txt = document.getElementById('gamingRestoreTxt');
+      var pill = document.getElementById('gmStatusPill');
+      var active = !!(state.gamingState && state.gamingState.active);
+      if (pill) {
+        pill.textContent = active ? t('on_lbl') : t('off_lbl');
+        pill.className = 'preset-status-pill' + (active ? ' gm-on' : '');
+      }
       if (!bar || !txt) return;
-      if (state.gamingState && state.gamingState.active) {
+      if (active) {
         bar.classList.remove('hidden');
         txt.textContent = t('gaming_active_txt', { name: state.gamingState.keepName || '-' });
       } else { bar.classList.add('hidden'); }
@@ -4712,8 +5315,8 @@
       var devs = getMergedDeviceList();
       if (!state.gamingKeepMac || !devs.length) return;
       var keepName = getDisplayName(state.gamingKeepMac, '');
-      var backupRules = state.speedRules.slice();
-      var backupPc = state.parentControlOn;
+      var backupRules = (state.fairSplit && state.fairSplit.active) ? (state.fairSplit.prevRules || []) : state.speedRules.slice();
+      var backupPc = (state.fairSplit && state.fairSplit.active) ? !!state.fairSplit.prevPc : state.parentControlOn;
       var cap = String(state.gamingCapMbps || 1);
       var newRules = [];
       for (var i = 0; i < devs.length; i++) {
@@ -4722,6 +5325,11 @@
         newRules.push({ enableRule: true, mac: devs[i].mac, maxSpeed: cap, ulMaxSpeed: cap, ippro: 'IPV4' });
       }
       document.getElementById('gamingModal').classList.add('hidden');
+      if (state.fairSplit) {
+        state.fairSplit = null;
+        try { localStorage.removeItem('rw_fair_split'); } catch (e) {}
+        renderFairSplitBar();
+      }
       state.gamingState = { active: true, keepName: keepName, prevRules: backupRules, prevPc: backupPc };
       try { localStorage.setItem('rw_gaming_state', JSON.stringify(state.gamingState)); } catch (e) {}
       renderGamingBar();
@@ -4738,6 +5346,149 @@
       saveSpeedRulesToRouter(prev, t('restore') + ' ✓', function () {
         if (state.parentControlOn !== prevPc) setParentControl(prevPc);
       });
+    }
+
+    // ============ FAIR SPLIT MODE (cmd: 382 + 391) ============
+    var fsRebalanceTimer = null;
+    function getLastSpeedTestMbps() {
+      if (typeof speedState !== 'undefined' && speedState.hist && speedState.hist.length) {
+        var last = speedState.hist[0];
+        var v = Number(last.dlMbps != null ? last.dlMbps : last.mbps) || 0;
+        if (v > 0) return v;
+      }
+      return 0;
+    }
+    function calcFairSplitPerDev(totalMbps, devCount, headroom90) {
+      var n = Math.max(1, parseInt(devCount, 10) || 1);
+      var eff = headroom90 ? (totalMbps * 0.9) : totalMbps;
+      return Math.max(1, Math.floor(eff / n));
+    }
+    function getOnlineMacSig(devs) {
+      return devs.map(function (d) { return d.mac; }).sort().join(',');
+    }
+    function renderFairSplitBar() {
+      var bar = document.getElementById('fairSplitRestoreBar'), txt = document.getElementById('fairSplitRestoreTxt');
+      var pill = document.getElementById('fsStatusPill');
+      var active = !!(state.fairSplit && state.fairSplit.active);
+      if (pill) {
+        pill.textContent = active ? (state.fairSplit.perDevMbps + 'M') : t('off_lbl');
+        pill.className = 'preset-status-pill' + (active ? ' on' : '');
+      }
+      if (!bar || !txt) return;
+      if (active) {
+        bar.classList.remove('hidden');
+        txt.textContent = t('fs_active_txt', { m: state.fairSplit.perDevMbps, n: state.fairSplit.devCount || 0 });
+      } else { bar.classList.add('hidden'); }
+    }
+    function updateFairSplitPreview() {
+      var devs = getMergedDeviceList();
+      var cnt = Math.max(1, devs.length);
+      var total = Math.max(5, Math.min(100, parseInt(state.fsDraftTotal, 10) || 30));
+      var hr = document.getElementById('chkFsHeadroom').checked;
+      var perDev = calcFairSplitPerDev(total, cnt, hr);
+      document.getElementById('fsTotalVal').textContent = total + 'M';
+      document.getElementById('fsPerDevVal').textContent = perDev + ' Mbps';
+      document.getElementById('fsDevCountLbl').textContent = t('fs_dev_cnt', { n: devs.length });
+      document.getElementById('fsBytesLbl').textContent = '≈ ' + mbpsToByteLabel(perDev);
+      document.querySelectorAll('#fsPresetChips .adv-chip').forEach(function (c) {
+        c.classList.toggle('active', parseInt(c.getAttribute('data-mbps'), 10) === total);
+      });
+    }
+    function openFairSplitModal() {
+      var devs = getMergedDeviceList();
+      if (!devs.length) { toast(t('no_devices')); return; }
+      var lastDl = getLastSpeedTestMbps();
+      var btnLast = document.getElementById('btnFsUseLastTest');
+      if (lastDl > 0) {
+        btnLast.classList.remove('hidden');
+        btnLast.textContent = (state.lang === 'bn' ? 'টেস্ট: ' : 'Test: ') + lastDl.toFixed(0) + 'M';
+      } else {
+        btnLast.classList.add('hidden');
+      }
+      if (state.fairSplit && state.fairSplit.active) {
+        state.fsDraftTotal = state.fairSplit.totalMbps || 30;
+        document.getElementById('chkFsHeadroom').checked = state.fairSplit.headroom !== false;
+        document.getElementById('chkFsRebalance').checked = state.fairSplit.autoRebalance !== false;
+      } else if (lastDl >= 5) {
+        state.fsDraftTotal = Math.max(5, Math.min(100, Math.round(lastDl)));
+      } else {
+        state.fsDraftTotal = state.fsDraftTotal || 30;
+      }
+      document.getElementById('rngFsTotal').value = String(state.fsDraftTotal);
+      updateFairSplitPreview();
+      document.getElementById('fairSplitModal').classList.remove('hidden');
+    }
+    function buildFairSplitRules(devs, perDev) {
+      var cap = String(Math.max(1, perDev));
+      var rules = [];
+      for (var i = 0; i < devs.length && rules.length < 32; i++) {
+        rules.push({ enableRule: true, mac: devs[i].mac, maxSpeed: cap, ulMaxSpeed: cap, ippro: 'IPV4' });
+      }
+      return rules;
+    }
+    function applyFairSplit() {
+      var devs = getMergedDeviceList();
+      if (!devs.length) { toast(t('no_devices')); return; }
+      var total = Math.max(5, Math.min(100, parseInt(state.fsDraftTotal, 10) || 30));
+      var hr = document.getElementById('chkFsHeadroom').checked;
+      var rb = document.getElementById('chkFsRebalance').checked;
+      var perDev = calcFairSplitPerDev(total, devs.length, hr);
+      var backupRules = (state.fairSplit && state.fairSplit.active)
+        ? (state.fairSplit.prevRules || [])
+        : ((state.gamingState && state.gamingState.active) ? (state.gamingState.prevRules || []) : state.speedRules.slice());
+      var backupPc = (state.fairSplit && state.fairSplit.active)
+        ? !!state.fairSplit.prevPc
+        : ((state.gamingState && state.gamingState.active) ? !!state.gamingState.prevPc : state.parentControlOn);
+
+      document.getElementById('fairSplitModal').classList.add('hidden');
+      if (state.gamingState) {
+        state.gamingState = null;
+        try { localStorage.removeItem('rw_gaming_state'); } catch (e) {}
+        renderGamingBar();
+      }
+      state.fairSplit = {
+        active: true, totalMbps: total, headroom: hr, autoRebalance: rb,
+        perDevMbps: perDev, devCount: devs.length, lastSig: getOnlineMacSig(devs),
+        prevRules: backupRules, prevPc: backupPc
+      };
+      try { localStorage.setItem('rw_fair_split', JSON.stringify(state.fairSplit)); } catch (e) {}
+      renderFairSplitBar();
+      saveSpeedRulesToRouter(buildFairSplitRules(devs, perDev), t('fs_applied_toast', { m: perDev, n: devs.length }), function () {
+        if (!state.parentControlOn) setParentControl(true);
+      });
+    }
+    function restoreFairSplit() {
+      if (!state.fairSplit) return;
+      if (fsRebalanceTimer) { clearTimeout(fsRebalanceTimer); fsRebalanceTimer = null; }
+      var prev = state.fairSplit.prevRules || [], prevPc = !!state.fairSplit.prevPc;
+      state.fairSplit = null;
+      try { localStorage.removeItem('rw_fair_split'); } catch (e) {}
+      renderFairSplitBar();
+      saveSpeedRulesToRouter(prev, t('restore') + ' ✓', function () {
+        if (state.parentControlOn !== prevPc) setParentControl(prevPc);
+      });
+    }
+    function maybeAutoRebalanceFairSplit(devs) {
+      if (!state.loggedIn || !state.fairSplit || !state.fairSplit.active || !state.fairSplit.autoRebalance) return;
+      if (!devs || !devs.length) return;
+      var sig = getOnlineMacSig(devs);
+      if (sig === state.fairSplit.lastSig) return;
+      if (fsRebalanceTimer) return;
+      fsRebalanceTimer = setTimeout(function () {
+        fsRebalanceTimer = null;
+        if (!state.fairSplit || !state.fairSplit.active || !state.fairSplit.autoRebalance) return;
+        var curDevs = getMergedDeviceList();
+        if (!curDevs.length) return;
+        var curSig = getOnlineMacSig(curDevs);
+        if (curSig === state.fairSplit.lastSig) return;
+        var perDev = calcFairSplitPerDev(state.fairSplit.totalMbps || 30, curDevs.length, state.fairSplit.headroom !== false);
+        state.fairSplit.lastSig = curSig;
+        state.fairSplit.devCount = curDevs.length;
+        state.fairSplit.perDevMbps = perDev;
+        try { localStorage.setItem('rw_fair_split', JSON.stringify(state.fairSplit)); } catch (e) {}
+        renderFairSplitBar();
+        saveSpeedRulesToRouter(buildFairSplitRules(curDevs, perDev), t('fs_rebalanced_toast', { m: perDev, n: curDevs.length }));
+      }, 4000);
     }
 
     // ============ WIFI (cmd: 2 & 211) ============
@@ -4794,6 +5545,8 @@
         document.getElementById('w5Broad').checked = (String(data.broadcast) === '1');
         document.getElementById('w5Ssid').value = decodeBase64Utf8(data.ssid || '');
         document.getElementById('w5Key').value = data.key || '';
+        var wsEl = document.getElementById('chkWifiSames');
+        if (wsEl && data.wifiSames !== undefined) wsEl.checked = (String(data.wifiSames) === '1');
         updateWifiBanner(true);
         updatePwdStrength('w5Key', 'str5Fill', 'str5Lbl');
         if (cb) cb(true);
@@ -4810,8 +5563,9 @@
       if (!ssid || ssid.length > 32) { toast(state.lang === 'bn' ? 'Wi-Fi নাম ১–৩২ অক্ষরের দিন' : 'SSID must be 1–32 chars'); return; }
       var auth = String(raw.authenticationType || '3');
       if (auth !== '0' && (key.length < 8 || key.length > 63)) { toast(state.lang === 'bn' ? 'পাসওয়ার্ড ৮–৬৩ অক্ষরের হতে হবে' : 'Password must be 8–63 chars'); return; }
+      var sameOn = !!(state.wifi5Raw && String(state.wifi5Raw.wifiSames) === '1');
       var otherSsid = document.getElementById(is5 ? 'w24Ssid' : 'w5Ssid').value.trim();
-      if (otherSsid && ssid === otherSsid) { toast(state.lang === 'bn' ? '2.4G এবং 5G এর নাম একই রাখা যাবে না' : '2.4G and 5G SSIDs must differ'); return; }
+      if (!sameOn && otherSsid && ssid === otherSsid) { toast(state.lang === 'bn' ? '2.4G এবং 5G এর নাম একই রাখা যাবে না' : '2.4G and 5G SSIDs must differ'); return; }
 
       showConfirm({ msg: t('confirm_save_wifi', { band: is5 ? '5 GHz' : '2.4 GHz' }), tone: is5 ? 'purple' : '', okText: t('save') }, function () {
         var btn = document.getElementById(is5 ? 'btnSave5' : 'btnSave24');
@@ -4829,6 +5583,111 @@
           btn.disabled = false; btn.textContent = t('save'); toast('Wi-Fi restarting...');
         });
       });
+    }
+
+    function loadWifiAdv(is5, cb) {
+      var cmd = is5 ? 231 : 230;
+      apiCall({ cmd: cmd, method: 'GET' }, function (data) {
+        if (!data || data.success === false) { if (cb) cb(false); return; }
+        if (is5) {
+          state.wifi5AdvRaw = data;
+          var ch5 = String(data.channel || '0').trim();
+          var sel5 = document.getElementById('selW5Channel');
+          if (sel5) sel5.value = sel5.querySelector('option[value="' + ch5 + '"]') ? ch5 : '0';
+          var bw5 = String(data.bandWidth !== undefined ? data.bandWidth : '3').trim();
+          state.w5Bw = bw5;
+          document.querySelectorAll('#w5BwChips .adv-chip').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-bw') === bw5); });
+          var tx5 = parseInt(data.txPower, 10) || 100;
+          tx5 = Math.max(25, Math.min(100, Math.round(tx5 / 25) * 25));
+          document.getElementById('rngW5TxPower').value = String(tx5);
+          document.getElementById('vW5TxPower').textContent = tx5 + '%';
+          var mx5 = Math.max(1, Math.min(32, parseInt(data.maxNum, 10) || 32));
+          document.getElementById('rngW5MaxNum').value = String(mx5);
+          document.getElementById('vW5MaxNum').textContent = String(mx5);
+          document.getElementById('chkW5Dfs').checked = (String(data.dfsSwitch) === '1');
+        } else {
+          state.wifi24AdvRaw = data;
+          var ch24 = String(data.channel || '0').trim();
+          var sel24 = document.getElementById('selW24Channel');
+          if (sel24) sel24.value = sel24.querySelector('option[value="' + ch24 + '"]') ? ch24 : '0';
+          var bw24 = String(data.bandWidth !== undefined ? data.bandWidth : '0').trim();
+          state.w24Bw = bw24;
+          document.querySelectorAll('#w24BwChips .adv-chip').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-bw') === bw24); });
+          var tx24 = parseInt(data.txPower, 10) || 100;
+          tx24 = Math.max(25, Math.min(100, Math.round(tx24 / 25) * 25));
+          document.getElementById('rngW24TxPower').value = String(tx24);
+          document.getElementById('vW24TxPower').textContent = tx24 + '%';
+          var mx24 = Math.max(1, Math.min(32, parseInt(data.maxNum, 10) || 32));
+          document.getElementById('rngW24MaxNum').value = String(mx24);
+          document.getElementById('vW24MaxNum').textContent = String(mx24);
+        }
+        if (cb) cb(true);
+      }, function () { if (cb) cb(false); });
+    }
+
+    function saveWifiAdv(is5) {
+      var raw = is5 ? state.wifi5AdvRaw : state.wifi24AdvRaw;
+      if (!raw) {
+        loadWifiAdv(is5, function (ok) { if (ok) saveWifiAdv(is5); else toast(t('save_fail')); });
+        return;
+      }
+      var bandLbl = is5 ? '5 GHz' : '2.4 GHz';
+      showConfirm({ title: t('wifi_adv_title'), msg: t('confirm_save_wifi', { band: bandLbl }), tone: is5 ? 'purple' : 'brand', okText: t('save') }, function () {
+        var btn = document.getElementById(is5 ? 'btnSaveW5Adv' : 'btnSaveW24Adv');
+        btn.disabled = true; btn.textContent = '...';
+        var payload = cloneRawPayload(raw);
+        payload.cmd = is5 ? 231 : 230;
+        payload.method = 'POST';
+        payload.channel = document.getElementById(is5 ? 'selW5Channel' : 'selW24Channel').value;
+        payload.bandWidth = is5 ? (state.w5Bw || '3') : (state.w24Bw || '0');
+        payload.txPower = document.getElementById(is5 ? 'rngW5TxPower' : 'rngW24TxPower').value;
+        payload.maxNum = document.getElementById(is5 ? 'rngW5MaxNum' : 'rngW24MaxNum').value;
+        if (is5) payload.dfsSwitch = document.getElementById('chkW5Dfs').checked ? '1' : '0';
+        apiCall(payload, function (res) {
+          btn.disabled = false; btn.textContent = t('wifi_adv_save');
+          if (res && (String(res.message) === '0' || res.success === true)) {
+            if (is5) state.wifi5AdvRaw = payload; else state.wifi24AdvRaw = payload;
+            toast(bandLbl + ' Advanced ✓');
+            haptic(true);
+            setTimeout(function () { loadWifiAdv(is5); }, 4500);
+          } else toast(t('save_fail'));
+        }, function () {
+          btn.disabled = false; btn.textContent = t('wifi_adv_save'); toast('Wi-Fi restarting...');
+        });
+      });
+    }
+
+    function toggleWifiSames(nextOn) {
+      var chk = document.getElementById('chkWifiSames');
+      if (!state.wifi5Raw) {
+        if (chk) chk.checked = !nextOn;
+        loadWifi5(function (ok) { if (!ok) toast(t('save_fail')); });
+        return;
+      }
+      showConfirm({ title: t('smart_connect_lbl'), msg: t('confirm_wifi_sames', { state: nextOn ? 'ON' : 'OFF' }), tone: 'purple', okText: t('confirm') }, function () {
+        var payload = cloneRawPayload(state.wifi5Raw);
+        payload.cmd = 211;
+        payload.subcmd = 0;
+        payload.method = 'POST';
+        payload.wifiSames = nextOn ? '1' : '0';
+        apiCall(payload, function (res) {
+          if (res && (String(res.message) === '0' || res.success === true)) {
+            state.wifi5Raw.wifiSames = nextOn ? '1' : '0';
+            if (chk) chk.checked = nextOn;
+            toast('Smart Connect: ' + (nextOn ? 'ON' : 'OFF') + ' ✓');
+            haptic(true);
+            setTimeout(loadWifi5, 4500);
+          } else {
+            if (chk) chk.checked = !nextOn;
+            toast(t('save_fail'));
+          }
+        }, function () {
+          if (chk) chk.checked = !nextOn;
+          toast(t('save_fail'));
+        });
+      });
+      // Revert visual switch until confirm resolves (re-applied inside onOk)
+      if (chk) chk.checked = !nextOn;
     }
 
     // ============ SMS WITH SMART OTP EXTRACTOR, FILTERS & PAGINATION ============
@@ -4927,6 +5786,175 @@
       var ds = document.getElementById('vDialSub'); if (ds) ds.textContent = state.dialOn ? t('dial_on') : t('dial_off');
       renderQuickGridBadges();
     }
+
+    function cloneRawPayload(obj) {
+      var out = {};
+      if (!obj || typeof obj !== 'object') return out;
+      for (var k in obj) {
+        if (obj.hasOwnProperty(k) && k !== 'sessionId' && k !== 'language' && k !== 'success') out[k] = obj[k];
+      }
+      return out;
+    }
+
+    // ============ IPv4 / IPv6 MODE SELECTOR ONLY (cmd: 130 -> pppType1) ============
+    function formatIpProtoLbl(p) {
+      var v = String(p || 'IPV4V6').toUpperCase();
+      if (v === 'IPV4') return 'IPv4';
+      if (v === 'IPV6') return 'IPv6';
+      return 'IPv4 / v6';
+    }
+    function renderIpProtoUI() {
+      var cur = String((state.apnRaw && state.apnRaw.pppType1) || 'IPV4V6').toUpperCase();
+      if (cur !== 'IPV4' && cur !== 'IPV6' && cur !== 'IPV4V6') cur = 'IPV4V6';
+      var lbl = formatIpProtoLbl(cur);
+      var sub = document.getElementById('vIpProtoSub'); if (sub) sub.textContent = lbl;
+      var badge = document.getElementById('vIpProtoBadge'); if (badge) badge.textContent = state.apnRaw ? lbl : '...';
+      document.querySelectorAll('#ipProtoSeg button[data-proto]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-proto') === cur);
+      });
+    }
+    function loadIpProtoConfig(cb) {
+      apiCall({ cmd: 130, method: 'GET' }, function (data) {
+        if (!data || data.success === false) { if (cb) cb(false); return; }
+        state.apnRaw = data;
+        renderIpProtoUI();
+        if (cb) cb(true);
+      }, function () { if (cb) cb(false); });
+    }
+    function saveIpProtoConfig(nextProto) {
+      var target = String(nextProto || '').toUpperCase();
+      if (target !== 'IPV4' && target !== 'IPV4V6' && target !== 'IPV6') return;
+      if (!state.apnRaw) {
+        loadIpProtoConfig(function (ok) { if (ok) saveIpProtoConfig(target); else toast(t('ip_load_err')); });
+        return;
+      }
+      var cur = String(state.apnRaw.pppType1 || 'IPV4V6').toUpperCase();
+      if (cur === target) return;
+      showConfirm({
+        title: t('ip_mode_title'),
+        msg: t('confirm_ip_proto', { mode: formatIpProtoLbl(target) }),
+        tone: 'brand',
+        okText: t('confirm')
+      }, function () {
+        var payload = cloneRawPayload(state.apnRaw);
+        payload.cmd = 130;
+        payload.method = 'POST';
+        payload.pppType1 = target;
+        apiCall(payload, function (res) {
+          var ok = !!(res && (String(res.message) === '0' || res.success === true));
+          if (ok) {
+            state.apnRaw.pppType1 = target;
+            renderIpProtoUI();
+            toast(formatIpProtoLbl(target) + ' ✓');
+            haptic(true);
+            setTimeout(function () { loadIpProtoConfig(); refreshSlow(); }, 3500);
+          } else {
+            toast(t('save_fail'));
+          }
+        }, function () { toast(t('save_fail')); });
+      });
+    }
+
+    // ============ CUSTOM DNS & ADGUARD (cmd: 3) ============
+    function isValidIpv4(ip) {
+      if (!ip) return true;
+      var parts = String(ip).trim().split('.');
+      if (parts.length !== 4) return false;
+      for (var i = 0; i < 4; i++) {
+        if (!/^\d{1,3}$/.test(parts[i])) return false;
+        var n = parseInt(parts[i], 10);
+        if (n < 0 || n > 255) return false;
+      }
+      return true;
+    }
+    function detectDnsPreset(d1, d2) {
+      var a = String(d1 || '').trim(), b = String(d2 || '').trim();
+      if (!a && !b) return { key: 'auto', name: 'Auto / ISP', short: 'Auto', cls: 'soft-info' };
+      if (a === '1.1.1.1' && (!b || b === '1.0.0.1')) return { key: 'cloudflare', name: 'Cloudflare (1.1.1.1)', short: 'Cloudflare', cls: 'soft-info' };
+      if (a === '8.8.8.8' && (!b || b === '8.8.4.4')) return { key: 'google', name: 'Google (8.8.8.8)', short: 'Google', cls: 'soft-info' };
+      if (a === '94.140.14.14' && (!b || b === '94.140.15.15')) return { key: 'adguard', name: 'AdGuard (Ad-Block)', short: 'AdGuard', cls: 'soft-good' };
+      return { key: 'custom', name: a + (b ? (' / ' + b) : ''), short: 'Custom', cls: 'soft-purp' };
+    }
+    function renderDnsRowUI() {
+      var d = state.dnsRaw || {};
+      var info = detectDnsPreset(d.main_dns, d.vice_dns);
+      var sub = document.getElementById('vDnsRowSub');
+      if (sub) sub.textContent = info.name;
+      var badge = document.getElementById('vDnsRowBadge');
+      if (badge) { badge.textContent = info.short; badge.className = 'pill ' + info.cls; }
+      var lanEl = document.getElementById('dnsLanSummary');
+      if (lanEl) {
+        var lanIp = d.lanIp || '-';
+        var rng = (d.ipBegin && d.ipEnd) ? (d.ipBegin.split('.').pop() + '–' + d.ipEnd.split('.').pop()) : '-';
+        var exp = d.expireTime || '-';
+        lanEl.textContent = 'LAN: ' + lanIp + ' • DHCP: .' + rng + ' • ' + exp;
+      }
+    }
+    function syncDnsPresetHighlight() {
+      var d1 = document.getElementById('inpDns1').value.trim();
+      var d2 = document.getElementById('inpDns2').value.trim();
+      var cur = detectDnsPreset(d1, d2).key;
+      document.querySelectorAll('#dnsPresetGrid .dns-card').forEach(function (card) {
+        card.classList.toggle('active', card.getAttribute('data-preset') === cur);
+      });
+    }
+    function loadDnsConfig(cb) {
+      apiCall({ cmd: 3, method: 'GET' }, function (data) {
+        if (!data || data.success === false) { if (cb) cb(false); return; }
+        state.dnsRaw = data;
+        renderDnsRowUI();
+        if (cb) cb(true);
+      }, function () { if (cb) cb(false); });
+    }
+    function openDnsModal() {
+      document.getElementById('dnsModal').classList.remove('hidden');
+      function fill() {
+        var d = state.dnsRaw || {};
+        document.getElementById('inpDns1').value = d.main_dns || '';
+        document.getElementById('inpDns2').value = d.vice_dns || '';
+        syncDnsPresetHighlight();
+        renderDnsRowUI();
+      }
+      if (state.dnsRaw) fill();
+      else loadDnsConfig(function () { fill(); });
+    }
+    function saveDnsConfig() {
+      if (!state.dnsRaw) { loadDnsConfig(function (ok) { if (ok) saveDnsConfig(); else toast(t('save_fail')); }); return; }
+      var d1 = document.getElementById('inpDns1').value.trim();
+      var d2 = document.getElementById('inpDns2').value.trim();
+      if (!isValidIpv4(d1) || !isValidIpv4(d2)) { toast(t('dns_invalid')); return; }
+      var preset = detectDnsPreset(d1, d2);
+      showConfirm({
+        title: t('dns_modal_title'),
+        msg: t('confirm_dns_save', { dns: preset.name }),
+        tone: preset.key === 'adguard' ? 'green' : 'brand',
+        okText: t('save')
+      }, function () {
+        var btn = document.getElementById('btnDnsSave');
+        btn.disabled = true; btn.textContent = '...';
+        var payload = cloneRawPayload(state.dnsRaw);
+        payload.cmd = 3;
+        payload.method = 'POST';
+        payload.main_dns = d1;
+        payload.vice_dns = d2;
+        apiCall(payload, function (res) {
+          btn.disabled = false; btn.textContent = t('dns_save');
+          var ok = !!(res && (String(res.message) === '0' || res.success === true));
+          if (ok) {
+            state.dnsRaw.main_dns = d1;
+            state.dnsRaw.vice_dns = d2;
+            renderDnsRowUI();
+            document.getElementById('dnsModal').classList.add('hidden');
+            toast('DNS: ' + preset.short + ' ✓');
+            haptic(true);
+          } else {
+            toast(t('save_fail'));
+          }
+        }, function () {
+          btn.disabled = false; btn.textContent = t('dns_save'); toast(t('save_fail'));
+        });
+      });
+    }
     function setFlightMode(turnOn, cb) {
       apiCall({ cmd: 226, method: 'POST', flightMode: turnOn ? '1' : '0' }, function (res) {
         var ok = !!(res && (String(res.message) === '0' || res.success === true));
@@ -5022,10 +6050,10 @@
         document.getElementById('tab' + tn).classList.toggle('hidden', tn !== name);
         document.getElementById('nav' + tn).classList.toggle('active', tn === name);
       }
-      if (name === 'Devices') { loadParentControl(); loadDevicesFull(); loadMacFilter(); loadSpeedRules(); }
+      if (name === 'Devices') { loadParentControl(); loadDevicesFull(); loadMacFilter(); loadSpeedRules(); renderGamingBar(); renderFairSplitBar(); }
       if (name === 'Wifi') { loadWifi24(); loadWifi5(); }
       if (name === 'Sms') loadSms(1, false);
-      if (name === 'Settings') { loadNetConfig(); var qi = document.getElementById('inpQuotaGb'); if (qi) qi.value = state.quotaGb; }
+      if (name === 'Settings') { loadNetConfig(); loadIpProtoConfig(); loadDnsConfig(); var qi = document.getElementById('inpQuotaGb'); if (qi) qi.value = state.quotaGb; }
     }
     function switchDevSub(sub) {
       state.devSubTab = sub;
@@ -5969,6 +6997,33 @@
         document.querySelectorAll('#gamingCapChips .chip').forEach(function (x) { x.classList.toggle('active', x === c); });
       });
 
+      // Fair Split Mode
+      document.getElementById('btnFairSplitOpen').addEventListener('click', openFairSplitModal);
+      document.getElementById('btnFsClose').addEventListener('click', function () { document.getElementById('fairSplitModal').classList.add('hidden'); });
+      document.getElementById('rngFsTotal').addEventListener('input', function () {
+        state.fsDraftTotal = parseInt(this.value, 10) || 30;
+        updateFairSplitPreview();
+      });
+      document.getElementById('fsPresetChips').addEventListener('click', function (e) {
+        var c = e.target && e.target.closest && e.target.closest('.adv-chip'); if (!c) return;
+        var v = parseInt(c.getAttribute('data-mbps'), 10) || 30;
+        state.fsDraftTotal = v;
+        document.getElementById('rngFsTotal').value = String(v);
+        updateFairSplitPreview();
+      });
+      document.getElementById('btnFsUseLastTest').addEventListener('click', function () {
+        var lastDl = getLastSpeedTestMbps();
+        if (lastDl > 0) {
+          var v = Math.max(5, Math.min(100, Math.round(lastDl)));
+          state.fsDraftTotal = v;
+          document.getElementById('rngFsTotal').value = String(v);
+          updateFairSplitPreview();
+        }
+      });
+      document.getElementById('chkFsHeadroom').addEventListener('change', updateFairSplitPreview);
+      document.getElementById('btnFsApply').addEventListener('click', applyFairSplit);
+      document.getElementById('btnFsRestore').addEventListener('click', restoreFairSplit);
+
       // MAC Filter
       document.getElementById('btnMacRefresh').addEventListener('click', loadMacFilter);
       document.getElementById('btnMacViewConn').addEventListener('click', function () { switchDevSub('Active'); });
@@ -6070,6 +7125,34 @@
       ['w5Ssid', 'w5Open', 'w5Broad'].forEach(function (id) {
         document.getElementById(id).addEventListener(id === 'w5Ssid' ? 'input' : 'change', function () { updateWifiBanner(true); });
       });
+      // Wi-Fi Advanced (cmd: 230 / 231 + wifiSames)
+      document.getElementById('btnW24AdvToggle').addEventListener('click', function () {
+        var b = document.getElementById('w24AdvBody'), open = b.classList.contains('hidden');
+        b.classList.toggle('hidden', !open); this.classList.toggle('open', open);
+        if (open && !state.wifi24AdvRaw) loadWifiAdv(false);
+      });
+      document.getElementById('btnW5AdvToggle').addEventListener('click', function () {
+        var b = document.getElementById('w5AdvBody'), open = b.classList.contains('hidden');
+        b.classList.toggle('hidden', !open); this.classList.toggle('open', open);
+        if (open && !state.wifi5AdvRaw) loadWifiAdv(true);
+      });
+      document.getElementById('w24BwChips').addEventListener('click', function (e) {
+        var c = e.target && e.target.closest && e.target.closest('.adv-chip'); if (!c) return;
+        state.w24Bw = c.getAttribute('data-bw') || '0';
+        document.querySelectorAll('#w24BwChips .adv-chip').forEach(function (x) { x.classList.toggle('active', x === c); });
+      });
+      document.getElementById('w5BwChips').addEventListener('click', function (e) {
+        var c = e.target && e.target.closest && e.target.closest('.adv-chip'); if (!c) return;
+        state.w5Bw = c.getAttribute('data-bw') || '3';
+        document.querySelectorAll('#w5BwChips .adv-chip').forEach(function (x) { x.classList.toggle('active', x === c); });
+      });
+      document.getElementById('rngW24TxPower').addEventListener('input', function () { document.getElementById('vW24TxPower').textContent = this.value + '%'; });
+      document.getElementById('rngW24MaxNum').addEventListener('input', function () { document.getElementById('vW24MaxNum').textContent = this.value; });
+      document.getElementById('rngW5TxPower').addEventListener('input', function () { document.getElementById('vW5TxPower').textContent = this.value + '%'; });
+      document.getElementById('rngW5MaxNum').addEventListener('input', function () { document.getElementById('vW5MaxNum').textContent = this.value; });
+      document.getElementById('btnSaveW24Adv').addEventListener('click', function () { saveWifiAdv(false); });
+      document.getElementById('btnSaveW5Adv').addEventListener('click', function () { saveWifiAdv(true); });
+      document.getElementById('chkWifiSames').addEventListener('change', function () { toggleWifiSames(this.checked); });
 
       // SMS
       document.getElementById('btnSmsRefresh').addEventListener('click', function () { loadSms(1, false); });
@@ -6091,12 +7174,28 @@
       document.getElementById('btnOpenPing').addEventListener('click', function () { openDiagModal('Ping'); });
       document.getElementById('btnOpenFinderSet').addEventListener('click', function () { document.getElementById('finderModal').classList.remove('hidden'); renderFinderModal(); });
       document.getElementById('btnOpenTowerSet').addEventListener('click', function () { openTowerModal(true); });
-      document.getElementById('btnNetCfgRefresh').addEventListener('click', loadNetConfig);
+      document.getElementById('btnNetCfgRefresh').addEventListener('click', function () { loadNetConfig(); loadIpProtoConfig(); loadDnsConfig(); });
       document.getElementById('chkFlight').addEventListener('change', function () {
         var next = this.checked; state.flightBusy = true; renderNetConfigUI();
         setFlightMode(next, function (ok) { state.flightBusy = false; renderNetConfigUI(); toast(ok ? 'Flight Mode ✓' : 'Failed'); if (ok) setTimeout(refreshSlow, 2000); });
       });
       document.getElementById('chkDial').addEventListener('change', function () { setDialMode(this.checked); });
+      document.getElementById('ipProtoSeg').addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest && e.target.closest('button[data-proto]');
+        if (!btn) return;
+        saveIpProtoConfig(btn.getAttribute('data-proto') || 'IPV4V6');
+      });
+      document.getElementById('btnOpenDnsModal').addEventListener('click', openDnsModal);
+      document.getElementById('btnDnsClose').addEventListener('click', function () { document.getElementById('dnsModal').classList.add('hidden'); });
+      document.getElementById('dnsPresetGrid').addEventListener('click', function (e) {
+        var card = e.target && e.target.closest && e.target.closest('.dns-card'); if (!card) return;
+        document.getElementById('inpDns1').value = card.getAttribute('data-d1') || '';
+        document.getElementById('inpDns2').value = card.getAttribute('data-d2') || '';
+        syncDnsPresetHighlight();
+      });
+      document.getElementById('inpDns1').addEventListener('input', syncDnsPresetHighlight);
+      document.getElementById('inpDns2').addEventListener('input', syncDnsPresetHighlight);
+      document.getElementById('btnDnsSave').addEventListener('click', saveDnsConfig);
       document.getElementById('btnSaveQuota').addEventListener('click', function () {
         var v = parseFloat(document.getElementById('inpQuotaGb').value);
         if (isNaN(v) || v < 0) { toast('Invalid GB'); return; }
