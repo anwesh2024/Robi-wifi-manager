@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v4.8</title>
+  <title>RobiWiFi Manager v5.0</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -124,7 +124,7 @@
       to { opacity: 1; transform: translate(-50%, 0) scale(1); }
     }
 
-    .tab-pane { animation: fadeSlideUp 0.22s ease-out; }
+    .tab-pane { opacity: 1; }
     .tnum { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
     .empty { text-align: center; padding: 18px 10px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
@@ -137,8 +137,8 @@
     }
     .topbar {
       background: var(--surface-glass);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 17px;
       padding: 8px 12px;
@@ -1298,15 +1298,95 @@
     }
     .lang-seg button.active { background: var(--primary); color: #fff; }
 
-    /* ROUTER FEATURE SCANNER */
-    .probe-feats { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 10px; }
-    .probe-chip {
-      font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
-      background: #DCFCE7; color: #047857; border: 1px solid #86EFAC;
-      display: inline-flex; align-items: center; gap: 4px;
+    /* v5.0: URL BLOCK INPUT ROW (fixes wrapped Block button) */
+    .url-input-row {
+      display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px;
     }
-    html[data-theme="dark"] .probe-chip { background: #0C3227; color: #6EE7B7; border-color: #059669; }
-    .probe-status { font-size: 11.5px; font-weight: 700; color: var(--text-soft); margin: 4px 0 6px; }
+    .url-input-row input { flex: 1; min-width: 0; margin: 0; }
+    .url-input-row .btn { width: auto; flex-shrink: 0; padding: 0 18px; min-height: 44px; }
+
+    /* v5.0: ADMIN PASSWORD STRENGTH & MATCH METER */
+    .pwd-strength-wrap { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; }
+    .pwd-strength-bars { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .pwd-strength-bars i {
+      display: block; height: 5px; border-radius: 99px; background: var(--subtle2);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .pwd-strength-bars.lvl1 i:nth-child(1) { background: #EF4444; transform: scaleY(1.15); }
+    .pwd-strength-bars.lvl2 i:nth-child(-n+2) { background: #F59E0B; transform: scaleY(1.15); }
+    .pwd-strength-bars.lvl3 i:nth-child(-n+3) { background: #0EA5E9; transform: scaleY(1.15); }
+    .pwd-strength-bars.lvl4 i { background: #10B981; transform: scaleY(1.2); }
+    .pwd-str-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); min-width: 56px; text-align: right; }
+    .adm-match-hint {
+      font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 10px; margin-top: -4px;
+      display: inline-flex; align-items: center; gap: 4px; animation: fadeSlideUp 0.18s ease-out;
+    }
+    .adm-match-hint.ok { background: #DCFCE7; color: #047857; }
+    .adm-match-hint.no { background: #FFE4E6; color: #BE123C; }
+    html[data-theme="dark"] .adm-match-hint.ok { background: #0C3227; color: #6EE7B7; }
+    html[data-theme="dark"] .adm-match-hint.no { background: #3B1522; color: #FDA4AF; }
+
+    /* v5.0: INTERACTIVE SPEED GRAPH TOOLTIP & LIVE BEACON */
+    .hero-graph { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .spd-tip {
+      position: absolute; top: 22px; z-index: 6; pointer-events: none;
+      transform: translateX(-50%);
+      padding: 4px 8px; border-radius: 9px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff; font-size: 9.5px; font-weight: 800; line-height: 1.25;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
+      transition: left 0.06s linear, opacity 0.14s ease;
+    }
+    .spd-tip.dark-tip { top: 26px; background: rgba(15, 23, 42, 0.92); border-color: rgba(56, 189, 248, 0.35); }
+    .spd-tip .t-dl { color: #5EEAD4; }
+    .spd-tip .t-ul { color: #FDA4AF; }
+    @keyframes dotRipple {
+      0%   { transform: scale(1); opacity: 0.85; }
+      75%  { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .live-dot-ring {
+      transform-box: fill-box; transform-origin: center;
+      animation: dotRipple 1.8s ease-out infinite; pointer-events: none;
+    }
+    @keyframes arrowFlowDown {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(2.2px); }
+    }
+    @keyframes arrowFlowUp {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-2.2px); }
+    }
+    .speed-tile.dl.is-active .speed-arrow svg { animation: arrowFlowDown 1.1s ease-in-out infinite; }
+    .speed-tile.ul.is-active .speed-arrow svg { animation: arrowFlowUp 1.1s ease-in-out infinite; }
+    .speed-tile .val { transition: color 0.18s ease; }
+
+    /* v5.0: STAGGERED TAB ENTRANCE & GPU SMOOTHNESS */
+    .tab-pane { will-change: transform, opacity; contain: layout style; }
+    .tab-pane:not(.hidden) > .hero-card,
+    .tab-pane:not(.hidden) > .qa-grid,
+    .tab-pane:not(.hidden) > .card,
+    .tab-pane:not(.hidden) > .seg {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .tab-pane:not(.hidden) > :nth-child(2) { animation-delay: 0.03s; }
+    .tab-pane:not(.hidden) > :nth-child(3) { animation-delay: 0.06s; }
+    .tab-pane:not(.hidden) > :nth-child(4) { animation-delay: 0.09s; }
+    .tab-pane:not(.hidden) > :nth-child(5) { animation-delay: 0.11s; }
+    button, .qa-tile, .band-strip, .graph-box, .hero-graph, .net-row-btn, .sw-row {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card, .qa-tile, .btn { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease, background 0.18s ease; }
+    .qa-tile:active { transform: scale(0.95); }
+    .net-row-btn:active { transform: scale(0.985); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .topbar, .nav, .modal-bg, .modal-card { transform: translateZ(0); }
+    .nav button { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, background 0.2s ease; }
+    .nav button:active { transform: scale(0.92); }
+    .nav button.active svg { transform: translateY(-1px) scale(1.06); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 
     /* v4.3: MICRO WI-FI SIGNAL BARS ON USER CARDS */
     .wifi-sig {
@@ -1706,39 +1786,50 @@
             </div>
           </div>
 
-          <!-- COMPACT LIVE SPEED SPARKLINE (54px) -->
+          <!-- INTERACTIVE LIVE SPEED SPARKLINE -->
           <div id="heroGraphTap" class="hero-graph">
             <div class="hero-graph-top">
               <div class="hero-graph-legend">
-                <span class="lg-item" style="color:rgba(255,255,255,0.9);"><i class="lg-dot" style="background:#5EEAD4;"></i><span data-i18n="dl_short">DL</span></span>
-                <span class="lg-item" style="color:rgba(255,255,255,0.9);"><i class="lg-dot" style="background:#FDA4AF;"></i><span data-i18n="ul_short">UL</span></span>
+                <span class="lg-item" style="color:rgba(255,255,255,0.94);"><i class="lg-dot" style="background:#5EEAD4;"></i><span data-i18n="dl_short">DL</span></span>
+                <span class="lg-item" style="color:rgba(255,255,255,0.94);"><i class="lg-dot" style="background:#FDA4AF;"></i><span data-i18n="ul_short">UL</span></span>
               </div>
               <span class="hero-graph-meta"><span id="spdPeakLbl">সর্বোচ্চ: 0 KB/s</span> <span class="expand-hint">⤢</span></span>
             </div>
-            <svg id="svgSpeed" class="chart-svg" viewBox="0 0 320 60" preserveAspectRatio="none">
+            <div id="spdTooltip" class="spd-tip hidden"></div>
+            <svg id="svgSpeed" class="chart-svg" viewBox="0 0 320 64" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="gradDl" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.50" />
-                  <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0.02" />
+                  <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.52" />
+                  <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0.01" />
                 </linearGradient>
                 <linearGradient id="gradUl" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#FDA4AF" stop-opacity="0.42" />
-                  <stop offset="100%" stop-color="#FDA4AF" stop-opacity="0.02" />
+                  <stop offset="0%" stop-color="#FDA4AF" stop-opacity="0.44" />
+                  <stop offset="100%" stop-color="#FDA4AF" stop-opacity="0.01" />
                 </linearGradient>
-                <filter id="glowLine" x="-10%" y="-30%" width="120%" height="160%">
-                  <feGaussianBlur stdDeviation="1.4" result="blur" />
-                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
+                <linearGradient id="gradDlStroke" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#5EEAD4" />
+                </linearGradient>
               </defs>
-              <line x1="0" y1="15" x2="320" y2="15" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="3,3" />
-              <line x1="0" y1="36" x2="320" y2="36" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="3,3" />
-              <line x1="0" y1="55" x2="320" y2="55" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+              <line x1="0" y1="14" x2="320" y2="14" stroke="rgba(255,255,255,0.13)" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="0" y1="36" x2="320" y2="36" stroke="rgba(255,255,255,0.13)" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="0" y1="58" x2="320" y2="58" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+              <text id="spdScaleTop" x="4" y="11" fill="rgba(255,255,255,0.58)" font-size="8" font-weight="700">50K</text>
+              <text id="spdScaleMid" x="4" y="33" fill="rgba(255,255,255,0.48)" font-size="8" font-weight="700">25K</text>
               <path id="pUlArea" d="" fill="url(#gradUl)" />
               <path id="pDlArea" d="" fill="url(#gradDl)" />
+              <path id="pUlGlow" d="" fill="none" stroke="rgba(253,164,175,0.30)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="pDlGlow" d="" fill="none" stroke="rgba(94,234,212,0.34)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
               <path id="pUlLine" d="" fill="none" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-              <path id="pDlLine" d="" fill="none" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowLine)" />
+              <path id="pDlLine" d="" fill="none" stroke="url(#gradDlStroke)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle id="dotDlPeak" cx="-10" cy="-10" r="2.6" fill="#FDE68A" stroke="#fff" stroke-width="1" />
+              <circle id="dotDlRing" class="live-dot-ring" cx="-10" cy="-10" r="4" fill="none" stroke="#5EEAD4" stroke-width="1.6" />
               <circle id="dotUl" cx="-10" cy="-10" r="2.8" fill="#FDA4AF" stroke="#fff" stroke-width="1.2" />
-              <circle id="dotDl" cx="-10" cy="-10" r="3.4" fill="#5EEAD4" stroke="#fff" stroke-width="1.4" />
+              <circle id="dotDl" cx="-10" cy="-10" r="3.6" fill="#5EEAD4" stroke="#fff" stroke-width="1.4" />
+              <line id="spdHoverLine" x1="-10" y1="6" x2="-10" y2="58" stroke="rgba(255,255,255,0.68)" stroke-width="1.2" stroke-dasharray="2,2" class="hidden" />
+              <circle id="spdHoverUl" cx="-10" cy="-10" r="3.5" fill="#F43F5E" stroke="#fff" stroke-width="1.4" class="hidden" />
+              <circle id="spdHoverDl" cx="-10" cy="-10" r="4.2" fill="#2DD4BF" stroke="#fff" stroke-width="1.6" class="hidden" />
             </svg>
           </div>
 
@@ -1865,10 +1956,6 @@
                 <stop offset="75%" stop-color="#F59E0B" stop-opacity="0.16" />
                 <stop offset="100%" stop-color="#F43F5E" stop-opacity="0.06" />
               </linearGradient>
-              <filter id="glowSinr" x="-10%" y="-30%" width="120%" height="160%">
-                <feGaussianBlur stdDeviation="1.8" result="blur" />
-                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
             </defs>
             <rect x="0" y="4" width="320" height="24" rx="2" fill="var(--sinr-z-good)" />
             <rect x="0" y="28" width="320" height="16" fill="var(--sinr-z-mid)" />
@@ -1878,7 +1965,8 @@
             <text x="4" y="42" font-size="7.5" font-weight="700" fill="#F59E0B" opacity="0.9">0 dB</text>
             <text x="4" y="65" font-size="7.5" font-weight="700" fill="#F43F5E" opacity="0.85">-15</text>
             <path id="pSinrArea" d="" fill="url(#gradSinrFillRich)" />
-            <path id="pSinrLine" d="" fill="none" stroke="url(#gradSinrRainbow)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowSinr)" />
+            <path id="pSinrGlow" d="" fill="none" stroke="url(#gradSinrRainbow)" stroke-opacity="0.28" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path id="pSinrLine" d="" fill="none" stroke="url(#gradSinrRainbow)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
             <circle id="dotSinrHalo" cx="-10" cy="-10" r="6.5" fill="#10B981" opacity="0.28" />
             <circle id="dotSinr" cx="-10" cy="-10" r="3.6" fill="#10B981" stroke="#fff" stroke-width="1.6" />
           </svg>
@@ -2218,14 +2306,11 @@
             </div>
             <label class="field-lbl" data-i18n="url_dev_lbl">কোন ডিভাইসের জন্য?</label>
             <select id="selUrlMac" class="adv-select"></select>
-            <div class="ussd-dial-row">
+            <div class="url-input-row">
               <input id="inpUrlDomain" type="text" placeholder="e.g. youtube.com" autocomplete="off" />
-              <button id="btnUrlAdd" class="btn danger" style="width:auto;padding:0 16px;flex-shrink:0;" type="button" data-i18n="block">ব্লক</button>
+              <button id="btnUrlAdd" class="btn danger" style="width:auto;padding:0 18px;flex-shrink:0;" type="button" data-i18n="block">ব্লক</button>
             </div>
             <div id="urlRuleList"><div class="empty" data-i18n="url_empty">কোনো URL ব্লক রুল নেই।</div></div>
-            <div class="msg warn" style="margin-top:9px;font-size:11px;" data-i18n="url_bypass_note">
-              সতর্কতা: রাউটারের সাধারণ URL ব্লক HTTPS/QUIC ও IPv6 অ্যাপে (Facebook/YouTube অ্যাপ) সবসময় কাজ করে না। ভালো ফলাফলের জন্য টুলস থেকে IPv4 মোড ব্যবহার করুন।
-            </div>
           </div>
         </div>
 
@@ -2723,11 +2808,7 @@
             <button id="btnSaveQuota" class="btn soft-blue sm" type="button" data-i18n="save_short">সেভ</button>
           </div>
         </div>
-        <button id="btnOpenProbe" class="btn soft-purp btn-ico" style="margin-top:10px;" type="button">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-          <span data-i18n="probe_btn">রাউটার ফিচার স্ক্যানার</span>
-        </button>
-        <div class="grid2" style="margin-top:8px;">
+        <div class="grid2" style="margin-top:10px;">
           <button id="btnOpenBackup" class="btn soft btn-ico" type="button">
             <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
             <span data-i18n="backup_btn">ব্যাকআপ / রিস্টোর</span>
@@ -2748,7 +2829,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v4.8</span>
+          <span class="badge b24g">v5.0</span>
         </div>
 
         <div class="sw-row">
@@ -2764,7 +2845,7 @@
           <label class="switch"><input id="chkDark" type="checkbox" /><span class="slider"></span></label>
         </div>
 
-        <div class="sw-row" style="margin-bottom:12px;">
+        <div class="sw-row" style="margin-bottom:4px;">
           <div class="row-left">
             <span class="rule-ico blue">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a15 15 0 0 1 0 18"></path></svg>
@@ -2780,7 +2861,23 @@
           </div>
         </div>
 
-        <button id="btnOpenAutoReboot" class="net-row-btn" type="button" style="padding:4px 0 12px;">
+        <button id="btnOpenAdminPwd" class="net-row-btn" type="button" style="padding:10px 0;border-bottom:1px solid var(--border-soft);">
+          <div class="row-left">
+            <span class="rule-ico rose">
+              <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </span>
+            <div style="min-width:0;">
+              <div class="sw-title" data-i18n="adm_pwd_title">অ্যাডমিন পাসওয়ার্ড</div>
+              <div class="sw-sub" data-i18n="adm_pwd_sub">রাউটার লগইন পাসওয়ার্ড বদলান</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span class="pill soft-bad" data-i18n="adm_pwd_btn">বদলান</span>
+            <svg class="net-row-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </button>
+
+        <button id="btnOpenAutoReboot" class="net-row-btn" type="button" style="padding:10px 0 12px;">
           <div class="row-left">
             <span class="rule-ico amber">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
@@ -3132,7 +3229,7 @@
         <span style="font-size:15.5px;font-weight:800;" data-i18n="live_graphs">লাইভ গ্রাফ ডিটেইলস</span>
         <button id="btnGraphClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
       </div>
-      <div class="graph-box no-click" style="margin-top:0;margin-bottom:11px;">
+      <div id="bigSpeedWrap" class="graph-box no-click" style="position:relative;margin-top:0;margin-bottom:11px;touch-action:pan-y;">
         <div class="graph-top">
           <div class="graph-legend">
             <span class="lg-item"><i class="lg-dot" style="background:#0EA5E9;"></i><span data-i18n="download">ডাউনলোড</span></span>
@@ -3140,24 +3237,33 @@
           </div>
           <span id="gmSpdMeta" class="graph-meta">-</span>
         </div>
+        <div id="spdBigTooltip" class="spd-tip dark-tip hidden"></div>
         <svg id="svgSpeedBig" class="chart-svg modal-svg" viewBox="0 0 320 120" preserveAspectRatio="none">
           <defs>
             <linearGradient id="gradDlBig" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.38" />
+              <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.40" />
               <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.02" />
             </linearGradient>
             <linearGradient id="gradUlBig" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.30" />
+              <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.32" />
               <stop offset="100%" stop-color="#F43F5E" stop-opacity="0.02" />
             </linearGradient>
           </defs>
           <line x1="0" y1="24" x2="320" y2="24" stroke="var(--chart-grid)" stroke-dasharray="3,3" />
           <line x1="0" y1="68" x2="320" y2="68" stroke="var(--chart-grid)" stroke-dasharray="3,3" />
           <line x1="0" y1="112" x2="320" y2="112" stroke="var(--chart-grid)" />
+          <text id="spdBigScaleTop" x="4" y="20" fill="var(--muted)" font-size="8.5" font-weight="700" paint-order="stroke" stroke="var(--surface)" stroke-width="3">50K</text>
+          <text id="spdBigScaleMid" x="4" y="64" fill="var(--muted)" font-size="8.5" font-weight="700" paint-order="stroke" stroke="var(--surface)" stroke-width="3">25K</text>
           <path id="pUlAreaBig" d="" fill="url(#gradUlBig)" />
           <path id="pDlAreaBig" d="" fill="url(#gradDlBig)" />
+          <path id="pUlGlowBig" d="" fill="none" stroke="rgba(244,63,94,0.22)" stroke-width="5.5" stroke-linecap="round" />
+          <path id="pDlGlowBig" d="" fill="none" stroke="rgba(14,165,233,0.26)" stroke-width="6.5" stroke-linecap="round" />
           <path id="pUlLineBig" d="" fill="none" stroke="#F43F5E" stroke-width="2.3" stroke-linecap="round" />
-          <path id="pDlLineBig" d="" fill="none" stroke="#0EA5E9" stroke-width="2.7" stroke-linecap="round" />
+          <path id="pDlLineBig" d="" fill="none" stroke="#0EA5E9" stroke-width="2.8" stroke-linecap="round" />
+          <circle id="dotDlPeakBig" cx="-10" cy="-10" r="3" fill="#F59E0B" stroke="#fff" stroke-width="1.2" />
+          <line id="spdBigHoverLine" x1="-10" y1="8" x2="-10" y2="112" stroke="var(--primary)" stroke-width="1.3" stroke-dasharray="3,3" class="hidden" />
+          <circle id="spdBigHoverUl" cx="-10" cy="-10" r="4" fill="#F43F5E" stroke="#fff" stroke-width="1.6" class="hidden" />
+          <circle id="spdBigHoverDl" cx="-10" cy="-10" r="4.8" fill="#0EA5E9" stroke="#fff" stroke-width="1.8" class="hidden" />
         </svg>
       </div>
 
@@ -3220,45 +3326,44 @@
     </div>
   </div>
 
-  <!-- MODAL 11B: ROUTER FEATURE SCANNER (READ-ONLY) -->
-  <div id="probeModal" class="modal-bg hidden">
+  <!-- MODAL 11B: ADMIN PASSWORD CHANGE (cmd: 102) -->
+  <div id="adminPwdModal" class="modal-bg hidden">
     <div class="modal-card">
       <div class="sheet-handle"></div>
       <div class="card-head">
-        <span style="font-size:15.5px;font-weight:800;" data-i18n="probe_title">রাউটার ফিচার স্ক্যানার</span>
-        <button id="btnProbeClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
+        <span style="font-size:15.5px;font-weight:800;" data-i18n="adm_pwd_title">অ্যাডমিন পাসওয়ার্ড</span>
+        <button id="btnAdmPwdClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
       </div>
-      <div class="msg ok" style="margin-bottom:9px;" data-i18n="probe_safe_note">
-        শুধু Read-Only (GET) স্ক্যান — রাউটারের কোনো সেটিংস বদলাবে না এবং পাসওয়ার্ড, IMEI, MAC ও ফোন নম্বর স্বয়ংক্রিয়ভাবে লুকানো থাকবে।
+      <div class="msg ok" style="margin-bottom:10px;font-size:11.5px;" data-i18n="adm_pwd_note">
+        পরিবর্তনের পর পরবর্তী লগইনে নতুন পাসওয়ার্ড ব্যবহার করতে হবে।
       </div>
-      <div class="grid3" style="margin-bottom:8px;">
-        <div class="tile compact tint-info"><div class="lbl" data-i18n="probe_files">JS ফাইল</div><div id="vProbeFiles" class="val c-info">0</div></div>
-        <div class="tile compact tint-purp"><div class="lbl" data-i18n="probe_cmds">UI Cmds</div><div id="vProbeCmds" class="val c-purp">0</div></div>
-        <div class="tile compact tint-good"><div class="lbl" data-i18n="probe_apis">GET APIs</div><div id="vProbeApis" class="val c-good">0</div></div>
+
+      <label class="field-lbl" data-i18n="adm_pwd_old">আগের পাসওয়ার্ড</label>
+      <div class="pwd-wrap">
+        <input id="inpOldAdminPwd" type="password" placeholder="••••••" autocomplete="current-password" />
+        <button id="eyeAdmOld" class="pwd-eye" type="button" aria-label="Show/Hide"></button>
       </div>
-      <div id="probeStatus" class="probe-status" data-i18n="probe_ready">স্ক্যান শুরু করতে নিচে ট্যাপ করুন।</div>
-      <div class="st-prog" style="margin-bottom:10px;"><div id="probeProgFill" class="st-prog-fill"></div></div>
-      <div id="probeFeatChips" class="probe-feats"></div>
-      <button id="btnProbeStart" class="btn purple" style="margin-bottom:7px;" type="button" data-i18n="probe_start">সব ফিচার স্ক্যান করুন</button>
-      <div class="grid2" style="margin-bottom:9px;">
-        <button id="btnProbeDownload" class="btn green btn-ico" type="button" disabled>
-          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          <span data-i18n="probe_download">JSON ডাউনলোড</span>
-        </button>
-        <button id="btnProbeCopy" class="btn soft-blue btn-ico" type="button" disabled>
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          <span data-i18n="probe_copy_short">কপি</span>
-        </button>
+
+      <label class="field-lbl" data-i18n="adm_pwd_new">নতুন পাসওয়ার্ড</label>
+      <div class="pwd-wrap">
+        <input id="inpNewAdminPwd" type="password" placeholder="৪–৩২ অক্ষর" autocomplete="new-password" />
+        <button id="eyeAdmNew" class="pwd-eye" type="button" aria-label="Show/Hide"></button>
       </div>
-      <div class="collapse-wrap" id="probeJsonWrap" style="margin-top:0;">
-        <button id="btnProbeJsonToggle" class="collapse-toggle" type="button">
-          <span data-i18n="probe_view_json">নিরাপদ JSON রিপোর্ট দেখুন</span>
-          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </button>
-        <div id="probeJsonBody" class="collapse-body hidden">
-          <textarea id="txtProbeJson" readonly style="margin-top:8px;min-height:130px;" placeholder="{}"></textarea>
+      <div class="pwd-strength-wrap">
+        <div class="pwd-strength-bars" id="admStrBars">
+          <i></i><i></i><i></i><i></i>
         </div>
+        <span id="admStrLbl" class="pwd-str-lbl">—</span>
       </div>
+
+      <label class="field-lbl" data-i18n="adm_pwd_cfm">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+      <div class="pwd-wrap">
+        <input id="inpCfmAdminPwd" type="password" placeholder="আবার লিখুন" autocomplete="new-password" />
+        <button id="eyeAdmCfm" class="pwd-eye" type="button" aria-label="Show/Hide"></button>
+      </div>
+      <div id="admMatchPill" class="adm-match-hint hidden"></div>
+
+      <button id="btnAdmPwdSave" class="btn brand" style="margin-top:10px;" type="button" data-i18n="adm_pwd_save">পাসওয়ার্ড আপডেট করুন</button>
     </div>
   </div>
 
@@ -3585,18 +3690,6 @@
         data_backup: 'ডেটা বাজেট ও ব্যাকআপ',
         daily_budget_lbl: 'দৈনিক ডেটা বাজেট (GB)',
         daily_budget_sub: '৮০% পার হলে সতর্কবার্তা দেখাবে',
-        probe_btn: 'রাউটার ফিচার স্ক্যানার',
-        probe_title: 'রাউটার ফিচার স্ক্যানার',
-        probe_safe_note: 'শুধু Read-Only (GET) স্ক্যান — রাউটারের কোনো সেটিংস বদলাবে না এবং পাসওয়ার্ড, IMEI, MAC ও ফোন নম্বর স্বয়ংক্রিয়ভাবে লুকানো থাকবে।',
-        probe_files: 'JS ফাইল',
-        probe_cmds: 'UI Cmds',
-        probe_apis: 'GET APIs',
-        probe_ready: 'স্ক্যান শুরু করতে নিচে ট্যাপ করুন।',
-        probe_start: 'সব ফিচার স্ক্যান করুন',
-        probe_copy: 'রিপোর্ট কপি করুন',
-        probe_copy_short: 'কপি',
-        probe_download: 'JSON ডাউনলোড',
-        probe_view_json: 'নিরাপদ JSON রিপোর্ট দেখুন',
         backup_btn: 'ব্যাকআপ / রিস্টোর',
         reset_today: 'আজকের রিসেট',
         app_router: 'অ্যাপ ও রাউটার',
@@ -3766,8 +3859,28 @@
         url_quick_lbl: 'কুইক ব্লক (ট্যাপ করুন)',
         url_dev_lbl: 'কোন ডিভাইসের জন্য?',
         url_empty: 'কোনো URL ব্লক রুল নেই।',
-        url_bypass_note: 'সতর্কতা: রাউটারের সাধারণ URL ব্লক HTTPS/QUIC ও IPv6 অ্যাপে (Facebook/YouTube অ্যাপ) সবসময় কাজ করে না। ভালো ফলাফলের জন্য টুলস থেকে IPv4 মোড ব্যবহার করুন।',
         url_invalid: 'সঠিক ডোমেইন লিখুন (যেমন youtube.com)',
+        adm_pwd_title: 'অ্যাডমিন পাসওয়ার্ড',
+        adm_pwd_sub: 'রাউটার লগইন পাসওয়ার্ড বদলান',
+        adm_pwd_btn: 'বদলান',
+        adm_pwd_note: 'পরিবর্তনের পর পরবর্তী লগইনে নতুন পাসওয়ার্ড ব্যবহার করতে হবে।',
+        adm_pwd_old: 'আগের পাসওয়ার্ড',
+        adm_pwd_new: 'নতুন পাসওয়ার্ড',
+        adm_pwd_cfm: 'নতুন পাসওয়ার্ড নিশ্চিত করুন',
+        adm_pwd_save: 'পাসওয়ার্ড আপডেট করুন',
+        adm_pwd_need_old: 'আগের পাসওয়ার্ড লিখুন',
+        adm_pwd_short: 'নতুন পাসওয়ার্ড ৪–৩২ অক্ষরের হতে হবে',
+        adm_pwd_mismatch: 'নতুন পাসওয়ার্ড দুটি মিলছে না',
+        adm_pwd_same: 'নতুন পাসওয়ার্ড আগেরটির থেকে আলাদা দিন',
+        adm_pwd_confirm: 'রাউটার অ্যাডমিন প্যানেলের পাসওয়ার্ড এখনই বদলাবেন?',
+        adm_pwd_ok: 'অ্যাডমিন পাসওয়ার্ড আপডেট হয়েছে ✓',
+        adm_pwd_fail: 'পাসওয়ার্ড পরিবর্তন করা যায়নি',
+        adm_str_weak: 'দুর্বল',
+        adm_str_fair: 'মোটামুটি',
+        adm_str_good: 'ভালো',
+        adm_str_strong: 'শক্তিশালী',
+        adm_match_ok: 'পাসওয়ার্ড মিলেছে ✓',
+        adm_match_no: 'মিলছে না',
         pt_title: 'সময়ভিত্তিক নেট বন্ধ',
         pt_sleep_1: 'রাত ১২–৬',
         pt_sleep_2: 'রাত ১১–৭',
@@ -3921,18 +4034,6 @@
         data_backup: 'Data Budget & Backup',
         daily_budget_lbl: 'Daily Data Budget (GB)',
         daily_budget_sub: 'Warns when usage hits 80%',
-        probe_btn: 'Router Feature Scanner',
-        probe_title: 'Router Feature Scanner',
-        probe_safe_note: 'Strictly Read-Only (GET) scan — changes zero settings and automatically redacts passwords, IMEI, MAC, and phone numbers.',
-        probe_files: 'JS Files',
-        probe_cmds: 'UI Cmds',
-        probe_apis: 'GET APIs',
-        probe_ready: 'Tap below to start a full read-only scan.',
-        probe_start: 'Scan All Features',
-        probe_copy: 'Copy Report',
-        probe_copy_short: 'Copy',
-        probe_download: 'Download JSON',
-        probe_view_json: 'View Safe JSON Report',
         backup_btn: 'Backup / Restore',
         reset_today: 'Reset Today',
         app_router: 'App & Router',
@@ -4102,8 +4203,28 @@
         url_quick_lbl: 'Quick Block (Tap)',
         url_dev_lbl: 'Target Device',
         url_empty: 'No URL block rules yet.',
-        url_bypass_note: 'Note: Basic router URL filtering is often bypassed by HTTPS/QUIC & IPv6 mobile apps (Facebook/YouTube app). For stronger blocking, switch to IPv4 mode in Tools.',
         url_invalid: 'Enter a valid domain (e.g. youtube.com)',
+        adm_pwd_title: 'Admin Password',
+        adm_pwd_sub: 'Change router login password',
+        adm_pwd_btn: 'Change',
+        adm_pwd_note: 'After changing, use the new password next time you log in to the router panel.',
+        adm_pwd_old: 'Previous Password',
+        adm_pwd_new: 'New Password',
+        adm_pwd_cfm: 'Confirm New Password',
+        adm_pwd_save: 'Update Password',
+        adm_pwd_need_old: 'Enter your current password',
+        adm_pwd_short: 'New password must be 4–32 characters',
+        adm_pwd_mismatch: 'New passwords do not match',
+        adm_pwd_same: 'New password must be different from current password',
+        adm_pwd_confirm: 'Change router admin panel password now?',
+        adm_pwd_ok: 'Admin password updated successfully ✓',
+        adm_pwd_fail: 'Failed to change password',
+        adm_str_weak: 'Weak',
+        adm_str_fair: 'Fair',
+        adm_str_good: 'Good',
+        adm_str_strong: 'Strong',
+        adm_match_ok: 'Passwords match ✓',
+        adm_match_no: 'Does not match',
         pt_title: 'Internet Time Schedule',
         pt_sleep_1: '12–6 AM',
         pt_sleep_2: '11 PM–7 AM',
@@ -4445,12 +4566,18 @@
       return d;
     }
 
+    function fmtScaleCompact(bps) {
+      if (bps >= 1048576) return (bps / 1048576).toFixed(bps >= 10485760 ? 0 : 1) + 'M';
+      if (bps >= 1024) return Math.round(bps / 1024) + 'K';
+      return Math.round(bps) + 'B';
+    }
+    var lastSpdGeom = { mini: null, big: null };
     function renderSpeedGraphTo(ids, yTop, yBot) {
       var dl = state.dlHist, ul = state.ulHist, n = dl.length;
-      if (!n) return 0;
-      var maxVal = 51200, peakVal = 0;
+      if (!n) return { peak: 0, geom: null };
+      var maxVal = 51200, peakVal = 0, peakIdx = 0;
       for (var i = 0; i < n; i++) {
-        if (dl[i] > peakVal) peakVal = dl[i];
+        if (dl[i] >= peakVal) { peakVal = dl[i]; peakIdx = i; }
         if (ul[i] > peakVal) peakVal = ul[i];
       }
       if (peakVal * 1.18 > maxVal) maxVal = peakVal * 1.18;
@@ -4460,30 +4587,126 @@
       var dlPts = [], ulPts = [];
       for (var j = 0; j < n; j++) {
         var x = (n > 1) ? (xOff + j * step) : (xStart + W);
-        dlPts.push({ x: x, y: yBot - Math.min(1, dl[j] / maxVal) * H });
-        ulPts.push({ x: x, y: yBot - Math.min(1, ul[j] / maxVal) * H });
+        dlPts.push({ x: x, y: yBot - Math.min(1, dl[j] / maxVal) * H, v: dl[j] });
+        ulPts.push({ x: x, y: yBot - Math.min(1, ul[j] / maxVal) * H, v: ul[j] });
       }
       var dlLine = buildSmoothPath(dlPts), ulLine = buildSmoothPath(ulPts);
       var fX = dlPts[0].x.toFixed(1), lX = dlPts[n - 1].x.toFixed(1);
       document.getElementById(ids.dlLine).setAttribute('d', dlLine);
       document.getElementById(ids.ulLine).setAttribute('d', ulLine);
+      if (ids.dlGlow) {
+        var dg = document.getElementById(ids.dlGlow), ug = document.getElementById(ids.ulGlow);
+        if (dg) dg.setAttribute('d', dlLine);
+        if (ug) ug.setAttribute('d', ulLine);
+      }
       document.getElementById(ids.dlArea).setAttribute('d', dlLine + ' L' + lX + ',' + yBot + ' L' + fX + ',' + yBot + ' Z');
       document.getElementById(ids.ulArea).setAttribute('d', ulLine + ' L' + lX + ',' + yBot + ' L' + fX + ',' + yBot + ' Z');
       if (ids.dlDot) {
-        document.getElementById(ids.dlDot).setAttribute('cx', dlPts[n - 1].x.toFixed(1));
-        document.getElementById(ids.dlDot).setAttribute('cy', dlPts[n - 1].y.toFixed(1));
+        var lx = dlPts[n - 1].x.toFixed(1), ly = dlPts[n - 1].y.toFixed(1);
+        document.getElementById(ids.dlDot).setAttribute('cx', lx);
+        document.getElementById(ids.dlDot).setAttribute('cy', ly);
         document.getElementById(ids.ulDot).setAttribute('cx', ulPts[n - 1].x.toFixed(1));
         document.getElementById(ids.ulDot).setAttribute('cy', ulPts[n - 1].y.toFixed(1));
+        var ring = ids.dlRing ? document.getElementById(ids.dlRing) : null;
+        if (ring) { ring.setAttribute('cx', lx); ring.setAttribute('cy', ly); }
       }
-      return peakVal;
+      if (ids.peakDot) {
+        var pd = document.getElementById(ids.peakDot);
+        if (pd) {
+          if (peakVal > 2048 && n > 2) {
+            pd.setAttribute('cx', dlPts[peakIdx].x.toFixed(1));
+            pd.setAttribute('cy', dlPts[peakIdx].y.toFixed(1));
+          } else {
+            pd.setAttribute('cx', '-10'); pd.setAttribute('cy', '-10');
+          }
+        }
+      }
+      if (ids.scaleTop) {
+        var stEl = document.getElementById(ids.scaleTop), smEl = document.getElementById(ids.scaleMid);
+        if (stEl) stEl.textContent = fmtScaleCompact(maxVal);
+        if (smEl) smEl.textContent = fmtScaleCompact(maxVal / 2);
+      }
+      return { peak: peakVal, geom: { dlPts: dlPts, ulPts: ulPts } };
     }
 
     function renderSpeedGraph() {
-      var peak = renderSpeedGraphTo({ dlLine: 'pDlLine', ulLine: 'pUlLine', dlArea: 'pDlArea', ulArea: 'pUlArea', dlDot: 'dotDl', ulDot: 'dotUl' }, 6, 55);
+      var res = renderSpeedGraphTo({
+        dlLine: 'pDlLine', ulLine: 'pUlLine', dlGlow: 'pDlGlow', ulGlow: 'pUlGlow',
+        dlArea: 'pDlArea', ulArea: 'pUlArea', dlDot: 'dotDl', ulDot: 'dotUl',
+        dlRing: 'dotDlRing', peakDot: 'dotDlPeak', scaleTop: 'spdScaleTop', scaleMid: 'spdScaleMid'
+      }, 6, 58);
+      lastSpdGeom.mini = res.geom;
+      var peak = res.peak;
       document.getElementById('spdPeakLbl').textContent = t('peak_lbl', { v: formatBytesPerSec(peak) });
+      // Toggle live arrow bounce animation when traffic is active (> 5 KB/s)
+      var lastDl = state.dlHist.length ? state.dlHist[state.dlHist.length - 1] : 0;
+      var lastUl = state.ulHist.length ? state.ulHist[state.ulHist.length - 1] : 0;
+      var dlTile = document.querySelector('.speed-tile.dl'), ulTile = document.querySelector('.speed-tile.ul');
+      if (dlTile) dlTile.classList.toggle('is-active', lastDl > 5120);
+      if (ulTile) ulTile.classList.toggle('is-active', lastUl > 5120);
       if (!document.getElementById('graphModal').classList.contains('hidden')) {
-        renderSpeedGraphTo({ dlLine: 'pDlLineBig', ulLine: 'pUlLineBig', dlArea: 'pDlAreaBig', ulArea: 'pUlAreaBig' }, 8, 112);
+        var bigRes = renderSpeedGraphTo({
+          dlLine: 'pDlLineBig', ulLine: 'pUlLineBig', dlGlow: 'pDlGlowBig', ulGlow: 'pUlGlowBig',
+          dlArea: 'pDlAreaBig', ulArea: 'pUlAreaBig', peakDot: 'dotDlPeakBig',
+          scaleTop: 'spdBigScaleTop', scaleMid: 'spdBigScaleMid'
+        }, 8, 112);
+        lastSpdGeom.big = bigRes.geom;
         document.getElementById('gmSpdMeta').textContent = t('peak_lbl', { v: formatBytesPerSec(peak) });
+      }
+    }
+
+    function bindSpeedScrubber(wrapId, svgId, geomKey, ids) {
+      var wrap = document.getElementById(wrapId), svg = document.getElementById(svgId);
+      if (!wrap || !svg) return;
+      var active = false, moved = false, startX = 0;
+      function hide() {
+        var tip = document.getElementById(ids.tip), ln = document.getElementById(ids.line);
+        var hd = document.getElementById(ids.dl), hu = document.getElementById(ids.ul);
+        if (tip) tip.classList.add('hidden');
+        if (ln) ln.classList.add('hidden');
+        if (hd) hd.classList.add('hidden');
+        if (hu) hu.classList.add('hidden');
+      }
+      function updateAt(clientX) {
+        var g = lastSpdGeom[geomKey];
+        if (!g || !g.dlPts.length) return;
+        var rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        var targetX = ratio * 320;
+        var best = 0, bestD = 9999;
+        for (var i = 0; i < g.dlPts.length; i++) {
+          var d = Math.abs(g.dlPts[i].x - targetX);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        var dp = g.dlPts[best], up = g.ulPts[best];
+        var ln = document.getElementById(ids.line), hd = document.getElementById(ids.dl);
+        var hu = document.getElementById(ids.ul), tip = document.getElementById(ids.tip);
+        if (ln) { ln.setAttribute('x1', dp.x.toFixed(1)); ln.setAttribute('x2', dp.x.toFixed(1)); ln.classList.remove('hidden'); }
+        if (hd) { hd.setAttribute('cx', dp.x.toFixed(1)); hd.setAttribute('cy', dp.y.toFixed(1)); hd.classList.remove('hidden'); }
+        if (hu) { hu.setAttribute('cx', up.x.toFixed(1)); hu.setAttribute('cy', up.y.toFixed(1)); hu.classList.remove('hidden'); }
+        if (tip) {
+          var pct = Math.max(15, Math.min(85, (dp.x / 320) * 100));
+          tip.style.left = pct.toFixed(1) + '%';
+          tip.innerHTML = '<span class="t-dl">↓ ' + formatBytesPerSec(dp.v) + '</span>  <span class="t-ul">↑ ' + formatBytesPerSec(up.v) + '</span>';
+          tip.classList.remove('hidden');
+        }
+      }
+      wrap.addEventListener('pointerdown', function (e) { active = true; moved = false; startX = e.clientX; });
+      wrap.addEventListener('pointermove', function (e) {
+        if (!active && e.pointerType !== 'mouse') return;
+        if (Math.abs(e.clientX - startX) > 6) moved = true;
+        if (active || e.pointerType === 'mouse') updateAt(e.clientX);
+      });
+      function end() { active = false; setTimeout(hide, geomKey === 'mini' ? 1100 : 1800); }
+      wrap.addEventListener('pointerup', end);
+      wrap.addEventListener('pointercancel', hide);
+      wrap.addEventListener('pointerleave', hide);
+      if (ids.onTap) {
+        wrap.addEventListener('click', function () {
+          if (moved) { moved = false; return; }
+          ids.onTap();
+        });
       }
     }
 
@@ -4502,6 +4725,10 @@
       var line = buildSmoothPath(pts);
       var fX = pts[0].x.toFixed(1), lX = pts[n - 1].x.toFixed(1);
       document.getElementById(ids.line).setAttribute('d', line);
+      if (ids.glow) {
+        var sg = document.getElementById(ids.glow);
+        if (sg) sg.setAttribute('d', line);
+      }
       document.getElementById(ids.area).setAttribute('d', line + ' L' + lX + ',' + yBot + ' L' + fX + ',' + yBot + ' Z');
       var lastVal = arr[n - 1];
       if (ids.dot) {
@@ -4518,7 +4745,7 @@
     }
 
     function renderSinrGraph() {
-      var lastVal = renderSinrGraphTo({ line: 'pSinrLine', area: 'pSinrArea', dot: 'dotSinr', halo: 'dotSinrHalo' }, 4, 68);
+      var lastVal = renderSinrGraphTo({ line: 'pSinrLine', glow: 'pSinrGlow', area: 'pSinrArea', dot: 'dotSinr', halo: 'dotSinrHalo' }, 4, 68);
       if (lastVal !== null) {
         document.getElementById('sinrRangeLbl').textContent = t('now_lbl', { v: lastVal });
       }
@@ -6976,7 +7203,10 @@
     }
 
     // ============ NAVIGATION, THEME, BACKUP ============
+    var tabLoadTimer = null, tabLastLoad = {};
     function switchTab(name) {
+      var targetEl = document.getElementById('tab' + name);
+      if (state.activeTab === name && targetEl && !targetEl.classList.contains('hidden')) return;
       state.activeTab = name;
       var tabs = ['Home', 'Devices', 'Wifi', 'Sms', 'Settings'];
       for (var i = 0; i < tabs.length; i++) {
@@ -6984,10 +7214,30 @@
         document.getElementById('tab' + tn).classList.toggle('hidden', tn !== name);
         document.getElementById('nav' + tn).classList.toggle('active', tn === name);
       }
-      if (name === 'Devices') { loadParentControl(); loadDevicesFull(); loadMacFilter(); loadSpeedRules(); renderGamingBar(); renderFairSplitBar(); populateParentalDeviceSelects(); }
-      if (name === 'Wifi') { loadWifi24(); loadWifi5(); if (state.wifiSubTab === 'guest') loadGuestWifi(); }
-      if (name === 'Sms') loadSms(1, false);
-      if (name === 'Settings') { loadNetConfig(); loadIpProtoConfig(); loadDnsConfig(); renderAutoRebootRow(); loadAutoRebootConfig(); var qi = document.getElementById('inpQuotaGb'); if (qi) qi.value = state.quotaGb; }
+      // Reset scroll smoothly when switching primary tabs
+      try { window.scrollTo(0, 0); } catch (e) {}
+      if (tabLoadTimer) { clearTimeout(tabLoadTimer); tabLoadTimer = null; }
+      // Defer heavy network fetches so the staggered tab animation paints smoothly first
+      var runLoad = function () {
+        var now = Date.now();
+        var fresh = (now - (tabLastLoad[name] || 0)) > 2500;
+        if (name === 'Devices') {
+          renderGamingBar(); renderFairSplitBar(); populateParentalDeviceSelects();
+          if (fresh) { tabLastLoad[name] = now; loadParentControl(); loadDevicesFull(); loadMacFilter(); loadSpeedRules(); }
+        } else if (name === 'Wifi') {
+          if (fresh) { tabLastLoad[name] = now; loadWifi24(); loadWifi5(); if (state.wifiSubTab === 'guest') loadGuestWifi(); }
+        } else if (name === 'Sms') {
+          if (fresh) { tabLastLoad[name] = now; loadSms(1, false); }
+        } else if (name === 'Settings') {
+          renderAutoRebootRow();
+          var qi = document.getElementById('inpQuotaGb'); if (qi) qi.value = state.quotaGb;
+          if (fresh) { tabLastLoad[name] = now; loadNetConfig(); loadIpProtoConfig(); loadDnsConfig(); loadAutoRebootConfig(); }
+        }
+      };
+      tabLoadTimer = setTimeout(function () {
+        if (window.requestAnimationFrame) requestAnimationFrame(runLoad);
+        else runLoad();
+      }, 75);
     }
     function switchDevSub(sub) {
       state.devSubTab = sub;
@@ -7665,181 +7915,89 @@
     }
 
 
-    // ============ READ-ONLY ROUTER FEATURE SCANNER ============
-    var PROBE_BLOCKLIST = {
-      6:1, 7:1, 8:1, 9:1, 10:1, 11:1, 13:1, 14:1, 15:1, 16:1, 17:1,
-      20:1, 22:1, 24:1, 25:1, 26:1, 27:1, 100:1, 101:1, 102:1, 103:1,
-      104:1, 105:1, 106:1, 107:1, 108:1, 109:1, 222:1, 226:1, 232:1, 233:1
-    };
-    var PROBE_SEED_CMDS = [
-      1,2,3,4,5,12,18,23,28,30,31,32,33,35,40,42,50,60,80,82,90,95,99,
-      113,115,118,120,125,130,133,134,135,140,145,150,155,160,162,163,165,166,167,168,169,170,
-      175,180,190,200,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,
-      223,224,225,227,228,229,230,231,234,235,240,245,250,260,270,280,281,282,283,284,285,
-      290,300,310,320,330,340,350,360,370,380,381,382,385,390,391,392,395,400
-    ];
-    var PROBE_SECRET_RE = /(pass|pwd|key|secret|token|session|imei|imsi|iccid|serial|^sn$|_sn$|mac|bssid|phone|msisdn|sms_list|pin|puk|ssid|wan_ip|ipv4|ipv6|user|account|auth|cert|priv|cookie|meid|eid|ecgi|cell_id|enodebid|host_name|hostname|client_ip|ip_addr)/i;
-    var probeRunning = false;
-
-    function sanitizeProbeVal(key, val, depth) {
-      if (PROBE_SECRET_RE.test(String(key || ''))) return '<redacted>';
-      if (val === null || val === undefined) return null;
-      if (typeof val === 'boolean' || typeof val === 'number') return val;
-      if (typeof val === 'string') {
-        if (val.length > 48) return '<str:' + val.length + '>';
-        if (/^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$/.test(val)) return '<mac>';
-        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(val)) return '<ip>';
-        if (/^\d{10,}$/.test(val)) return '<num>';
-        return val;
-      }
-      if (depth >= 3) return Array.isArray(val) ? ('<arr:' + val.length + '>') : '<obj>';
-      if (Array.isArray(val)) {
-        if (!val.length) return [];
-        return { _len: val.length, _sample: sanitizeProbeVal('', val[0], depth + 1) };
-      }
-      if (typeof val === 'object') {
-        var o = {}, ks = Object.keys(val).slice(0, 25);
-        for (var i = 0; i < ks.length; i++) o[ks[i]] = sanitizeProbeVal(ks[i], val[ks[i]], depth + 1);
-        return o;
-      }
-      return String(typeof val);
-    }
-
-    function openProbeModal() {
-      document.getElementById('probeModal').classList.remove('hidden');
+    // ============ v5.0: ADMIN PANEL PASSWORD CHANGE (cmd: 102) ============
+    function openAdminPwdModal() {
+      document.getElementById('inpOldAdminPwd').value = '';
+      document.getElementById('inpNewAdminPwd').value = '';
+      document.getElementById('inpCfmAdminPwd').value = '';
+      updateAdminPwdFeedback();
+      document.getElementById('adminPwdModal').classList.remove('hidden');
       haptic(false);
     }
-
-    function runFullRouterProbe() {
-      if (probeRunning) return;
-      probeRunning = true;
-      var btnStart = document.getElementById('btnProbeStart');
-      var btnCopy = document.getElementById('btnProbeCopy');
-      var btnDl = document.getElementById('btnProbeDownload');
-      var statusEl = document.getElementById('probeStatus');
-      var progEl = document.getElementById('probeProgFill');
-      var chipsEl = document.getElementById('probeFeatChips');
-      btnStart.disabled = true; btnCopy.disabled = true; if (btnDl) btnDl.disabled = true;
-      chipsEl.innerHTML = '';
-      progEl.style.width = '8%';
-      document.getElementById('vProbeFiles').textContent = '...';
-      document.getElementById('vProbeCmds').textContent = '...';
-      document.getElementById('vProbeApis').textContent = '0';
-      statusEl.textContent = state.lang === 'bn' ? 'ধাপ ১/২: রাউটারের সব JS ও HTML ফাইল ডিপ-স্ক্যান হচ্ছে...' : 'Step 1/2: Deep-scanning router JS & HTML files...';
-
-      var report = {
-        v: '4.8-probe',
-        board: (cache.sys && cache.sys.board_type) || 'ZLT S50',
-        fw: (cache.dev && cache.dev.real_fwversion) || '',
-        uiScan: null,
-        apiSchemas: {}
-      };
-
-      function startApiProbes(extraCmds) {
-        var set = {}, list = [];
-        PROBE_SEED_CMDS.forEach(function (c) { set[c] = true; });
-        (extraCmds || []).forEach(function (c) { var n = parseInt(c, 10); if (n > 0 && n <= 2000) set[n] = true; });
-        for (var k in set) {
-          var id = parseInt(k, 10);
-          if (!PROBE_BLOCKLIST[id]) list.push(id);
-        }
-        list.sort(function (a, b) { return a - b; });
-        var total = list.length, done = 0, found = 0, cursor = 0, active = 0;
-
-        statusEl.textContent = state.lang === 'bn' ? ('ধাপ ২/২: ' + total + 'টি নিরাপদ GET API চেক হচ্ছে...') : ('Step 2/2: Probing ' + total + ' safe GET APIs...');
-
-        function finish() {
-          probeRunning = false;
-          btnStart.disabled = false;
-          btnCopy.disabled = false;
-          if (btnDl) btnDl.disabled = false;
-          progEl.style.width = '100%';
-          document.getElementById('vProbeApis').textContent = found;
-          document.getElementById('txtProbeJson').value = JSON.stringify(report, null, 2);
-          var uiCmdCnt = Object.keys((report.uiScan && report.uiScan.cmds) || {}).length + Object.keys((report.uiScan && report.uiScan.cmdConstants) || {}).length;
-          var jsC = (report.uiScan && report.uiScan.jsCount) || 0;
-          var htmlC = (report.uiScan && report.uiScan.htmlCount) || 0;
-          var snipC = Object.keys((report.uiScan && report.uiScan.apiSnippets) || {}).length;
-          statusEl.textContent = state.lang === 'bn'
-            ? ('সম্পন্ন! ' + jsC + ' JS + ' + htmlC + ' HTML • ' + uiCmdCnt + ' cmd • ' + snipC + ' snippet • ' + found + ' API।')
-            : ('Done! ' + jsC + ' JS + ' + htmlC + ' HTML • ' + uiCmdCnt + ' cmds • ' + snipC + ' snippets • ' + found + ' APIs.');
-          haptic(true);
-          toast(state.lang === 'bn' ? 'স্ক্যান সম্পন্ন! JSON ডাউনলোড করুন।' : 'Scan complete! Tap Download JSON.');
-        }
-
-        function pump() {
-          while (active < 4 && cursor < total) {
-            (function (cmdId) {
-              active++;
-              apiCall({ cmd: cmdId, method: 'GET' }, function (res) {
-                active--; done++;
-                if (res && typeof res === 'object' && res.message !== 'NO_AUTH' && res.message !== 'LOGIN_TIMEOUT' && res.message !== 'CMD_ERROR' && res.success !== false) {
-                  var keys = Object.keys(res);
-                  if (keys.length > 0 && !(keys.length === 1 && keys[0] === 'raw')) {
-                    report.apiSchemas[String(cmdId)] = sanitizeProbeVal('', res, 0);
-                    found++;
-                    document.getElementById('vProbeApis').textContent = found;
-                  }
-                }
-                progEl.style.width = Math.round(35 + (done / total) * 65) + '%';
-                if (done >= total) finish(); else pump();
-              }, function () {
-                active--; done++;
-                progEl.style.width = Math.round(35 + (done / total) * 65) + '%';
-                if (done >= total) finish(); else pump();
-              });
-            })(list[cursor++]);
-          }
-        }
-        if (!total) finish(); else pump();
+    function updateAdminPwdFeedback() {
+      var np = document.getElementById('inpNewAdminPwd').value || '';
+      var cp = document.getElementById('inpCfmAdminPwd').value || '';
+      var bars = document.getElementById('admStrBars');
+      var lbl = document.getElementById('admStrLbl');
+      var score = 0;
+      if (np.length >= 4) score++;
+      if (np.length >= 8) score++;
+      if (/[A-Z]/.test(np) && /[a-z]/.test(np)) score++;
+      else if (/\d/.test(np) && /[A-Za-z]/.test(np)) score++;
+      if (/[^A-Za-z0-9]/.test(np) && np.length >= 6) score++;
+      if (bars) bars.className = 'pwd-strength-bars' + (score ? (' lvl' + Math.min(4, score)) : '');
+      if (lbl) {
+        var map = ['—', t('adm_str_weak'), t('adm_str_fair'), t('adm_str_good'), t('adm_str_strong')];
+        lbl.textContent = map[Math.min(4, score)];
       }
-
-      if (window.AndroidBridge && window.AndroidBridge.scanRouterWebUI) {
-        var cbId = 'probe_' + (cbSeq++);
-        pendingCallbacks[cbId] = function (uiRes) {
-          var extras = [];
-          if (uiRes && uiRes.ok) {
-            report.uiScan = uiRes;
-            var cmdKeys = Object.keys(uiRes.cmds || {});
-            var constKeys = Object.keys(uiRes.cmdConstants || {});
-            document.getElementById('vProbeFiles').textContent = uiRes.filesScanned || 0;
-            document.getElementById('vProbeCmds').textContent = cmdKeys.length + constKeys.length;
-            var fh = uiRes.featureHits || {}, fHtml = '';
-            Object.keys(fh).forEach(function (fk) {
-              fHtml += '<span class="probe-chip">✓ ' + escapeHtml(fk) + ' (' + fh[fk] + ')</span>';
-            });
-            chipsEl.innerHTML = fHtml || '<span class="empty" style="padding:4px 0;">No JS features matched</span>';
-            cmdKeys.forEach(function (cid) {
-              var info = uiRes.cmds[cid];
-              if (info && Array.isArray(info.methods) && info.methods.indexOf('GET') >= 0) extras.push(cid);
-            });
-            constKeys.forEach(function (ck) {
-              var cv = uiRes.cmdConstants[ck];
-              if (/GET|INFO|STATUS|QUERY|LIST|READ|SHOW/i.test(ck)) extras.push(cv);
-            });
+      var mp = document.getElementById('admMatchPill');
+      if (mp) {
+        if (!cp) { mp.classList.add('hidden'); }
+        else if (np === cp) { mp.className = 'adm-match-hint ok'; mp.textContent = t('adm_match_ok'); }
+        else { mp.className = 'adm-match-hint no'; mp.textContent = t('adm_match_no'); }
+      }
+    }
+    function submitAdminPwdChange() {
+      var oldPw = document.getElementById('inpOldAdminPwd').value;
+      var newPw = document.getElementById('inpNewAdminPwd').value;
+      var cfmPw = document.getElementById('inpCfmAdminPwd').value;
+      if (!oldPw) { toast(t('adm_pwd_need_old')); return; }
+      if (newPw.length < 4 || newPw.length > 32) { toast(t('adm_pwd_short')); return; }
+      if (newPw !== cfmPw) { toast(t('adm_pwd_mismatch')); return; }
+      if (newPw === oldPw) { toast(t('adm_pwd_same')); return; }
+      showConfirm({ title: t('adm_pwd_title'), msg: t('adm_pwd_confirm'), tone: 'danger', okText: t('adm_pwd_save') }, function () {
+        var btn = document.getElementById('btnAdmPwdSave');
+        btn.disabled = true; btn.textContent = '...';
+        apiCall({
+          cmd: 102,
+          method: 'POST',
+          username: state.user || 'admin',
+          oldPasswd: oldPw,
+          newPasswd: newPw
+        }, function (res) {
+          btn.disabled = false; btn.textContent = t('adm_pwd_save');
+          if (res && (String(res.message) === '0' || res.success === true)) {
+            state.pass = newPw;
+            try {
+              if (localStorage.getItem('rw_pass') !== null) localStorage.setItem('rw_pass', newPw);
+            } catch (e) {}
+            var lp = document.getElementById('inpPass');
+            if (lp && document.getElementById('chkSave').checked) lp.value = newPw;
+            document.getElementById('adminPwdModal').classList.add('hidden');
+            toast(t('adm_pwd_ok'));
+            haptic(true);
           } else {
-            document.getElementById('vProbeFiles').textContent = '0';
-            document.getElementById('vProbeCmds').textContent = '0';
+            var code = (res && res.message) ? (' (' + res.message + ')') : '';
+            toast(t('adm_pwd_fail') + code);
           }
-          progEl.style.width = '35%';
-          startApiProbes(extras);
-        };
-        window.AndroidBridge.scanRouterWebUI(state.ip || '192.168.0.1', cbId);
-      } else {
-        document.getElementById('vProbeFiles').textContent = '-';
-        document.getElementById('vProbeCmds').textContent = '-';
-        startApiProbes([]);
-      }
+        }, function () {
+          btn.disabled = false; btn.textContent = t('adm_pwd_save');
+          toast(t('adm_pwd_fail'));
+        });
+      });
     }
 
     // ============ INITIALIZE EVENTS ============
     document.addEventListener('DOMContentLoaded', function () {
       // Set Eye icons
-      ['eyeLogin', 'eye24', 'eye5'].forEach(function (id) {
+      ['eyeLogin', 'eye24', 'eye5', 'eyeAdmOld', 'eyeAdmNew', 'eyeAdmCfm'].forEach(function (id) {
         var el = document.getElementById(id); if (el) el.innerHTML = EYE_OPEN_SVG;
       });
       document.getElementById('btnLogin').addEventListener('click', function () { doLogin(false); });
       document.getElementById('eyeLogin').addEventListener('click', function () { toggleEye('inpPass', 'eyeLogin'); });
+      document.getElementById('eyeAdmOld').addEventListener('click', function () { toggleEye('inpOldAdminPwd', 'eyeAdmOld'); });
+      document.getElementById('eyeAdmNew').addEventListener('click', function () { toggleEye('inpNewAdminPwd', 'eyeAdmNew'); });
+      document.getElementById('eyeAdmCfm').addEventListener('click', function () { toggleEye('inpCfmAdminPwd', 'eyeAdmCfm'); });
 
       // Top lang quick switch
       document.getElementById('btnTopLang').addEventListener('click', function () { applyLanguage(state.lang === 'bn' ? 'en' : 'bn', true); haptic(false); });
@@ -7859,8 +8017,13 @@
         else setDialMode(true);
       });
 
-      // Home interactive cards & graphs
-      document.getElementById('heroGraphTap').addEventListener('click', openGraphModal);
+      // Home interactive cards & graphs (drag to scrub, quick tap to expand)
+      bindSpeedScrubber('heroGraphTap', 'svgSpeed', 'mini', {
+        tip: 'spdTooltip', line: 'spdHoverLine', dl: 'spdHoverDl', ul: 'spdHoverUl', onTap: openGraphModal
+      });
+      bindSpeedScrubber('bigSpeedWrap', 'svgSpeedBig', 'big', {
+        tip: 'spdBigTooltip', line: 'spdBigHoverLine', dl: 'spdBigHoverDl', ul: 'spdBigHoverUl'
+      });
       document.getElementById('sinrGraphTap').addEventListener('click', openGraphModal);
       document.getElementById('bandStripTap').addEventListener('click', function () { openTowerModal(true); });
       document.getElementById('btnOpenFinderHome').addEventListener('click', function () { document.getElementById('finderModal').classList.remove('hidden'); renderFinderModal(); });
@@ -8129,6 +8292,11 @@
       document.getElementById('btnOpenPing').addEventListener('click', function () { openDiagModal('Ping'); });
       document.getElementById('btnOpenFinderSet').addEventListener('click', function () { document.getElementById('finderModal').classList.remove('hidden'); renderFinderModal(); });
       document.getElementById('btnOpenTowerSet').addEventListener('click', function () { openTowerModal(true); });
+      document.getElementById('btnOpenAdminPwd').addEventListener('click', openAdminPwdModal);
+      document.getElementById('btnAdmPwdClose').addEventListener('click', function () { document.getElementById('adminPwdModal').classList.add('hidden'); });
+      document.getElementById('inpNewAdminPwd').addEventListener('input', updateAdminPwdFeedback);
+      document.getElementById('inpCfmAdminPwd').addEventListener('input', updateAdminPwdFeedback);
+      document.getElementById('btnAdmPwdSave').addEventListener('click', submitAdminPwdChange);
       document.getElementById('btnOpenAutoReboot').addEventListener('click', openAutoRebootModal);
 
       // v4.5 Auto-Reboot Modal
@@ -8241,53 +8409,6 @@
       });
       document.getElementById('btnResetQuotaToday').addEventListener('click', function () {
         state.quotaState.usedBytes = 0; state.quotaState.warned80 = false; persistQuotaState(); renderQuotaBar(); toast(t('reset') + ' ✓');
-      });
-      document.getElementById('btnOpenProbe').addEventListener('click', openProbeModal);
-      document.getElementById('btnProbeClose').addEventListener('click', function () { document.getElementById('probeModal').classList.add('hidden'); });
-      document.getElementById('btnProbeStart').addEventListener('click', runFullRouterProbe);
-      document.getElementById('btnProbeCopy').addEventListener('click', function () {
-        var txt = document.getElementById('txtProbeJson').value || '';
-        if (txt) { copySimple(txt); toast(state.lang === 'bn' ? 'নিরাপদ রিপোর্ট কপি হয়েছে!' : 'Safe report copied!'); }
-      });
-      document.getElementById('btnProbeDownload').addEventListener('click', function () {
-        var txt = document.getElementById('txtProbeJson').value || '';
-        if (!txt) return;
-        var d = new Date();
-        var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
-        var fname = 'robi_wifi_scan_' + stamp + '.json';
-        if (window.AndroidBridge && window.AndroidBridge.saveJsonFile) {
-          var cbId = 'save_' + (cbSeq++);
-          var stEl = document.getElementById('probeStatus');
-          pendingCallbacks[cbId] = function (r) {
-            if (r && r.ok) {
-              var kb = Math.max(1, Math.round((r.bytes || txt.length) / 1024));
-              var msg = (state.lang === 'bn' ? 'সেভ হয়েছে: ' : 'Saved: ') + (r.path || fname) + ' (' + kb + ' KB)';
-              if (stEl) stEl.textContent = msg;
-              toast(msg);
-              haptic(true);
-            } else {
-              toast((state.lang === 'bn' ? 'সেভ ব্যর্থ: ' : 'Save failed: ') + ((r && r.error) || 'unknown'));
-            }
-          };
-          window.AndroidBridge.saveJsonFile(fname, txt, cbId);
-        } else {
-          try {
-            var blob = new Blob([txt], { type: 'application/json' });
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = fname;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            toast((state.lang === 'bn' ? 'ডাউনলোড হয়েছে: ' : 'Downloaded: ') + fname);
-          } catch (e) {
-            toast(state.lang === 'bn' ? 'ডাউনলোড ব্যর্থ' : 'Download failed');
-          }
-        }
-      });
-      document.getElementById('btnProbeJsonToggle').addEventListener('click', function () {
-        var b = document.getElementById('probeJsonBody');
-        this.classList.toggle('open', !b.classList.toggle('hidden'));
       });
       document.getElementById('btnOpenBackup').addEventListener('click', openBackupModal);
       document.getElementById('btnBackupClose').addEventListener('click', function () { document.getElementById('backupModal').classList.add('hidden'); });
