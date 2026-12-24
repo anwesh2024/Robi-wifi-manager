@@ -712,21 +712,33 @@ public class MainActivity extends Activity {
                         }
                         String baseUrl = "http://" + host;
                         Set<String> visited = new LinkedHashSet<>();
-                        List<String> queue = new ArrayList<>();
-                        queue.add(baseUrl + "/");
-                        queue.add(baseUrl + "/index.html");
-                        queue.add(baseUrl + "/js/config.js");
-                        queue.add(baseUrl + "/config.js");
-                        queue.add(baseUrl + "/js/menu.js");
-                        queue.add(baseUrl + "/menu.json");
-                        queue.add(baseUrl + "/data/menu.json");
+                        Set<String> queued = new HashSet<>();
+                        List<String> jsQueue = new ArrayList<>();
+                        List<String> htmlQueue = new ArrayList<>();
+
+                        String[] seedHtml = new String[]{"/", "/index.html", "/html/home.html"};
+                        String[] seedJs = new String[]{
+                            "/js/config.js", "/config.js", "/js/menu.js", "/menu.json", "/data/menu.json",
+                            "/js/request.js", "/js/api.js", "/js/common.js", "/js/util.js", "/js/router.js",
+                            "/js/cmd.js", "/js/cmds.js", "/js/const.js", "/js/constant.js", "/js/helper.js", "/js/main.js", "/js/index.js"
+                        };
+                        for (String s : seedHtml) { String u = baseUrl + s; if (queued.add(u)) htmlQueue.add(u); }
+                        for (String s : seedJs) { String u = baseUrl + s; if (queued.add(u)) jsQueue.add(u); }
 
                         Pattern srcPat = Pattern.compile("<script[^>]+src\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE);
-                        Pattern cmdNumPat = Pattern.compile("\\bcmd\\s*[\"']?\\s*[:=]\\s*[\"']?(\\d{1,4})\\b");
+                        Pattern cmdNumPat = Pattern.compile("(?:\\bcmd\\b|\\bsubCmdId\\b|\\bcommand\\b|\\bcmdId\\b)\\s*[\"']?\\s*[:=]\\s*[\"']?(\\d{1,4})\\b");
+                        Pattern cmdQueryPat = Pattern.compile("(?:http\\.cgi|\\?)[^\"'\\s]{0,60}\\bcmd=(\\d{1,4})\\b", Pattern.CASE_INSENSITIVE);
                         Pattern methodPat = Pattern.compile("\\bmethod\\s*[\"']?\\s*[:=]\\s*[\"'](GET|POST)[\"']", Pattern.CASE_INSENSITIVE);
                         Pattern keyPat = Pattern.compile("[\"',{\\s]([a-zA-Z_][a-zA-Z0-9_]{2,28})\\s*:");
                         Pattern routePat = Pattern.compile("\\bpath\\s*[\"']?\\s*:\\s*[\"'](/[a-zA-Z0-9_\\-/]{2,40})[\"']");
-                        Pattern subCmdPat = Pattern.compile("\\bsubcmd\\s*[\"']?\\s*[:=]\\s*[\"']?(\\d{1,3})\\b");
+                        Pattern subCmdPat = Pattern.compile("\\bsubcmd\\s*[\"']?\\s*[:=]\\s*[\"']?(\\d{1,3})\\b", Pattern.CASE_INSENSITIVE);
+                        Pattern jsRefPat = Pattern.compile("[\"']((?:\\.{1,2}/|/)?(?:[A-Za-z0-9_\\-]+/)*[A-Za-z0-9_\\-]+\\.js(?:\\?[^\"']*)?)[\"']", Pattern.CASE_INSENSITIVE);
+                        Pattern htmlRefPat = Pattern.compile("[\"']((?:\\.{1,2}/|/)?(?:html|pages|views|tpl|template|module)/[A-Za-z0-9_./\\-]{2,64}\\.html?(?:\\?[^\"']*)?)[\"']", Pattern.CASE_INSENSITIVE);
+                        Pattern relHtmlPat = Pattern.compile("[\"']((?:\\.{1,2}/)?[A-Za-z0-9_\\-]+\\.html?(?:\\?[^\"']*)?)[\"']", Pattern.CASE_INSENSITIVE);
+                        Pattern skipLibPat = Pattern.compile("(?i)(jquery|vue(\\.min)?\\.js|md5\\.js|json2\\.js|underscore|bootstrap|echarts|chart\\.js|polyfill|qrcode|language_list|language\\.js|/language/|/i18n/|element\\.js|elementen\\.js|fy-alert|base64\\.min|font|\\.css$|\\.css\\?|\\.map$)");
+                        Pattern cmdConstPat = Pattern.compile("\\b(CMD_[A-Z0-9_]{2,42}|[A-Z][A-Z0-9_]{4,38}_(?:CMD|REQ|GET|SET|CFG|INFO|STATUS|LOCK|SWITCH|LIST))\\s*[:=]\\s*[\"']?(\\d{1,4})\\b");
+                        Pattern reqCmdObjPat = Pattern.compile("\\b(?:RequestCmd|REQ_CMD|CMDS|ApiCmd|cmdMap)\\s*[=:]\\s*\\{([\\s\\S]{0,6000}?)\\}");
+                        Pattern objConstEntryPat = Pattern.compile("[\"']?([A-Za-z_][A-Za-z0-9_]{2,42})[\"']?\\s*:\\s*[\"']?(\\d{1,4})[\"']?");
 
                         String[][] featPatterns = new String[][]{
                             {"band_lock", "band.?lock|lock.?band|lte.?band|bandlist|support.?band"},
@@ -742,7 +754,7 @@ public class MainActivity extends Activity {
                             {"sms_send_del", "sms.?send|send.?sms|sms.?del|delete.?sms|sms.?store"},
                             {"schedule_reboot", "schedule.?reboot|auto.?reboot|timer.?reboot|reboot.?time"},
                             {"ntp_time", "\\bntp\\b|time.?zone|sntp"},
-                            {"port_forward", "port.?forward|virtual.?server|nat.?forward"},
+                            {"port_forward", "port.?forward|virtual.?server|nat.?forward|portmapping"},
                             {"dmz", "\\bdmz\\b"},
                             {"upnp", "\\bupnp\\b"},
                             {"vpn", "\\bvpn\\b|pptp|l2tp|ipsec|wireguard|openvpn"},
@@ -759,7 +771,7 @@ public class MainActivity extends Activity {
                             {"data_limit", "data.?limit|flow.?limit|quota|month.?limit|traffic.?limit"},
                             {"led_sleep", "led.?switch|led.?ctrl|night.?mode|sleep.?mode"},
                             {"backup_syslog", "syslog|system.?log|export.?config|backup.?config|import.?config"},
-                            {"diag_ping_trace", "traceroute|trace.?route|ping.?diag|network.?diag"},
+                            {"diag_ping_trace", "traceroute|trace.?route|ping.?diag|network.?diag|speedtest"},
                             {"admin_pwd", "change.?pass|modify.?pass|admin.?pass|user.?manage"},
                             {"bridge_vlan", "bridge.?mode|\\bvlan\\b|ip.?passthrough"},
                             {"mesh", "\\bmesh\\b|easymesh"}
@@ -773,25 +785,25 @@ public class MainActivity extends Activity {
                         Map<Integer, Set<String>> cmdMethods = new TreeMap<>();
                         Map<Integer, Set<String>> cmdKeys = new TreeMap<>();
                         Map<Integer, Set<String>> cmdSubcmds = new TreeMap<>();
+                        Map<Integer, Set<String>> cmdSources = new TreeMap<>();
                         Map<Integer, Integer> cmdHits = new TreeMap<>();
+                        Map<String, Integer> cmdConsts = new TreeMap<>();
                         Set<String> routes = new LinkedHashSet<>();
                         List<String> scannedFiles = new ArrayList<>();
+                        int jsCount = 0;
+                        int htmlCount = 0;
+                        int skippedLibs = 0;
+                        int maxFiles = 180;
+                        int maxQueued = 260;
 
                         Set<String> noiseKeys = new HashSet<>();
                         Collections.addAll(noiseKeys, "cmd", "method", "language", "sessionId", "http", "https",
                                 "true", "false", "null", "undefined", "function", "return", "style", "class",
                                 "width", "height", "color", "value", "label", "title", "default", "success");
 
-                        int maxFiles = 55;
-                        int skippedLibs = 0;
-                        int idx = 0;
-                        Pattern skipLibPat = Pattern.compile("(?i)(jquery|vue(\\.min)?\\.js|md5\\.js|json2\\.js|underscore|bootstrap|echarts|chart\\.js|polyfill|qrcode|language_list|language\\.js|/language/|/i18n/|font|css$|\\.css\\?|\\.map$)");
-                        Pattern htmlRefPat = Pattern.compile("[\"']((?:\\./|/)?(?:html|pages|views|tpl|template|module)/[A-Za-z0-9_./\\-]{2,60}\\.html?(?:\\?[^\"']*)?)[\"']", Pattern.CASE_INSENSITIVE);
-                        Pattern cmdConstPat = Pattern.compile("\\b(CMD_[A-Z0-9_]{2,40})\\s*[:=]\\s*[\"']?(\\d{1,4})\\b");
-                        Map<String, Integer> cmdConsts = new TreeMap<>();
-
-                        while (idx < queue.size() && scannedFiles.size() < maxFiles) {
-                            String urlStr = queue.get(idx++);
+                        while ((!jsQueue.isEmpty() || !htmlQueue.isEmpty()) && scannedFiles.size() < maxFiles) {
+                            // Always drain JS files before HTML so feature scripts are never starved
+                            String urlStr = !jsQueue.isEmpty() ? jsQueue.remove(0) : htmlQueue.remove(0);
                             if (visited.contains(urlStr)) continue;
                             visited.add(urlStr);
 
@@ -805,50 +817,80 @@ public class MainActivity extends Activity {
 
                             String shortPath = urlStr.replace(baseUrl, "");
                             if (shortPath.isEmpty()) shortPath = "/";
+                            String cleanPath = shortPath.contains("?") ? shortPath.substring(0, shortPath.indexOf('?')) : shortPath;
+                            boolean isHtml = cleanPath.equals("/") || cleanPath.toLowerCase(Locale.US).endsWith(".html") || cleanPath.toLowerCase(Locale.US).endsWith(".htm");
                             scannedFiles.add(shortPath);
+                            if (isHtml) htmlCount++; else jsCount++;
 
-                            // Queue referenced local JS files from HTML (skipping vendor/language libs)
-                            if (shortPath.equals("/") || shortPath.contains(".html") || shortPath.contains(".htm")) {
+                            // Base directory for resolving relative references
+                            String parentDir = "/";
+                            int lastSlash = cleanPath.lastIndexOf('/');
+                            if (lastSlash >= 0) parentDir = cleanPath.substring(0, lastSlash + 1);
+
+                            // Helper-like inline enqueue loop via script src
+                            if (isHtml) {
                                 Matcher sm = srcPat.matcher(body);
-                                while (sm.find()) {
+                                while (sm.find() && queued.size() < maxQueued) {
                                     String src = sm.group(1).trim();
-                                    if (src.isEmpty() || src.startsWith("data:") || src.endsWith(".map")) continue;
+                                    if (src.isEmpty() || src.startsWith("data:") || src.endsWith(".map") || src.startsWith("//")) continue;
                                     if (skipLibPat.matcher(src).find()) { skippedLibs++; continue; }
+                                    String full;
                                     if (src.startsWith("http://") || src.startsWith("https://")) {
                                         if (!src.startsWith(baseUrl)) continue;
-                                    } else if (src.startsWith("//")) {
-                                        continue;
+                                        full = src;
                                     } else if (src.startsWith("/")) {
-                                        src = baseUrl + src;
+                                        full = baseUrl + src;
+                                    } else if (src.startsWith("./")) {
+                                        full = baseUrl + parentDir + src.substring(2);
                                     } else {
-                                        src = baseUrl + "/" + src.replaceFirst("^\\./", "");
+                                        full = baseUrl + "/" + src;
                                     }
-                                    if (!visited.contains(src) && !queue.contains(src) && queue.size() < 90) {
-                                        queue.add(src);
-                                    }
+                                    if (!visited.contains(full) && queued.add(full)) jsQueue.add(full);
                                 }
                             }
 
-                            // Also detect referenced local JS files inline (e.g. "js/network.js", "static/js/app.js")
-                            Matcher cmChunk = Pattern.compile("[\"']((?:\\./|/)?(?:static/|assets/)?js/[A-Za-z0-9_./\\-]{2,60}\\.js(?:\\?[^\"']*)?)[\"']").matcher(body);
-                            while (cmChunk.find() && queue.size() < 90) {
-                                String rel = cmChunk.group(1).replaceFirst("^\\./", "").replaceFirst("^/+", "");
-                                if (skipLibPat.matcher(rel).find()) continue;
-                                String full = baseUrl + "/" + rel;
-                                if (!visited.contains(full) && !queue.contains(full)) queue.add(full);
+                            // Detect JS file references inline inside HTML or JS
+                            Matcher jm = jsRefPat.matcher(body);
+                            while (jm.find() && queued.size() < maxQueued) {
+                                String rel = jm.group(1).trim();
+                                if (rel.startsWith("http") || rel.startsWith("//") || rel.contains(" ")) continue;
+                                if (skipLibPat.matcher(rel).find()) { skippedLibs++; continue; }
+                                String full;
+                                if (rel.startsWith("/")) {
+                                    full = baseUrl + rel;
+                                } else if (rel.startsWith("./")) {
+                                    full = baseUrl + parentDir + rel.substring(2);
+                                } else if (rel.startsWith("../")) {
+                                    String stripped = rel.replaceFirst("^(\\.\\./)+", "");
+                                    full = baseUrl + "/" + stripped;
+                                } else {
+                                    full = baseUrl + "/" + rel;
+                                }
+                                if (!visited.contains(full) && queued.add(full)) jsQueue.add(full);
                             }
 
-                            // Also detect referenced local HTML sub-pages (classic ZLT/Tozed multi-page UI)
+                            // Detect referenced HTML sub-pages
                             Matcher hm = htmlRefPat.matcher(body);
-                            while (hm.find() && queue.size() < 90) {
-                                String rel = hm.group(1).replaceFirst("^\\./", "").replaceFirst("^/+", "");
+                            while (hm.find() && queued.size() < maxQueued) {
+                                String rel = hm.group(1).replaceFirst("^(\\.\\.?/)+", "").replaceFirst("^/+", "");
                                 String full = baseUrl + "/" + rel;
-                                if (!visited.contains(full) && !queue.contains(full)) queue.add(full);
+                                if (!visited.contains(full) && queued.add(full)) htmlQueue.add(full);
+                            }
+                            if (isHtml && !parentDir.equals("/")) {
+                                Matcher rhm = relHtmlPat.matcher(body);
+                                while (rhm.find() && queued.size() < maxQueued) {
+                                    String rel = rhm.group(1).trim();
+                                    if (rel.startsWith("http") || rel.startsWith("//")) continue;
+                                    String full = rel.startsWith("../")
+                                            ? (baseUrl + "/" + rel.replaceFirst("^(\\.\\./)+", ""))
+                                            : (baseUrl + parentDir + rel.replaceFirst("^\\./", ""));
+                                    if (!visited.contains(full) && queued.add(full)) htmlQueue.add(full);
+                                }
                             }
 
                             // Scan routes
                             Matcher rm = routePat.matcher(body);
-                            while (rm.find() && routes.size() < 90) {
+                            while (rm.find() && routes.size() < 120) {
                                 routes.add(rm.group(1));
                             }
 
@@ -863,43 +905,59 @@ public class MainActivity extends Activity {
                                 }
                             }
 
-                            // Scan named CMD_* constants
+                            // Scan named CMD_* / *_CMD constants
                             Matcher ccm = cmdConstPat.matcher(body);
-                            while (ccm.find() && cmdConsts.size() < 150) {
+                            while (ccm.find() && cmdConsts.size() < 250) {
                                 try {
                                     int cid = Integer.parseInt(ccm.group(2));
                                     if (cid > 0 && cid <= 2000) cmdConsts.put(ccm.group(1), cid);
                                 } catch (Exception ignored) {}
                             }
+                            Matcher rcm = reqCmdObjPat.matcher(body);
+                            while (rcm.find() && cmdConsts.size() < 250) {
+                                Matcher em = objConstEntryPat.matcher(rcm.group(1));
+                                while (em.find() && cmdConsts.size() < 250) {
+                                    try {
+                                        int cid = Integer.parseInt(em.group(2));
+                                        if (cid > 0 && cid <= 2000) cmdConsts.put(em.group(1), cid);
+                                    } catch (Exception ignored) {}
+                                }
+                            }
 
                             // Scan cmd numbers & surrounding metadata keys (NO literal values!)
-                            Matcher cm = cmdNumPat.matcher(body);
-                            while (cm.find()) {
-                                int cmdId;
-                                try { cmdId = Integer.parseInt(cm.group(1)); } catch (Exception ignored) { continue; }
-                                if (cmdId <= 0 || cmdId > 2000) continue;
-                                cmdHits.put(cmdId, (cmdHits.containsKey(cmdId) ? cmdHits.get(cmdId) : 0) + 1);
+                            Matcher[] cmdMatchers = new Matcher[]{ cmdNumPat.matcher(body), cmdQueryPat.matcher(body) };
+                            for (Matcher cm : cmdMatchers) {
+                                while (cm.find()) {
+                                    int cmdId;
+                                    try { cmdId = Integer.parseInt(cm.group(1)); } catch (Exception ignored) { continue; }
+                                    if (cmdId <= 0 || cmdId > 2000) continue;
+                                    cmdHits.put(cmdId, (cmdHits.containsKey(cmdId) ? cmdHits.get(cmdId) : 0) + 1);
 
-                                int start = Math.max(0, cm.start() - 120);
-                                int end = Math.min(body.length(), cm.end() + 180);
-                                String win = body.substring(start, end);
+                                    Set<String> srcSet = cmdSources.get(cmdId);
+                                    if (srcSet == null) { srcSet = new LinkedHashSet<>(); cmdSources.put(cmdId, srcSet); }
+                                    if (srcSet.size() < 3) srcSet.add(cleanPath);
 
-                                Set<String> mSet = cmdMethods.get(cmdId);
-                                if (mSet == null) { mSet = new LinkedHashSet<>(); cmdMethods.put(cmdId, mSet); }
-                                Matcher mm = methodPat.matcher(win);
-                                while (mm.find()) mSet.add(mm.group(1).toUpperCase(Locale.US));
+                                    int start = Math.max(0, cm.start() - 140);
+                                    int end = Math.min(body.length(), cm.end() + 220);
+                                    String win = body.substring(start, end);
 
-                                Set<String> sSet = cmdSubcmds.get(cmdId);
-                                if (sSet == null) { sSet = new LinkedHashSet<>(); cmdSubcmds.put(cmdId, sSet); }
-                                Matcher scm = subCmdPat.matcher(win);
-                                while (scm.find() && sSet.size() < 8) sSet.add(scm.group(1));
+                                    Set<String> mSet = cmdMethods.get(cmdId);
+                                    if (mSet == null) { mSet = new LinkedHashSet<>(); cmdMethods.put(cmdId, mSet); }
+                                    Matcher mm = methodPat.matcher(win);
+                                    while (mm.find()) mSet.add(mm.group(1).toUpperCase(Locale.US));
 
-                                Set<String> kSet = cmdKeys.get(cmdId);
-                                if (kSet == null) { kSet = new LinkedHashSet<>(); cmdKeys.put(cmdId, kSet); }
-                                Matcher km = keyPat.matcher(win);
-                                while (km.find() && kSet.size() < 12) {
-                                    String key = km.group(1);
-                                    if (!noiseKeys.contains(key)) kSet.add(key);
+                                    Set<String> sSet = cmdSubcmds.get(cmdId);
+                                    if (sSet == null) { sSet = new LinkedHashSet<>(); cmdSubcmds.put(cmdId, sSet); }
+                                    Matcher scm = subCmdPat.matcher(win);
+                                    while (scm.find() && sSet.size() < 8) sSet.add(scm.group(1));
+
+                                    Set<String> kSet = cmdKeys.get(cmdId);
+                                    if (kSet == null) { kSet = new LinkedHashSet<>(); cmdKeys.put(cmdId, kSet); }
+                                    Matcher km = keyPat.matcher(win);
+                                    while (km.find() && kSet.size() < 12) {
+                                        String key = km.group(1);
+                                        if (!noiseKeys.contains(key)) kSet.add(key);
+                                    }
                                 }
                             }
                         }
@@ -915,6 +973,8 @@ public class MainActivity extends Activity {
                             if (ss != null && !ss.isEmpty()) info.put("subcmds", new JSONArray(ss));
                             Set<String> ks = cmdKeys.get(id);
                             if (ks != null && !ks.isEmpty()) info.put("keys", new JSONArray(ks));
+                            Set<String> srcs = cmdSources.get(id);
+                            if (srcs != null && !srcs.isEmpty()) info.put("from", new JSONArray(srcs));
                             cmdsJson.put(String.valueOf(id), info);
                         }
 
@@ -930,6 +990,9 @@ public class MainActivity extends Activity {
 
                         out.put("ok", true);
                         out.put("filesScanned", scannedFiles.size());
+                        out.put("jsCount", jsCount);
+                        out.put("htmlCount", htmlCount);
+                        out.put("queueRemaining", jsQueue.size() + htmlQueue.size());
                         out.put("skippedLibs", skippedLibs);
                         out.put("fileList", new JSONArray(scannedFiles));
                         out.put("routes", new JSONArray(routes));
