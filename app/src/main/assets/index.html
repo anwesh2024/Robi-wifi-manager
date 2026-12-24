@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>RobiWiFi Manager v5.0</title>
+  <title>RobiWiFi Manager v5.1</title>
   <style>
     :root {
       --bg: #EEF4FF;
@@ -1388,6 +1388,100 @@
     .nav button:active { transform: scale(0.92); }
     .nav button.active svg { transform: translateY(-1px) scale(1.06); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 
+    /* v5.1: PER-DEVICE NEXTDNS ACTIVITY & HISTORY */
+    .act-banner {
+      width: 100%; border: 1px solid #BFDBFE;
+      background: linear-gradient(135deg, #EFF6FF 0%, #EEF2FF 55%, #F5F3FF 100%);
+      border-radius: 15px; padding: 10px 12px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; text-align: left; font-family: inherit; color: var(--text);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+      transition: transform 0.14s ease, border-color 0.18s ease;
+    }
+    .act-banner:active { transform: scale(0.985); }
+    html[data-theme="dark"] .act-banner {
+      background: linear-gradient(135deg, #13223D 0%, #1B1E42 60%, #24193E 100%);
+      border-color: #3730A3;
+    }
+    .act-banner-ico {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+    .act-banner-ico svg { width: 17px; height: 17px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .act-live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      border: 1.5px solid var(--border); background: var(--subtle); color: var(--muted);
+      cursor: pointer; font-family: inherit; transition: all 0.18s ease;
+    }
+    .act-live-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    .act-live-pill.on { background: #DCFCE7; border-color: #4ADE80; color: #047857; }
+    .act-live-pill.on i { background: #10B981; animation: pulseOnline 1.6s infinite; }
+    html[data-theme="dark"] .act-live-pill.on { background: #0C3227; border-color: #059669; color: #6EE7B7; }
+    .act-chip-scroll {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .act-chip-scroll::-webkit-scrollbar { display: none; }
+    .act-chip {
+      flex: 0 0 auto; border: 1.5px solid var(--border); background: var(--subtle); color: var(--text);
+      font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+      cursor: pointer; font-family: inherit; transition: all 0.16s ease; white-space: nowrap;
+    }
+    .act-chip.active {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 3px 9px rgba(37, 99, 235, 0.25);
+    }
+    .act-chip.sm { font-size: 10.5px; padding: 4px 8px; }
+    .act-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 9px;
+      padding: 9px 0; border-bottom: 1px solid var(--border-soft);
+      animation: fadeSlideUp 0.18s ease-out;
+    }
+    .act-row:last-child { border-bottom: none; }
+    .act-site-ico {
+      width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 13px; font-weight: 900; text-transform: uppercase;
+    }
+    .act-dom { font-size: 12.5px; font-weight: 800; color: var(--text); word-break: break-word; line-height: 1.25; }
+    .act-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .act-dev-tag {
+      background: #EDE9FE; color: #5B21B6; padding: 1px 6px; border-radius: 6px;
+      font-size: 9.5px; font-weight: 800;
+    }
+    html[data-theme="dark"] .act-dev-tag { background: #2E1F5E; color: #C4B5FD; }
+    .act-blk-tag {
+      background: #FFE4E6; color: #BE123C; padding: 1px 6px; border-radius: 6px;
+      font-size: 9.5px; font-weight: 800;
+    }
+    html[data-theme="dark"] .act-blk-tag { background: #3B1522; color: #FDA4AF; }
+    .act-top-row { padding: 8px 0; border-bottom: 1px solid var(--border-soft); }
+    .act-top-row:last-child { border-bottom: none; }
+    .act-top-bar-bg { height: 6px; border-radius: 99px; background: var(--subtle2); overflow: hidden; margin-top: 5px; }
+    .act-top-bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #0EA5E9 0%, #6366F1 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .act-dns-card {
+      background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 13px; padding: 9px 10px; margin-bottom: 7px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .act-dns-host {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px; font-weight: 700; color: var(--primary); word-break: break-all; margin-top: 2px;
+    }
+    .act-filter-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .act-filter-row input { flex: 1; min-width: 0; margin: 0; padding: 8px 11px; font-size: 12px; }
+    .act-filter-row select { margin: 0; width: auto; flex-shrink: 0; padding: 8px 10px; font-size: 11.5px; font-weight: 700; }
+    #activityModal .modal-card { max-height: 92vh; }
+    .act-list-scroll { max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+
     /* v4.3: MICRO WI-FI SIGNAL BARS ON USER CARDS */
     .wifi-sig {
       display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px;
@@ -2088,6 +2182,20 @@
           </div>
         </div>
 
+        <!-- v5.1: PER-DEVICE DOMAIN ACTIVITY BANNER -->
+        <button id="btnOpenActUsers" class="act-banner" type="button">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="act-banner-ico">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8"></path><path d="M3.6 15h16.8"></path><path d="M12 3a13.5 13.5 0 0 0 0 18"></path><path d="M12 3a13.5 13.5 0 0 1 0 18"></path></svg>
+            </span>
+            <div style="min-width:0;">
+              <div class="sw-title" data-i18n="act_banner_title">ডোমেইন হিস্ট্রি (ডিভাইস অনুযায়ী)</div>
+              <div id="vActUsersSub" class="sw-sub" data-i18n="act_banner_sub">কে কখন কোন সাইট ভিজিট করছে দেখুন</div>
+            </div>
+          </div>
+          <span id="vActUsersBadge" class="pill soft-info" data-i18n="act_setup_badge">সেটআপ</span>
+        </button>
+
         <!-- SLIM UNCLUTTERED TOOLBAR -->
         <div class="dev-toolbar">
           <div class="filter-row" id="devSortRow" style="margin-bottom:0;">
@@ -2786,6 +2894,22 @@
             <svg class="net-row-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
         </button>
+
+        <button id="btnOpenActTools" class="net-row-btn" type="button" style="border-top:1px solid var(--border-soft);padding-top:10px;">
+          <div class="row-left">
+            <span class="rule-ico blue">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8"></path><path d="M3.6 15h16.8"></path><path d="M12 3a13.5 13.5 0 0 0 0 18"></path><path d="M12 3a13.5 13.5 0 0 1 0 18"></path></svg>
+            </span>
+            <div style="min-width:0;">
+              <div class="sw-title" data-i18n="act_row_title">ডোমেইন হিস্ট্রি (NextDNS)</div>
+              <div id="vActToolsSub" class="sw-sub" data-i18n="act_banner_sub">কে কখন কোন সাইট ভিজিট করছে দেখুন</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span id="vActToolsBadge" class="pill soft-info" data-i18n="act_setup_badge">সেটআপ</span>
+            <svg class="net-row-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </button>
       </div>
 
       <!-- 3. DATA BUDGET & BACKUP -->
@@ -2829,7 +2953,7 @@
             </span>
             <span class="card-title" data-i18n="app_router">অ্যাপ ও রাউটার</span>
           </div>
-          <span class="badge b24g">v5.0</span>
+          <span class="badge b24g">v5.1</span>
         </div>
 
         <div class="sw-row">
@@ -3409,6 +3533,85 @@
     </div>
   </div>
 
+  <!-- MODAL 11C-2: PER-DEVICE DOMAIN ACTIVITY & HISTORY (NextDNS) -->
+  <div id="activityModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <span style="font-size:15.5px;font-weight:800;" data-i18n="act_modal_title">ডোমেইন হিস্ট্রি</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btnActLiveToggle" class="act-live-pill" type="button"><i></i><span data-i18n="act_live">লাইভ</span></button>
+          <button id="btnActClose" class="btn soft sm" type="button" data-i18n="close">বন্ধ</button>
+        </div>
+      </div>
+
+      <div class="lim-sub-seg" id="actSubSeg">
+        <button type="button" class="active" data-asub="Logs" data-i18n="act_tab_logs">লাইভ লগ</button>
+        <button type="button" data-asub="Top" data-i18n="act_tab_top">বেশি দেখা</button>
+        <button type="button" data-asub="Setup" data-i18n="act_tab_setup">সেটআপ</button>
+      </div>
+
+      <!-- TAB 1: LIVE LOGS -->
+      <div id="actPaneLogs" class="anim-in">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;">
+          <div id="actRangePills" style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="act-chip sm" data-range="-1h">1h</button>
+            <button type="button" class="act-chip sm" data-range="-6h">6h</button>
+            <button type="button" class="act-chip sm active" data-range="-24h">24h</button>
+            <button type="button" class="act-chip sm" data-range="-7d">7d</button>
+          </div>
+          <button id="btnActRefresh" class="btn soft sm" type="button" data-i18n="refresh">রিফ্রেশ</button>
+        </div>
+        <div id="actDevChipsLogs" class="act-chip-scroll"></div>
+        <div class="act-filter-row">
+          <input id="inpActSearch" type="text" placeholder="youtube, facebook..." autocomplete="off" />
+          <select id="selActStatus">
+            <option value="" data-i18n="act_st_all">সব</option>
+            <option value="blocked" data-i18n="act_st_blk">ব্লকড</option>
+            <option value="default" data-i18n="act_st_def">সাধারণ</option>
+          </select>
+        </div>
+        <div id="actLogMeta" class="sw-sub" style="margin-bottom:6px;"></div>
+        <div id="actLogsList" class="act-list-scroll"><div class="empty" data-i18n="act_need_setup">সেটআপ ট্যাবে NextDNS Profile ID ও API Key দিন।</div></div>
+        <button id="btnActMore" class="btn soft sm hidden" style="margin-top:8px;width:100%;text-align:center;" type="button" data-i18n="act_load_more">আরও হিস্ট্রি দেখুন</button>
+      </div>
+
+      <!-- TAB 2: TOP SITES -->
+      <div id="actPaneTop" class="hidden anim-in">
+        <div id="actDevChipsTop" class="act-chip-scroll"></div>
+        <div id="actTopList" class="act-list-scroll"><div class="empty" data-i18n="act_need_setup">সেটআপ ট্যাবে NextDNS Profile ID ও API Key দিন।</div></div>
+      </div>
+
+      <!-- TAB 3: SETUP & PER-DEVICE PRIVATE DNS -->
+      <div id="actPaneSetup" class="hidden anim-in">
+        <div class="msg ok" style="margin-bottom:9px;font-size:11.5px;" data-i18n="act_setup_intro">
+          nextdns.io-তে ফ্রি অ্যাকাউন্ট খুলে আপনার Profile ID ও API Key (Account পেইজের নিচে) এখানে দিন। ডেটা শুধু আপনার ফোনেই সেভ থাকবে।
+        </div>
+        <label class="field-lbl" data-i18n="act_prof_lbl">NextDNS Profile ID</label>
+        <input id="inpNextDnsProfile" type="text" placeholder="e.g. abc123" autocomplete="off" />
+        <label class="field-lbl" data-i18n="act_key_lbl">NextDNS API Key</label>
+        <div class="pwd-wrap">
+          <input id="inpNextDnsKey" type="password" placeholder="API Key পেস্ট করুন" autocomplete="off" />
+          <button id="eyeNextDnsKey" class="pwd-eye" type="button" aria-label="Show/Hide"></button>
+        </div>
+        <div class="grid2" style="margin-bottom:10px;">
+          <button id="btnNextDnsDisconnect" class="btn soft-red sm" style="width:100%;text-align:center;" type="button" data-i18n="act_clear">মুছে ফেলুন</button>
+          <button id="btnNextDnsSave" class="btn brand sm" style="width:100%;text-align:center;" type="button" data-i18n="act_test_save">টেস্ট ও সেভ</button>
+        </div>
+        <div id="actSetupStatus" class="msg ok hidden" style="margin-bottom:10px;font-size:11.5px;"></div>
+
+        <div class="card-head" style="margin:8px 0 6px;">
+          <span class="card-title" style="font-size:12.5px;" data-i18n="act_pdns_title">প্রতিটি ডিভাইসের Private DNS ঠিকানা</span>
+          <button id="btnActOpenCustomDns" class="btn soft-blue xs" type="button" data-i18n="act_open_rdns">রাউটার DNS</button>
+        </div>
+        <div class="sw-sub" style="margin-bottom:8px;" data-i18n="act_pdns_guide">
+          যে ফোনের আলাদা হিস্ট্রি দেখতে চান, তার Settings → Network/Connections → Private DNS → Hostname-এ নিচের ঠিকানাটি একবার পেস্ট করুন:
+        </div>
+        <div id="actPrivateDnsList"><div class="empty" data-i18n="act_pdns_empty">আগে Profile ID সেভ করুন।</div></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 11D: FAIR SPLIT MODE (cmd: 382 + 391) -->
   <div id="fairSplitModal" class="modal-bg hidden">
     <div class="modal-card">
@@ -3881,6 +4084,44 @@
         adm_str_strong: 'শক্তিশালী',
         adm_match_ok: 'পাসওয়ার্ড মিলেছে ✓',
         adm_match_no: 'মিলছে না',
+        act_banner_title: 'ডোমেইন হিস্ট্রি (ডিভাইস অনুযায়ী)',
+        act_row_title: 'ডোমেইন হিস্ট্রি (NextDNS)',
+        act_banner_sub: 'কে কখন কোন সাইট ভিজিট করছে দেখুন',
+        act_setup_badge: 'সেটআপ',
+        act_live_badge: 'লাইভ',
+        act_modal_title: 'ডোমেইন হিস্ট্রি',
+        act_live: 'লাইভ',
+        act_tab_logs: 'লাইভ লগ',
+        act_tab_top: 'বেশি দেখা',
+        act_tab_setup: 'সেটআপ',
+        act_st_all: 'সব',
+        act_st_blk: 'ব্লকড',
+        act_st_def: 'সাধারণ',
+        act_all_dev: 'সব ডিভাইস',
+        act_unid_dev: 'রাউটার / শেয়ার্ড',
+        act_need_setup: 'সেটআপ ট্যাবে NextDNS Profile ID ও API Key দিন।',
+        act_load_more: 'আরও হিস্ট্রি দেখুন',
+        act_no_logs: 'এই ফিল্টারে কোনো ভিজিট পাওয়া যায়নি।',
+        act_setup_intro: 'nextdns.io-তে ফ্রি অ্যাকাউন্ট খুলে আপনার Profile ID ও API Key (Account পেইজের নিচে) এখানে দিন। ডেটা শুধু আপনার ফোনেই সেভ থাকবে।',
+        act_prof_lbl: 'NextDNS Profile ID',
+        act_key_lbl: 'NextDNS API Key',
+        act_clear: 'মুছে ফেলুন',
+        act_test_save: 'টেস্ট ও সেভ',
+        act_pdns_title: 'প্রতিটি ডিভাইসের Private DNS ঠিকানা',
+        act_open_rdns: 'রাউটার DNS',
+        act_pdns_guide: 'যে ফোনের আলাদা হিস্ট্রি দেখতে চান, তার Settings → Network/Connections → Private DNS → Hostname-এ নিচের ঠিকানাটি একবার পেস্ট করুন:',
+        act_pdns_empty: 'আগে Profile ID সেভ করুন।',
+        act_bad_prof: 'সঠিক Profile ID দিন (যেমন abc123)',
+        act_need_key: 'আপনার NextDNS API Key দিন',
+        act_conn_ok: 'NextDNS-এ কানেক্ট হয়েছে ✓',
+        act_conn_fail: 'কানেকশন ব্যর্থ',
+        act_cleared: 'NextDNS তথ্য মুছে ফেলা হয়েছে',
+        act_blk_confirm: 'NextDNS-এ সব ডিভাইসের জন্য {d} ব্লক করবেন?',
+        act_blk_ok: '{d} ব্লক হয়েছে ✓',
+        act_blk_fail: 'ডোমেইন ব্লক করা যায়নি',
+        act_copied: 'ঠিকানা কপি হয়েছে ✓',
+        act_count_meta: '{n}টি এন্ট্রি দেখানো হচ্ছে',
+        act_enc_lbl: 'এনক্রিপ্টেড',
         pt_title: 'সময়ভিত্তিক নেট বন্ধ',
         pt_sleep_1: 'রাত ১২–৬',
         pt_sleep_2: 'রাত ১১–৭',
@@ -4225,6 +4466,44 @@
         adm_str_strong: 'Strong',
         adm_match_ok: 'Passwords match ✓',
         adm_match_no: 'Does not match',
+        act_banner_title: 'Domain History (Per-Device)',
+        act_row_title: 'Domain History (NextDNS)',
+        act_banner_sub: 'See which device visited which site',
+        act_setup_badge: 'Setup',
+        act_live_badge: 'Live',
+        act_modal_title: 'Domain Activity',
+        act_live: 'Live',
+        act_tab_logs: 'Live Logs',
+        act_tab_top: 'Top Sites',
+        act_tab_setup: 'Setup',
+        act_st_all: 'All',
+        act_st_blk: 'Blocked',
+        act_st_def: 'Allowed',
+        act_all_dev: 'All Devices',
+        act_unid_dev: 'Router / Shared',
+        act_need_setup: 'Enter your NextDNS Profile ID & API Key in Setup tab.',
+        act_load_more: 'Load More History',
+        act_no_logs: 'No visits found for this filter.',
+        act_setup_intro: 'Create a free account on nextdns.io and paste your Profile ID & API Key (bottom of Account page). Stored only on your phone.',
+        act_prof_lbl: 'NextDNS Profile ID',
+        act_key_lbl: 'NextDNS API Key',
+        act_clear: 'Clear',
+        act_test_save: 'Test & Save',
+        act_pdns_title: 'Per-Device Private DNS Hostname',
+        act_open_rdns: 'Router DNS',
+        act_pdns_guide: 'To see a specific phone separately, paste its hostname once into Settings → Network/Connections → Private DNS → Hostname:',
+        act_pdns_empty: 'Save your Profile ID first.',
+        act_bad_prof: 'Enter a valid Profile ID (e.g. abc123)',
+        act_need_key: 'Enter your NextDNS API Key',
+        act_conn_ok: 'Connected to NextDNS ✓',
+        act_conn_fail: 'Connection failed',
+        act_cleared: 'NextDNS credentials cleared',
+        act_blk_confirm: 'Block {d} for all devices on NextDNS?',
+        act_blk_ok: 'Blocked {d} ✓',
+        act_blk_fail: 'Failed to block domain',
+        act_copied: 'Hostname copied ✓',
+        act_count_meta: '{n} entries shown',
+        act_enc_lbl: 'Encrypted',
         pt_title: 'Internet Time Schedule',
         pt_sleep_1: '12–6 AM',
         pt_sleep_2: '11 PM–7 AM',
@@ -4413,6 +4692,9 @@
       var inpPass = document.getElementById('inpPass');
       if (inpPass) inpPass.placeholder = passPh;
 
+      var ndKeyInp = document.getElementById('inpNextDnsKey');
+      if (ndKeyInp) ndKeyInp.placeholder = state.lang === 'bn' ? 'API Key পেস্ট করুন' : 'Paste API Key';
+
       // Refresh dynamic sections cleanly
       var dark = document.documentElement.getAttribute('data-theme') === 'dark';
       var thSub = document.getElementById('vThemeSub');
@@ -4424,6 +4706,7 @@
       renderIpProtoUI();
       renderDnsRowUI();
       renderAutoRebootRow();
+      if (typeof renderActivityBadges === 'function') renderActivityBadges();
       renderDayPills('arDayPills', state.arDays);
       renderDayPills('ptDayPills', state.ptDays);
       renderUrlRules();
@@ -7987,17 +8270,445 @@
       });
     }
 
+    // ============ v5.1: PER-DEVICE NEXTDNS ACTIVITY & HISTORY ============
+    var actState = {
+      profileId: '',
+      apiKey: '',
+      subTab: 'Logs',
+      range: '-24h',
+      deviceId: '',
+      status: '',
+      search: '',
+      cursor: null,
+      logs: [],
+      devices: [],
+      top: [],
+      liveOn: false,
+      liveTimer: null,
+      searchTimer: null,
+      loading: false
+    };
+    try {
+      actState.profileId = localStorage.getItem('rw_nd_prof') || '';
+      actState.apiKey = localStorage.getItem('rw_nd_key') || '';
+    } catch (e) {}
+
+    function hasNextDnsCreds() {
+      return !!(actState.profileId && actState.apiKey);
+    }
+    function renderActivityBadges() {
+      var ok = hasNextDnsCreds();
+      var bTxt = ok ? t('act_live_badge') : t('act_setup_badge');
+      var bCls = 'pill ' + (ok ? 'soft-good' : 'soft-info');
+      var sTxt = ok ? ('NextDNS • ' + actState.profileId) : t('act_banner_sub');
+      ['vActUsersBadge', 'vActToolsBadge'].forEach(function (id) {
+        var el = document.getElementById(id); if (el) { el.textContent = bTxt; el.className = bCls; }
+      });
+      ['vActUsersSub', 'vActToolsSub'].forEach(function (id) {
+        var el = document.getElementById(id); if (el) el.textContent = sTxt;
+      });
+    }
+    function sanitizeDnsLabel(name) {
+      var s = String(name || 'Device').trim();
+      // NextDNS official rule: spaces become double-hyphens (--), strip non-RFC1123 chars
+      s = s.replace(/\s+/g, '--').replace(/[^a-zA-Z0-9\-]/g, '-').replace(/-{3,}/g, '--').replace(/^-+|-+$/g, '');
+      if (!s) s = 'Device';
+      return s.slice(0, 32);
+    }
+    function pickSiteColor(root) {
+      var r = String(root || '').toLowerCase();
+      if (r.indexOf('youtube') >= 0 || r.indexOf('youtu.be') >= 0 || r.indexOf('googlevideo') >= 0) return 'linear-gradient(135deg,#EF4444,#DC2626)';
+      if (r.indexOf('facebook') >= 0 || r.indexOf('fbcdn') >= 0 || r.indexOf('messenger') >= 0) return 'linear-gradient(135deg,#2563EB,#1D4ED8)';
+      if (r.indexOf('tiktok') >= 0 || r.indexOf('byte') >= 0) return 'linear-gradient(135deg,#334155,#0F172A)';
+      if (r.indexOf('instagram') >= 0 || r.indexOf('cdninstagram') >= 0) return 'linear-gradient(135deg,#EC4899,#F97316)';
+      if (r.indexOf('whatsapp') >= 0) return 'linear-gradient(135deg,#10B981,#059669)';
+      if (r.indexOf('google') >= 0 || r.indexOf('gstatic') >= 0 || r.indexOf('googleapis') >= 0) return 'linear-gradient(135deg,#0EA5E9,#2563EB)';
+      if (r.indexOf('netflix') >= 0) return 'linear-gradient(135deg,#B91C1C,#7F1D1D)';
+      if (r.indexOf('roblox') >= 0) return 'linear-gradient(135deg,#4F46E5,#6366F1)';
+      var pals = [
+        'linear-gradient(135deg,#6366F1,#8B5CF6)',
+        'linear-gradient(135deg,#0EA5E9,#0284C7)',
+        'linear-gradient(135deg,#14B8A6,#0D9488)',
+        'linear-gradient(135deg,#F59E0B,#EA580C)',
+        'linear-gradient(135deg,#EC4899,#DB2777)'
+      ];
+      var h = 0; for (var i = 0; i < r.length; i++) h = (h * 31 + r.charCodeAt(i)) % pals.length;
+      return pals[Math.abs(h)];
+    }
+    function formatActTime(iso) {
+      if (!iso) return '-';
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso).slice(11, 19);
+      var now = new Date();
+      var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      var h = d.getHours(), m = ('00' + d.getMinutes()).slice(-2), ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12; if (h === 0) h = 12;
+      var tm = h + ':' + m + ' ' + ap;
+      if (sameDay) return tm;
+      var mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return d.getDate() + ' ' + mos[d.getMonth()] + ' • ' + tm;
+    }
+    function nextdnsCall(method, pathAndQuery, bodyObj, onOk, onErr, apiKeyOverride) {
+      var key = (typeof apiKeyOverride === 'string' && apiKeyOverride) ? apiKeyOverride : actState.apiKey;
+      var bodyStr = bodyObj ? JSON.stringify(bodyObj) : '';
+      if (window.AndroidBridge && window.AndroidBridge.nextdnsRequest) {
+        var id = 'nd_' + (cbSeq++);
+        pendingCallbacks[id] = function (res) {
+          if (!res || !res.ok) {
+            if (onErr) onErr((res && (res.error || ('HTTP ' + res.status))) || 'Error');
+            return;
+          }
+          try { if (onOk) onOk(res.body ? JSON.parse(res.body) : {}); }
+          catch (e) { if (onErr) onErr('Invalid JSON'); }
+        };
+        window.AndroidBridge.nextdnsRequest(method, pathAndQuery, key, bodyStr, id);
+      } else {
+        var opts = { method: method, headers: { 'Accept': 'application/json', 'X-Api-Key': key } };
+        if (method === 'POST') { opts.headers['Content-Type'] = 'application/json'; opts.body = bodyStr; }
+        fetch('https://api.nextdns.io' + pathAndQuery, opts)
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; }); })
+          .then(function (x) {
+            if (!x.ok) { if (onErr) onErr('HTTP ' + x.status); return; }
+            if (onOk) onOk(x.json);
+          })
+          .catch(function (err) { if (onErr) onErr(String(err || 'Network error')); });
+      }
+    }
+    function renderActivityDeviceChips() {
+      var html = '<button type="button" class="act-chip' + (!actState.deviceId ? ' active' : '') + '" data-dev="">' + escapeHtml(t('act_all_dev')) + '</button>';
+      for (var i = 0; i < actState.devices.length; i++) {
+        var dv = actState.devices[i];
+        var did = String(dv.id || '');
+        var dname = dv.name || (did === '__UNIDENTIFIED__' ? t('act_unid_dev') : (dv.model || did));
+        var cnt = dv.queries ? (' (' + dv.queries + ')') : '';
+        html += '<button type="button" class="act-chip' + (actState.deviceId === did ? ' active' : '') + '" data-dev="' + escapeHtml(did) + '">' + escapeHtml(dname + cnt) + '</button>';
+      }
+      ['actDevChipsLogs', 'actDevChipsTop'].forEach(function (cid) {
+        var el = document.getElementById(cid); if (el) el.innerHTML = html;
+      });
+    }
+    function loadActivityDevices(cb) {
+      if (!hasNextDnsCreds()) return;
+      var path = '/profiles/' + encodeURIComponent(actState.profileId) + '/analytics/devices?from=' + encodeURIComponent(actState.range) + '&limit=40';
+      nextdnsCall('GET', path, null, function (res) {
+        actState.devices = (res && Array.isArray(res.data)) ? res.data : [];
+        renderActivityDeviceChips();
+        if (cb) cb();
+      }, function () { if (cb) cb(); });
+    }
+    function renderActivityLogs() {
+      var box = document.getElementById('actLogsList');
+      var meta = document.getElementById('actLogMeta');
+      var more = document.getElementById('btnActMore');
+      if (!box) return;
+      if (!hasNextDnsCreds()) {
+        box.innerHTML = '<div class="empty">' + escapeHtml(t('act_need_setup')) + '</div>';
+        if (meta) meta.textContent = '';
+        if (more) more.classList.add('hidden');
+        return;
+      }
+      if (!actState.logs.length) {
+        box.innerHTML = '<div class="empty">' + escapeHtml(t('act_no_logs')) + '</div>';
+        if (meta) meta.textContent = t('act_count_meta', { n: 0 });
+        if (more) more.classList.add('hidden');
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < actState.logs.length; i++) {
+        var it = actState.logs[i];
+        var dom = String(it.domain || '-');
+        var root = String(it.root || dom);
+        var letter = (root.replace(/^www\./, '').charAt(0) || '?').toUpperCase();
+        var isBlk = (it.status === 'blocked');
+        var devObj = it.device || {};
+        var devName = devObj.name || (devObj.id === '__UNIDENTIFIED__' ? t('act_unid_dev') : (devObj.model || devObj.localIp || t('act_unid_dev')));
+        var subDom = (dom !== root) ? ('<span>' + escapeHtml(dom) + '</span>') : '';
+        var encTag = it.encrypted ? ('<span>🔒</span>') : '';
+        var rightAct = isBlk
+          ? '<span class="pill soft-bad" style="font-size:9.5px;padding:3px 7px;flex-shrink:0;">' + escapeHtml(t('act_st_blk')) + '</span>'
+          : '<button type="button" class="btn soft-red xs act-blk-btn" data-root="' + escapeHtml(root) + '" style="flex-shrink:0;">' + escapeHtml(t('block')) + '</button>';
+        html += '<div class="act-row">' +
+          '<div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">' +
+            '<span class="act-site-ico" style="background:' + pickSiteColor(root) + ';">' + escapeHtml(letter) + '</span>' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div class="act-dom">' + escapeHtml(root) + '</div>' +
+              '<div class="act-sub">' +
+                '<span class="act-dev-tag">' + escapeHtml(devName) + '</span>' +
+                '<span class="tnum">' + escapeHtml(formatActTime(it.timestamp)) + '</span>' +
+                encTag + subDom +
+              '</div>' +
+            '</div>' +
+          '</div>' + rightAct +
+        '</div>';
+      }
+      box.innerHTML = html;
+      if (meta) meta.textContent = t('act_count_meta', { n: actState.logs.length });
+      if (more) more.classList.toggle('hidden', !actState.cursor);
+    }
+    function loadActivityLogs(append) {
+      if (!hasNextDnsCreds()) { renderActivityLogs(); return; }
+      if (actState.loading) return;
+      actState.loading = true;
+      var box = document.getElementById('actLogsList');
+      if (!append && !actState.logs.length && box) box.innerHTML = skelCardsHtml(3);
+      var q = ['limit=80', 'from=' + encodeURIComponent(actState.range)];
+      if (actState.deviceId) q.push('device=' + encodeURIComponent(actState.deviceId));
+      if (actState.status) q.push('status=' + encodeURIComponent(actState.status));
+      if (actState.search) q.push('search=' + encodeURIComponent(actState.search));
+      if (append && actState.cursor) q.push('cursor=' + encodeURIComponent(actState.cursor));
+      var path = '/profiles/' + encodeURIComponent(actState.profileId) + '/logs?' + q.join('&');
+      nextdnsCall('GET', path, null, function (res) {
+        actState.loading = false;
+        var rows = (res && Array.isArray(res.data)) ? res.data : [];
+        actState.logs = append ? actState.logs.concat(rows) : rows;
+        actState.cursor = (res && res.meta && res.meta.pagination && res.meta.pagination.cursor) || null;
+        renderActivityLogs();
+      }, function (err) {
+        actState.loading = false;
+        if (box && !append) box.innerHTML = '<div class="msg err">' + escapeHtml(t('act_conn_fail') + ': ' + err) + '</div>';
+      });
+    }
+    function loadActivityTop() {
+      var box = document.getElementById('actTopList');
+      if (!hasNextDnsCreds()) { if (box) box.innerHTML = '<div class="empty">' + escapeHtml(t('act_need_setup')) + '</div>'; return; }
+      if (box && !actState.top.length) box.innerHTML = skelCardsHtml(3);
+      var q = ['root=true', 'limit=25', 'from=' + encodeURIComponent(actState.range)];
+      if (actState.deviceId) q.push('device=' + encodeURIComponent(actState.deviceId));
+      var path = '/profiles/' + encodeURIComponent(actState.profileId) + '/analytics/domains?' + q.join('&');
+      nextdnsCall('GET', path, null, function (res) {
+        var rows = (res && Array.isArray(res.data)) ? res.data : [];
+        actState.top = rows;
+        if (!box) return;
+        if (!rows.length) { box.innerHTML = '<div class="empty">' + escapeHtml(t('act_no_logs')) + '</div>'; return; }
+        var maxQ = rows[0].queries || 1, html = '';
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i], dom = String(r.domain || r.root || '-'), qCnt = r.queries || 0;
+          var pct = Math.max(4, Math.round((qCnt / maxQ) * 100));
+          var letter = (dom.replace(/^www\./, '').charAt(0) || '?').toUpperCase();
+          html += '<div class="act-top-row">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">' +
+                '<span class="act-site-ico" style="width:26px;height:26px;font-size:11px;border-radius:8px;background:' + pickSiteColor(dom) + ';">' + escapeHtml(letter) + '</span>' +
+                '<span class="act-dom" style="font-size:12px;">' + escapeHtml(dom) + '</span>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+                '<span class="pill soft-info tnum" style="font-size:10px;padding:2px 7px;">' + qCnt + '</span>' +
+                '<button type="button" class="btn soft-red xs act-blk-btn" data-root="' + escapeHtml(dom) + '">' + escapeHtml(t('block')) + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="act-top-bar-bg"><div class="act-top-bar-fill" style="width:' + pct + '%;"></div></div>' +
+          '</div>';
+        }
+        box.innerHTML = html;
+      }, function (err) {
+        if (box) box.innerHTML = '<div class="msg err">' + escapeHtml(t('act_conn_fail') + ': ' + err) + '</div>';
+      });
+    }
+    function blockDomainInNextDns(rootDom) {
+      if (!hasNextDnsCreds() || !rootDom) return;
+      showConfirm({ title: t('block'), msg: t('act_blk_confirm', { d: rootDom }), tone: 'danger', okText: t('block') }, function () {
+        var path = '/profiles/' + encodeURIComponent(actState.profileId) + '/denylist';
+        nextdnsCall('POST', path, { id: rootDom, active: true }, function () {
+          for (var i = 0; i < actState.logs.length; i++) {
+            var lr = actState.logs[i].root || actState.logs[i].domain;
+            if (lr === rootDom) actState.logs[i].status = 'blocked';
+          }
+          renderActivityLogs();
+          toast(t('act_blk_ok', { d: rootDom }));
+          haptic(true);
+        }, function (err) {
+          toast(t('act_blk_fail') + ' (' + err + ')');
+        });
+      });
+    }
+    function renderPrivateDnsSetup() {
+      var box = document.getElementById('actPrivateDnsList'); if (!box) return;
+      var pid = (document.getElementById('inpNextDnsProfile').value.trim() || actState.profileId || '').toLowerCase();
+      if (!pid || !/^[a-z0-9]{4,16}$/.test(pid)) {
+        box.innerHTML = '<div class="empty">' + escapeHtml(t('act_pdns_empty')) + '</div>';
+        return;
+      }
+      var devs = getMergedDeviceList();
+      if (!devs.length) {
+        var defHost = 'My--Phone-' + pid + '.dns.nextdns.io';
+        box.innerHTML = '<div class="act-dns-card"><div style="min-width:0;"><div class="sw-title">My Phone</div><div class="act-dns-host">' + escapeHtml(defHost) + '</div></div>' +
+          '<button type="button" class="btn soft-blue xs act-copy-host" data-host="' + escapeHtml(defHost) + '">' + escapeHtml(t('copy')) + '</button></div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < devs.length; i++) {
+        var d = devs[i];
+        var nm = getDisplayName(d.mac, d.origName);
+        var host = sanitizeDnsLabel(nm) + '-' + pid + '.dns.nextdns.io';
+        html += '<div class="act-dns-card">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="sw-title" style="font-size:12px;">' + escapeHtml(nm) + ' <span class="sw-sub">(' + escapeHtml(d.band) + ')</span></div>' +
+            '<div class="act-dns-host">' + escapeHtml(host) + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn soft-blue xs act-copy-host" data-host="' + escapeHtml(host) + '" style="flex-shrink:0;">' + escapeHtml(t('copy')) + '</button>' +
+        '</div>';
+      }
+      box.innerHTML = html;
+    }
+    function stopActivityLive() {
+      actState.liveOn = false;
+      if (actState.liveTimer) { clearInterval(actState.liveTimer); actState.liveTimer = null; }
+      var btn = document.getElementById('btnActLiveToggle');
+      if (btn) btn.classList.remove('on');
+    }
+    function toggleActivityLive() {
+      if (!hasNextDnsCreds()) { switchActSub('Setup'); toast(t('act_need_setup')); return; }
+      if (actState.liveOn) { stopActivityLive(); return; }
+      actState.liveOn = true;
+      var btn = document.getElementById('btnActLiveToggle');
+      if (btn) btn.classList.add('on');
+      loadActivityLogs(false);
+      actState.liveTimer = setInterval(function () {
+        if (document.getElementById('activityModal').classList.contains('hidden')) { stopActivityLive(); return; }
+        if (actState.subTab === 'Logs') loadActivityLogs(false);
+      }, 8000);
+    }
+    function switchActSub(sub) {
+      actState.subTab = sub;
+      ['Logs', 'Top', 'Setup'].forEach(function (s) {
+        var pane = document.getElementById('actPane' + s);
+        if (pane) pane.classList.toggle('hidden', s !== sub);
+      });
+      document.querySelectorAll('#actSubSeg button[data-asub]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-asub') === sub);
+      });
+      if (sub === 'Logs') loadActivityLogs(false);
+      if (sub === 'Top') { renderActivityDeviceChips(); loadActivityTop(); }
+      if (sub === 'Setup') renderPrivateDnsSetup();
+    }
+    function openActivityModal() {
+      document.getElementById('inpNextDnsProfile').value = actState.profileId || '';
+      document.getElementById('inpNextDnsKey').value = actState.apiKey || '';
+      document.getElementById('actSetupStatus').classList.add('hidden');
+      document.getElementById('activityModal').classList.remove('hidden');
+      if (hasNextDnsCreds()) {
+        switchActSub(actState.subTab === 'Setup' ? 'Logs' : actState.subTab);
+        loadActivityDevices();
+      } else {
+        switchActSub('Setup');
+      }
+      renderPrivateDnsSetup();
+      haptic(false);
+    }
+    function saveNextDnsCreds() {
+      var pid = document.getElementById('inpNextDnsProfile').value.trim().toLowerCase();
+      var key = document.getElementById('inpNextDnsKey').value.trim();
+      var stEl = document.getElementById('actSetupStatus');
+      if (!/^[a-z0-9]{4,16}$/.test(pid)) { toast(t('act_bad_prof')); return; }
+      if (!key) { toast(t('act_need_key')); return; }
+      var btn = document.getElementById('btnNextDnsSave');
+      btn.disabled = true; btn.textContent = '...';
+      nextdnsCall('GET', '/profiles/' + encodeURIComponent(pid) + '/logs?limit=10', null, function () {
+        btn.disabled = false; btn.textContent = t('act_test_save');
+        var changed = (actState.profileId !== pid);
+        actState.profileId = pid; actState.apiKey = key;
+        if (changed) {
+          actState.logs = []; actState.devices = []; actState.top = []; actState.cursor = null; actState.deviceId = '';
+        }
+        try { localStorage.setItem('rw_nd_prof', pid); localStorage.setItem('rw_nd_key', key); } catch (e) {}
+        renderActivityBadges();
+        renderPrivateDnsSetup();
+        if (stEl) { stEl.className = 'msg ok'; stEl.textContent = t('act_conn_ok'); stEl.classList.remove('hidden'); }
+        toast(t('act_conn_ok'));
+        haptic(true);
+        loadActivityDevices(function () { switchActSub('Logs'); });
+      }, function (err) {
+        btn.disabled = false; btn.textContent = t('act_test_save');
+        if (stEl) { stEl.className = 'msg err'; stEl.textContent = t('act_conn_fail') + ': ' + err; stEl.classList.remove('hidden'); }
+        toast(t('act_conn_fail') + ' (' + err + ')');
+      }, key);
+    }
+    function clearNextDnsCreds() {
+      stopActivityLive();
+      actState.profileId = ''; actState.apiKey = ''; actState.logs = []; actState.devices = []; actState.top = []; actState.cursor = null; actState.deviceId = '';
+      try { localStorage.removeItem('rw_nd_prof'); localStorage.removeItem('rw_nd_key'); } catch (e) {}
+      document.getElementById('inpNextDnsProfile').value = '';
+      document.getElementById('inpNextDnsKey').value = '';
+      document.getElementById('actSetupStatus').classList.add('hidden');
+      renderActivityBadges();
+      renderActivityDeviceChips();
+      renderActivityLogs();
+      renderPrivateDnsSetup();
+      toast(t('act_cleared'));
+    }
+
     // ============ INITIALIZE EVENTS ============
     document.addEventListener('DOMContentLoaded', function () {
       // Set Eye icons
-      ['eyeLogin', 'eye24', 'eye5', 'eyeAdmOld', 'eyeAdmNew', 'eyeAdmCfm'].forEach(function (id) {
+      ['eyeLogin', 'eye24', 'eye5', 'eyeAdmOld', 'eyeAdmNew', 'eyeAdmCfm', 'eyeNextDnsKey'].forEach(function (id) {
         var el = document.getElementById(id); if (el) el.innerHTML = EYE_OPEN_SVG;
       });
+      renderActivityBadges();
       document.getElementById('btnLogin').addEventListener('click', function () { doLogin(false); });
       document.getElementById('eyeLogin').addEventListener('click', function () { toggleEye('inpPass', 'eyeLogin'); });
       document.getElementById('eyeAdmOld').addEventListener('click', function () { toggleEye('inpOldAdminPwd', 'eyeAdmOld'); });
       document.getElementById('eyeAdmNew').addEventListener('click', function () { toggleEye('inpNewAdminPwd', 'eyeAdmNew'); });
       document.getElementById('eyeAdmCfm').addEventListener('click', function () { toggleEye('inpCfmAdminPwd', 'eyeAdmCfm'); });
+      document.getElementById('eyeNextDnsKey').addEventListener('click', function () { toggleEye('inpNextDnsKey', 'eyeNextDnsKey'); });
+
+      // v5.1: Per-Device NextDNS Activity & History listeners
+      document.getElementById('btnOpenActUsers').addEventListener('click', openActivityModal);
+      document.getElementById('btnOpenActTools').addEventListener('click', openActivityModal);
+      document.getElementById('btnActClose').addEventListener('click', function () {
+        stopActivityLive();
+        document.getElementById('activityModal').classList.add('hidden');
+      });
+      document.getElementById('btnActLiveToggle').addEventListener('click', toggleActivityLive);
+      document.getElementById('btnActRefresh').addEventListener('click', function () { loadActivityDevices(); loadActivityLogs(false); });
+      document.getElementById('btnActMore').addEventListener('click', function () { loadActivityLogs(true); });
+      document.getElementById('actSubSeg').addEventListener('click', function (e) {
+        var b = e.target && e.target.closest && e.target.closest('button[data-asub]'); if (!b) return;
+        switchActSub(b.getAttribute('data-asub'));
+      });
+      document.getElementById('actRangePills').addEventListener('click', function (e) {
+        var b = e.target && e.target.closest && e.target.closest('button[data-range]'); if (!b) return;
+        actState.range = b.getAttribute('data-range') || '-24h';
+        document.querySelectorAll('#actRangePills button[data-range]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        actState.cursor = null; actState.top = [];
+        loadActivityDevices();
+        if (actState.subTab === 'Top') loadActivityTop(); else loadActivityLogs(false);
+      });
+      function onActDevChipClick(e) {
+        var b = e.target && e.target.closest && e.target.closest('button[data-dev]'); if (!b) return;
+        actState.deviceId = b.getAttribute('data-dev') || '';
+        actState.cursor = null; actState.top = [];
+        renderActivityDeviceChips();
+        if (actState.subTab === 'Top') loadActivityTop(); else loadActivityLogs(false);
+      }
+      document.getElementById('actDevChipsLogs').addEventListener('click', onActDevChipClick);
+      document.getElementById('actDevChipsTop').addEventListener('click', onActDevChipClick);
+      document.getElementById('selActStatus').addEventListener('change', function () {
+        actState.status = this.value || ''; actState.cursor = null; loadActivityLogs(false);
+      });
+      document.getElementById('inpActSearch').addEventListener('input', function () {
+        var val = this.value.trim();
+        if (actState.searchTimer) clearTimeout(actState.searchTimer);
+        actState.searchTimer = setTimeout(function () { actState.search = val; actState.cursor = null; loadActivityLogs(false); }, 350);
+      });
+      function onActBlockClick(e) {
+        var b = e.target && e.target.closest && e.target.closest('.act-blk-btn'); if (!b) return;
+        blockDomainInNextDns(b.getAttribute('data-root') || '');
+      }
+      document.getElementById('actLogsList').addEventListener('click', onActBlockClick);
+      document.getElementById('actTopList').addEventListener('click', onActBlockClick);
+      document.getElementById('btnNextDnsSave').addEventListener('click', saveNextDnsCreds);
+      document.getElementById('btnNextDnsDisconnect').addEventListener('click', clearNextDnsCreds);
+      document.getElementById('inpNextDnsProfile').addEventListener('input', renderPrivateDnsSetup);
+      document.getElementById('btnActOpenCustomDns').addEventListener('click', function () {
+        stopActivityLive();
+        document.getElementById('activityModal').classList.add('hidden');
+        openDnsModal();
+      });
+      document.getElementById('actPrivateDnsList').addEventListener('click', function (e) {
+        var b = e.target && e.target.closest && e.target.closest('.act-copy-host'); if (!b) return;
+        copySimple(b.getAttribute('data-host') || '');
+        toast(t('act_copied'));
+      });
 
       // Top lang quick switch
       document.getElementById('btnTopLang').addEventListener('click', function () { applyLanguage(state.lang === 'bn' ? 'en' : 'bn', true); haptic(false); });
